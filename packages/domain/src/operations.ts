@@ -3492,7 +3492,9 @@ export function clubView(state: ClubState, actor: string): ClubState {
     s.memberships.some((m) => m.id === p.membership),
   );
   s.board.requests = s.board.requests.map((r) =>
-    booking || family(r.playerId) ? r : { ...r, playerId: "", requesterId: "" },
+    booking || family(r.playerId) || family(r.requesterId)
+      ? r
+      : { ...r, playerId: "", requesterId: "", partnerName: null },
   );
   s.attendance = s.attendance.filter(
     (a) =>

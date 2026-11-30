@@ -299,6 +299,33 @@ describe("club operations security and workflows", () => {
     expect(view.notes).toEqual([]);
     expect(view.people.find((p) => p.id === coach.id)?.email).toBe("");
   });
+  it("redacts another family's booking and partner name from ordinary members", () => {
+    let s = demoClub(now);
+    const session = s.sessions.find((candidate) => candidate.start > now)!;
+    s = run(s, player, "booking", {
+      session: session.id,
+      action: {
+        type: "request",
+        playerId: "demo-junior",
+        tableId: 7,
+        place: 0,
+        partnerName: "Private Partner",
+      },
+    });
+    const outsider = clubView(s, opponent.id).board.requests;
+    expect(outsider.every((booking) => booking.playerId === "")).toBe(true);
+    expect(outsider.every((booking) => booking.partnerName === null)).toBe(true);
+    expect(
+      clubView(s, player.id).board.requests.some(
+        (booking) => booking.partnerName === "Private Partner",
+      ),
+    ).toBe(true);
+    expect(
+      clubView(s, admin.id).board.requests.some(
+        (booking) => booking.partnerName === "Private Partner",
+      ),
+    ).toBe(true);
+  });
   it("does not expose private changes through access-manager audit", () => {
     let s = run(demoClub(now), admin, "grant", {
       player: opponent.id,
