@@ -398,3 +398,19 @@ Specification: `specs/timetable-management`. One editable timetable is the sourc
 - **Public projection**: `club-public` returns dated sessions and closures as JSON (`format=json`) and as iCalendar (`format=ics`). The public calendar page reads the JSON projection, so it always matches booking. The static calendar file is retired once the live projection is verified.
 - **History**: every change command is in the audit log. The timetable page shows those entries in plain language; the log is append-only.
 - **Holidays**: a holiday decision is recorded by the club. The substitute-day rule is data the club confirms (see the open question in the handover); the system does not assume it.
+
+## Booking screen design (decision, 30 November 2026)
+
+Decision: the member booking screen follows the board's prototype (`Leeside Table Booking.html`): day chips with free-place counts, a floor plan of the twelve tables with two ends each, a legend, "My bookings" and the booking rules. The assistant coach rota in the prototype stays out of scope (23.9). The rules themselves are unchanged (`specs/table-practice-booking`).
+
+Choices and the standards behind them:
+- Book by tapping a free place, then confirm in an overlay, as ClubSpark and Playtomic do. The overlay uses the native `<dialog>` element opened as modal, so the page behind is inert. It follows the WAI-ARIA Authoring Practices modal dialog pattern: labelled by its title, focus moved inside, a visible close button, Escape closes, focus returns to the place that opened it.
+- The cancellation deadline is shown before the member confirms (Playtomic shows the club's policy on the confirm step). After booking, a confirmation view offers "Add to calendar" (an RFC 5545 `.ics` file built in the browser).
+- Cancelling asks for confirmation first, with focus on "Keep booking", the least destructive choice, as the APG advises for actions that are hard to undo. When cancellation has closed, the screen says to ask a maintainer, as ClubSpark points to the venue.
+- Results are announced in a status region and errors as alerts (WCAG 2.2, 4.1.3 Status Messages).
+- Places, chips and buttons are at least 44 by 44 CSS pixels on touch screens. This follows `specs/visual-design` and is stricter than the WCAG 2.2 AA minimum of 24 pixels (2.5.8).
+- Each place shows its state as text as well as colour (WCAG 1.4.1 Use of Color).
+- Names on the plan: members see names only for their own family's places, including their partner; staff see every name; everyone else sees "Booked" (owner decision, 30 November 2026). The server enforces this: `clubView` also hides the partner's name from other members.
+- Action buttons come from one pure function (`allowedActions`) that is tested against the booking rules at the boundary times, so the screen never offers an action the server will refuse.
+
+Sources: W3C WAI-ARIA Authoring Practices, Dialog (Modal) Pattern; W3C, Understanding WCAG 2.2 SC 2.5.8 Target Size (Minimum); ClubSpark help articles on booking from the booking sheet and on cancelling a booking; Playtomic player help, "How to make a reservation".

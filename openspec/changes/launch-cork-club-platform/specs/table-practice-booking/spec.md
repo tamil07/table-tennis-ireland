@@ -99,3 +99,22 @@ An assistant coach rota is out of scope for this version. Booking remains separa
 #### Scenario: Attendance is not created by booking
 - **WHEN** a booked player checks in
 - **THEN** the booking is marked checked in, and attendance is recorded only through the attendance workflow
+
+### Requirement: Booking screen
+The booking screen SHALL show the upcoming sessions as day choices with their free-place count, and the selected session as a plan of the tables with two places each. Each place SHALL state, in text, whether it is free, booked, the viewer's own, offered to the viewer, or held for coaching, walk-ins or closure. A member SHALL book by choosing a free place and confirming. The confirmation step SHALL state the cancellation deadline. The screen SHALL offer only the actions the booking rules allow at that moment, and SHALL list the viewer's and their linked children's bookings across all upcoming sessions.
+
+#### Scenario: Book from the plan
+- **WHEN** a member chooses a free place on Table 8 and confirms
+- **THEN** the place is booked, the plan shows it as theirs, "My bookings" lists it, and the result is announced to assistive technology
+
+#### Scenario: Cancellation deadline shown before booking
+- **WHEN** a member opens the booking step for a session starting at 20:15 with a two-hour cancellation rule
+- **THEN** the step states that the booking can be cancelled until 18:15
+
+#### Scenario: No action the rules would refuse
+- **WHEN** a member's booking is within the cancellation cutoff
+- **THEN** no cancel button is shown, and the screen says to ask a maintainer
+
+#### Scenario: Other members' names hidden
+- **WHEN** a member who is not staff views a place booked by another family
+- **THEN** the place shows "Booked" without the player's or partner's name
