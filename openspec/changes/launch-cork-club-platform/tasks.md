@@ -269,7 +269,7 @@ Presentation-only work: no change to the command service, permissions, booking r
 - [x] 16.6 Add unit tests for next-session and overview calculations and extend both browser workflows (overview, mobile menu, search, 320px no horizontal scroll); keep `npm run check` and browser checks green
 - [ ] 16.7 DEFERRED: split `ClubPortal.tsx` (about 3,200 lines) into per-area components in a behaviour-neutral refactor with the existing browser/HTTP suites as the safety net
 - [ ] 16.8 Owner: deploy through the normal commands, review the live website/app on real phones and desktop, and supply real photographs, logo and imported news so placeholders can be replaced (depends on 4.7)
-- [ ] 16.9 Open accessibility follow-ups: add a visible pause control for the decorative ticker (WCAG 2.2.2) and run a formal contrast/screen-reader audit of the website and Overview tab before describing the redesign as accessibility-reviewed
+- [~] 16.9 PARTIAL: added a visible Pause/Play control for the decorative ticker (WCAG 2.2.2); a formal contrast/screen-reader audit of the website and Overview tab remains required before describing the redesign as accessibility-reviewed
 
 ## 18. Contact details and date of birth (17 November 2026)
 
@@ -356,3 +356,44 @@ Specification: `specs/timetable-management`. Design: "Timetable management" in `
 - [x] 24.8 Portal Timetable tab: weekly sessions, one-date changes, closures, staff review list and the plain-language change history.
 - [ ] 24.9 Deploy `club-api` and `club-public`, then the website; verify with the test plan (owner runs the backend deploy; website follows).
 - [ ] 24.10 Club decision recorded on the holiday substitute-day rule (open question for the club).
+
+## 25. UX review and enhancement backlog (30 November 2026)
+
+Source: review of the current `main` (edc2e8a) against WCAG 2.2 AA, the 44 px touch-target rule in `specs/visual-design`, common admin-tool patterns (list and editor, one main action per area, inline confirmation) and common court-booking patterns (tap a free place, legend, my bookings). Screenshots at 1440 and 390 px were taken from a local synthetic build; they are not stored in the repository.
+
+Done in this pass:
+- [x] 25.1 CI restored for v2 booking: the database integration test uses a maintainer move instead of the removed approval step, and the browser workflow expects instant confirmation and staff cancellation (commit 319378f). Local PostgreSQL replay of the CI database job passed.
+
+Booking (member):
+- [ ] 25.2 Booking intro text still described the four-place, approval-based rules; replace with the v2 rules (two places, instant confirmation, 14 days ahead, partner, 2-hour cancellation, check-in).
+- [ ] 25.3 Members were shown a "Release place" button that only staff may use, and "Cancel place" inside the 2-hour cutoff where it always fails. Show only the action that is valid now and say why when cancellation has closed.
+- [ ] 25.4 The domain supports the waiting list (`wait`) but the portal had no way to join it. Add "Join the waiting list" when no reservable place is free before the start.
+- [ ] 25.5 Walk-in booking on the night (`walkIn`) has no screen; add it for staff while a session is running.
+- [ ] 25.6 Free, coaching/reserved and booked places use the same dark colour; add distinct states with a text legend (free, booked, yours, offered, coaching, closed) that does not rely on colour alone. Part of the floor plan in 23.13.
+- [ ] 25.7 Tap a free place on the plan to book it (player and optional partner in a confirmation panel) instead of the long table-and-place list.
+- [ ] 25.8 "My bookings" across all upcoming sessions, with offer expiry countdown, cancellation deadline and check-in window shown in Ireland time.
+- [ ] 25.9 Session picker: show upcoming sessions only, grouped by day, with free-place counts and closed days; drop the seconds and the repeated time from the label.
+
+Booking (staff):
+- [ ] 25.10 Table allocation: one "Edit layout" mode, and setting several tables at once, instead of a dropdown under every table.
+- [ ] 25.11 "Move a booking to another session" asks for typed table and place numbers; offer only free places in the chosen session.
+
+Management screens:
+- [ ] 25.12 Replace browser `prompt()`/`confirm()` (reopen hall, tournament status and others) with inline confirmation panels that keep the typed reason.
+- [ ] 25.13 Button hierarchy: one primary action per area, secondary style, and a destructive style for decline, cancel and delete.
+- [ ] 25.14 Forms closed by default behind "Add …" actions; list-and-editor layout for people, membership types and periods (spec visual-design, "Layout pattern for management screens").
+- [ ] 25.15 Save feedback as a status toast announced to screen readers; designed empty and loading states.
+- [ ] 25.16 Touch targets of at least 44 px on touch screens; list-row buttons are currently 12 px text.
+- [ ] 25.17 Phone navigation: the eleven workspace areas wrap into four rows above the content; use the menu button and full-width list required by `specs/visual-design`.
+- [ ] 25.18 The workspace heading and defaults use navy inside the green website; align with the shared tokens (17.2).
+- [ ] 25.19 Hash deep link `#view=timetable` is ignored because "timetable" is missing from the accepted view list.
+
+Website:
+- [ ] 25.20 Pause control for the scrolling banner (16.9, WCAG 2.2.2).
+
+Engineering:
+- [ ] 25.21 Split `ClubPortal.tsx` (16.7). Planned layout: `packages/ui/src/portal/` with `forms.tsx`, a typed `PortalContext`, and one component per workspace area rendering its blocks in their current order; neutrality proven by identical per-role, per-tab DOM snapshots under a fixed clock. Started and set aside on 30 November 2026 for time; not committed.
+- [ ] 25.22 Automated accessibility checks (axe) and 360 px checks in both browser workflows (17.8); any new test dependency follows the two-week version rule in design.md.
+- [ ] 25.23 Cloudflare Workers Build for commit 319378f (test-only change) reported failure while the live site kept serving the previous release (`assets/index-jS5ks-cH.js`). The build log is only visible in the Cloudflare dashboard. Owner: open the build log, fix the cause, and confirm the next build succeeds.
+- [ ] 25.24 The live website serves the v2 booking and timetable UI, while the backend deploy for them (23.15, 24.9) is still pending. Owner: deploy `club-api` and `club-public` before members use booking.
+- [ ] 25.25 The platform app Worker (`ttclubs-app`) is not built from Git; it still serves an older bundle. When 22.3 moves members from the website to the app, gate the change on a configured app address so the website keeps the embedded workspace until the app is redeployed.

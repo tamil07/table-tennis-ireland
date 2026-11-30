@@ -200,3 +200,7 @@ Tailwind CSS 4.3.4 and @tailwindcss/vite 4.3.4 are pinned exactly (4.3.5 exclude
 - Member app: deployed earlier the same day (version 0488d8c7); the membership fixes are not yet built.
 - Backend: deployed by the owner after the date-of-birth and phone rules. The holiday import and closure publication changes are in the code and need a backend deploy before they are used live.
 
+
+## UX review pass (30 November 2026)
+
+A review of the website and the member workspace against WCAG 2.2 AA, the visual-design spec and common booking/admin patterns is recorded as tasks section 25, with what was done and what remains. CI was red on `main` after the v2 booking change because two tests still used the removed approval step; commit 319378f fixed the tests (no rule or SQL change) and all four GitHub jobs passed. The Cloudflare Workers Build for that commit failed while the live site kept the previous release; the cause is only visible in the Cloudflare dashboard (task 25.23). The backend deploys for v2 booking and the timetable (23.15, 24.9) are still owner actions, and the live website already serves that UI (task 25.24).

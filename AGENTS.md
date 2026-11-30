@@ -110,3 +110,7 @@ The public website was redesigned and the shared workspace gained an Overview ta
 ## Timetable management — 22 November 2026
 
 One editable timetable (weekly definitions, one-date changes and closures) generates the dated sessions that table booking, the public calendar and the subscribed calendar feed all read. Maintainers and coaches make changes; every change is in the history. Closures and one-date changes do not cancel or move bookings: staff review them. Specification: `openspec/changes/launch-cork-club-platform/specs/timetable-management`.
+
+## UX review backlog — 30 November 2026
+
+Tasks section 25 lists the review findings for booking, management screens and the website, with status. Planned `ClubPortal.tsx` split layout is in 25.21. Check the Cloudflare build result after every push (25.23); a green GitHub run is not deployment evidence.
