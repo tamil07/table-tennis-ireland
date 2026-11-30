@@ -71,12 +71,15 @@ try {
   await f.getByLabel("Player", { exact: true }).selectOption("demo-junior");
   await f.getByLabel("Available table and place").selectOption("7:0");
   await save(f);
-  await expect(portal).toContainText(/pending/);
+  const booking = portal
+    .locator("article.ops-row")
+    .filter({ hasText: "Sam · linked child" });
+  await expect(booking).toContainText(/Table 7 · Place 1 · booked/);
   await role("demo-admin");
-  await portal
-    .getByRole("button", { name: "Approve place", exact: true })
+  await booking
+    .getByRole("button", { name: "Cancel place", exact: true })
     .click();
-  await expect(portal).toContainText(/confirmed/);
+  await expect(booking).toContainText(/cancelled/);
   await role("demo-player");
   await tab("Attendance");
   await portal
@@ -149,7 +152,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: catalogue, guardian booking, maintainer approval, attendance/report, scoring, reflection privacy, opponent review, coaching aggregate and mobile layout.",
+    "PASS: catalogue, instant guardian booking, staff cancellation, attendance/report, scoring, reflection privacy, opponent review, coaching aggregate and mobile layout.",
   );
 } catch (error) {
   if (syntheticVerified && page) {

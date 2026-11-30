@@ -150,7 +150,9 @@ Deno.test(
           accepted = request(winner);
           const row = await stored();
           assert(
-            Number(row.revision) === 1 && row.state.board.requests.length === 1,
+            Number(row.revision) === 1 &&
+              row.state.board.requests.length === 1 &&
+              row.state.board.requests[0].status === "confirmed",
             "Race duplicated database inventory.",
           );
           assert(
@@ -173,29 +175,37 @@ Deno.test(
         },
       );
       await t.step(
-        "maintainer approval in the app is visible from the website",
+        "maintainer move in the app is visible from the website",
         async () => {
-          const approved = await call(
+          const moved = await call(
             "demo-admin",
             {
-              id: "approve",
+              id: "move",
               type: "booking",
               expectedVersion: 1,
               data: {
                 session: future.id,
-                action: { type: "approve", id: accepted.id },
+                action: {
+                  type: "move",
+                  id: accepted.id,
+                  tableId: 7,
+                  place: 1,
+                },
               },
             },
             origins[1],
           );
           assert(
-            approved.status === 200,
-            `Approval failed: ${approved.body.error}`,
+            moved.status === 200,
+            `Move failed: ${moved.body.error}`,
           );
           const website = await call(winner);
+          const request = website.body.state.board.requests[0];
           assert(
-            website.body.state.board.requests[0].status === "confirmed",
-            "Website did not see app approval.",
+            request.status === "confirmed" &&
+              request.tableId === 7 &&
+              request.place === 1,
+            "Website did not see app move.",
           );
           const poll = await call(winner, undefined, origins[0], {
             version: 2,
