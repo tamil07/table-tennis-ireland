@@ -81,6 +81,7 @@ function nextSessionText(now: number) {
 
 export function App() {
   const [menu, setMenu] = useState(false);
+  const [tickerPaused, setTickerPaused] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -258,8 +259,25 @@ export function App() {
           </div>
         </section>
 
-        <div className="ticker" aria-hidden="true">
-          <div className="ticker__track">
+        <div className="ticker">
+          <button
+            className="ticker__toggle"
+            type="button"
+            aria-pressed={tickerPaused}
+            aria-label={
+              tickerPaused
+                ? "Play scrolling banner"
+                : "Pause scrolling banner"
+            }
+            onClick={() => setTickerPaused((paused) => !paused)}
+          >
+            {tickerPaused ? "Play" : "Pause"}
+          </button>
+          <div
+            className="ticker__track"
+            aria-hidden="true"
+            style={{ animationPlayState: tickerPaused ? "paused" : "running" }}
+          >
             {[...ticker, ...ticker].map((text, i) => (
               <span key={i}>{text}</span>
             ))}

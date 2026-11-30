@@ -389,7 +389,7 @@ Management screens:
 - [ ] 25.19 Hash deep link `#view=timetable` is ignored because "timetable" is missing from the accepted view list.
 
 Website:
-- [ ] 25.20 Pause control for the scrolling banner (16.9, WCAG 2.2.2).
+- [x] 25.20 Pause control for the scrolling banner (16.9, WCAG 2.2.2).
 
 Engineering:
 - [ ] 25.21 Split `ClubPortal.tsx` (16.7). Planned layout: `packages/ui/src/portal/` with `forms.tsx`, a typed `PortalContext`, and one component per workspace area rendering its blocks in their current order; neutrality proven by identical per-role, per-tab DOM snapshots under a fixed clock. Started and set aside on 30 November 2026 for time; not committed.

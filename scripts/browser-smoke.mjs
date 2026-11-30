@@ -67,6 +67,12 @@ try {
   await checkMembershipForms({ page, portal, form, save });
   await role("demo-player");
   await tab("Table booking");
+  await expect(
+    portal.getByRole("heading", { name: "Book a table", exact: true }),
+  ).toBeVisible();
+  await expect(
+    portal.getByRole("button", { name: "Release place", exact: true }),
+  ).toHaveCount(0);
   f = form("Request a player place");
   await f.getByLabel("Player", { exact: true }).selectOption("demo-junior");
   await f.getByLabel("Available table and place").selectOption("7:0");
@@ -123,6 +129,22 @@ try {
   await role("demo-coach");
   await tab("Coaching");
   await expect(portal).toContainText(/1 reporting players/);
+  if (await page.locator(".ticker").count()) {
+    phase = "website ticker control";
+    const pause = page.getByRole("button", {
+      name: "Pause scrolling banner",
+      exact: true,
+    });
+    await expect(pause).toHaveAttribute("aria-pressed", "false");
+    await pause.click();
+    const play = page.getByRole("button", {
+      name: "Play scrolling banner",
+      exact: true,
+    });
+    await expect(play).toHaveAttribute("aria-pressed", "true");
+    await play.click();
+    await expect(pause).toHaveAttribute("aria-pressed", "false");
+  }
   phase = "desktop/mobile layout";
   mkdirSync("test-results", { recursive: true });
   await portal.screenshot({ path: `test-results/${label}-desktop.png` });

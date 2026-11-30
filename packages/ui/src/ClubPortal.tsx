@@ -1257,11 +1257,12 @@ export function ClubPortal({
           )}
           {tab === "booking" && (
             <>
-              <h3>One place. The whole session.</h3>
+              <h3>Book a table</h3>
               <p>
-                Four player places per table, one active place per
-                player/session. Approval is required. A place does not guarantee
-                a partner, coaching or attendance.
+                Two places per table for the whole session. Bookings open 14
+                days ahead and confirm instantly. Add a partner to take the
+                other place. Cancel up to 2 hours before; after that ask a
+                maintainer. Check in from an hour before the start.
               </p>
               {session && (
                 <>
@@ -1382,6 +1383,33 @@ export function ClubPortal({
                       };
                     },
                   )}
+                  {(state.board.tables[session.id] ?? [])
+                    .filter((t) => t.use === "reservable")
+                    .every((t) =>
+                      [0, 1].every((place) =>
+                        state.board.requests.some(
+                          (r) =>
+                            r.sessionId === session.id &&
+                            r.tableId === t.id &&
+                            r.place === place &&
+                            occupiesPlace(r, now),
+                        ),
+                      ),
+                    ) &&
+                    now < session.start &&
+                    form(
+                      "Join the waiting list",
+                      "booking",
+                      [playerField()],
+                      (d) => ({
+                        session: session.id,
+                        action: {
+                          type: "wait",
+                          id: crypto.randomUUID(),
+                          playerId: d.player,
+                        },
+                      }),
+                    )}
                   <h3>
                     {can("booking")
                       ? "Maintainer queue and allocations"
@@ -1464,8 +1492,12 @@ export function ClubPortal({
                               Release (not checked in)
                             </button>
                           )}
-                        {occupiesPlace(r, now) && (
-                          <>
+                        {occupiesPlace(r, now) &&
+                          (can("booking") ||
+                            r.status !== "confirmed" ||
+                            now <=
+                              session.start -
+                                state.settings.cancelHours * 3600000) && (
                             <button
                               disabled={busy}
                               onClick={() =>
@@ -1477,19 +1509,17 @@ export function ClubPortal({
                             >
                               Cancel place
                             </button>
-                            <button
-                              disabled={busy}
-                              onClick={() =>
-                                void act("booking", {
-                                  session: session.id,
-                                  action: { type: "release", id: r.id },
-                                })
-                              }
-                            >
-                              Release place
-                            </button>
-                          </>
-                        )}
+                          )}
+                        {occupiesPlace(r, now) &&
+                          !can("booking") &&
+                          r.status === "confirmed" &&
+                          now >
+                            session.start -
+                              state.settings.cancelHours * 3600000 && (
+                            <small>
+                              Cancellation closed — ask a maintainer
+                            </small>
+                          )}
                         {can("booking") && occupiesPlace(r, now) && (
                           <select
                             aria-label={`Move ${title(r.playerId)}`}
