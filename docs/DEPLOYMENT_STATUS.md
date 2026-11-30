@@ -81,3 +81,7 @@ Use `confirmed YYYY-MM-DD`, `pending`, or `not configured`. Fill public URLs/ver
 Wix archive/media/document parity, additional contact preferences, invitations for unregistered managers, persistent recurrence-definition editing and advanced tournament structure changes remain tracked refinements. Native stores and NFC equipment remain deferred. These do not require inventing another cloud project or forking the app per club.
 
 Use [START_HERE.md](START_HERE.md) for laptop resumption, [PERSONAL_LAPTOP_LAUNCH.md](PERSONAL_LAPTOP_LAUNCH.md) for first-time/remaining account work, and [TESTING.md](TESTING.md) for verification commands and their boundaries.
+
+## Website release check — 30 November 2026
+
+Commit 606c80b: GitHub Quality (check, edge-functions, venue-qr-database, browser-workflows) and Workers Builds passed. The website serves `assets/index-C3kMzdgS.js`, which contains the v2 booking text ("Book a table"), the waiting-list form and the banner pause control, and no longer contains the four-place text or the generic "Release place" button. The bundle is in live mode for the existing project. The earlier Workers Build for 319378f failed without changing the served release. Backend deploys for v2 booking and the timetable (tasks 23.15, 24.9) remain owner actions; the app Worker was not rebuilt.
