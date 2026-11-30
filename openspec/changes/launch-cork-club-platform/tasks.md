@@ -365,9 +365,9 @@ Done in this pass:
 - [x] 25.1 CI restored for v2 booking: the database integration test uses a maintainer move instead of the removed approval step, and the browser workflow expects instant confirmation and staff cancellation (commit 319378f). Local PostgreSQL replay of the CI database job passed.
 
 Booking (member):
-- [ ] 25.2 Booking intro text still described the four-place, approval-based rules; replace with the v2 rules (two places, instant confirmation, 14 days ahead, partner, 2-hour cancellation, check-in).
-- [ ] 25.3 Members were shown a "Release place" button that only staff may use, and "Cancel place" inside the 2-hour cutoff where it always fails. Show only the action that is valid now and say why when cancellation has closed.
-- [ ] 25.4 The domain supports the waiting list (`wait`) but the portal had no way to join it. Add "Join the waiting list" when no reservable place is free before the start.
+- [x] 25.2 Booking intro text still described the four-place, approval-based rules; replace with the v2 rules (two places, instant confirmation, 14 days ahead, partner, 2-hour cancellation, check-in).
+- [x] 25.3 Members were shown a "Release place" button that only staff may use, and "Cancel place" inside the 2-hour cutoff where it always fails. Show only the action that is valid now and say why when cancellation has closed.
+- [x] 25.4 The domain supports the waiting list (`wait`) but the portal had no way to join it. Add "Join the waiting list" when no reservable place is free before the start. Done in e64bbad; browser coverage for joining the list is still to add.
 - [ ] 25.5 Walk-in booking on the night (`walkIn`) has no screen; add it for staff while a session is running.
 - [ ] 25.6 Free, coaching/reserved and booked places use the same dark colour; add distinct states with a text legend (free, booked, yours, offered, coaching, closed) that does not rely on colour alone. Part of the floor plan in 23.13.
 - [ ] 25.7 Tap a free place on the plan to book it (player and optional partner in a confirmation panel) instead of the long table-and-place list.
