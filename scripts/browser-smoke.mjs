@@ -67,25 +67,88 @@ try {
   await checkMembershipForms({ page, portal, form, save });
   await role("demo-player");
   await tab("Table booking");
+  const sessionChoices = portal.getByRole("navigation", {
+    name: "Choose a session",
+  });
+  await sessionChoices.getByRole("button").nth(1).click();
   await expect(
     portal.getByRole("heading", { name: "Book a table", exact: true }),
   ).toBeVisible();
   await expect(
     portal.getByRole("button", { name: "Release place", exact: true }),
   ).toHaveCount(0);
-  f = form("Request a player place");
-  await f.getByLabel("Player", { exact: true }).selectOption("demo-junior");
-  await f.getByLabel("Available table and place").selectOption("7:0");
-  await save(f);
-  const booking = portal
-    .locator("article.ops-row")
-    .filter({ hasText: "Sam · linked child" });
-  await expect(booking).toContainText(/Table 7 · Place 1 · booked/);
+  const seat = portal.getByRole("button", {
+    name: "Book table 7, left end",
+    exact: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seatBox = await seat.boundingBox();
+  assert.ok(
+    seatBox && seatBox.width >= 44 && seatBox.height >= 44,
+    `Booking seat touch target was ${seatBox?.width}×${seatBox?.height}`,
+  );
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await seat.click();
+  let bookingDialog = portal.getByRole("dialog");
+  await expect(bookingDialog).toBeVisible();
+  await expect(bookingDialog).toHaveAccessibleName("Book a table");
+  await expect(bookingDialog.getByLabel("Player", { exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(bookingDialog).toBeHidden();
+  await expect(seat).toBeFocused();
+  await seat.click();
+  bookingDialog = portal.getByRole("dialog");
+  await bookingDialog
+    .getByLabel("Player", { exact: true })
+    .selectOption("demo-junior");
+  await bookingDialog
+    .getByRole("button", { name: "Book place", exact: true })
+    .click();
+  await expect(
+    bookingDialog.getByRole("button", {
+      name: "Add to calendar",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await bookingDialog
+    .getByRole("button", { name: "Done", exact: true })
+    .click();
+  await expect(portal).toContainText(/Sam · linked child/);
+  const myBookings = portal
+    .getByRole("heading", { name: "My bookings", exact: true })
+    .locator("..");
+  const cancel = myBookings.getByRole("button", {
+    name: "Cancel",
+    exact: true,
+  });
+  await expect(cancel).toBeVisible();
+  await cancel.click();
+  await expect(myBookings).toContainText(/Cancel your place on/);
+  const keep = myBookings.getByRole("button", {
+    name: "Keep booking",
+    exact: true,
+  });
+  await expect(keep).toBeFocused();
+  await keep.click();
   await role("demo-admin");
-  await booking
+  await portal
     .getByRole("button", { name: "Cancel place", exact: true })
     .click();
-  await expect(booking).toContainText(/cancelled/);
+  await expect(seat).toBeVisible();
+  for (let table = 7; table <= 12; table++)
+    await portal
+      .getByLabel(`Table ${table} allocation`, { exact: true })
+      .selectOption("coaching");
+  await role("demo-player");
+  await expect(
+    portal.getByRole("heading", { name: "Session full", exact: true }),
+  ).toBeVisible();
+  f = form("Join the waiting list");
+  await f.getByLabel("Player", { exact: true }).selectOption("demo-junior");
+  await f
+    .getByRole("button", { name: "Join the waiting list", exact: true })
+    .click();
+  await expect(portal).toContainText(/You're #1 on the waiting list/);
   await role("demo-player");
   await tab("Attendance");
   await portal

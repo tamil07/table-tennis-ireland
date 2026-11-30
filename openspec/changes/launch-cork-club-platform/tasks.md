@@ -338,7 +338,7 @@ Specification: `specs/table-practice-booking`. Design: "Table-wise practice rese
 - [x] 23.10 Portal booking rows, request form (partner field), check-in, accept/decline and staff release; synthetic demo updated.
 - [ ] 23.11 Commit guard migration: cover `offered`, `waiting` and `checkedInAt`, and handle the partner seats, in SQL. Requires a hosted migration (owner approval).
 - [ ] 23.12 Offer and release emails: confirm the notification outbox delivers the offer email in production (email provider configured by the owner).
-- [ ] 23.13 Board visual design: rebuild the booking screen as the board's floor plan (twelve tables, two places each, legend, my bookings, rules). Shared component for the website and app.
+- [x] 23.13 Board visual design: rebuilt the shared booking screen as the board's floor plan (twelve tables, two places each, legend, my bookings, rules); done in the booking UI commit, owner visual review pending.
 - [ ] 23.14 Staff check-in and no-show release screen for the session, listing unchecked places after the grace period.
 - [ ] 23.15 Deploy `club-api` (and `club-public` for the calendar change) and verify with the test plan in `test-plan.md` (Table booking v2).
 
@@ -367,12 +367,12 @@ Done in this pass:
 Booking (member):
 - [x] 25.2 Booking intro text still described the four-place, approval-based rules; replace with the v2 rules (two places, instant confirmation, 14 days ahead, partner, 2-hour cancellation, check-in).
 - [x] 25.3 Members were shown a "Release place" button that only staff may use, and "Cancel place" inside the 2-hour cutoff where it always fails. Show only the action that is valid now and say why when cancellation has closed.
-- [x] 25.4 The domain supports the waiting list (`wait`) but the portal had no way to join it. Add "Join the waiting list" when no reservable place is free before the start. Done in e64bbad; browser coverage for joining the list is still to add.
-- [ ] 25.5 Walk-in booking on the night (`walkIn`) has no screen; add it for staff while a session is running.
-- [ ] 25.6 Free, coaching/reserved and booked places use the same dark colour; add distinct states with a text legend (free, booked, yours, offered, coaching, closed) that does not rely on colour alone. Part of the floor plan in 23.13.
-- [ ] 25.7 Tap a free place on the plan to book it (player and optional partner in a confirmation panel) instead of the long table-and-place list.
-- [ ] 25.8 "My bookings" across all upcoming sessions, with offer expiry countdown, cancellation deadline and check-in window shown in Ireland time.
-- [ ] 25.9 Session picker: show upcoming sessions only, grouped by day, with free-place counts and closed days; drop the seconds and the repeated time from the label.
+- [x] 25.4 The domain supports the waiting list (`wait`) but the portal had no way to join it. Add "Join the waiting list" when no reservable place is free before the start. Done in e64bbad; joining and position now have browser coverage in the booking UI commit.
+- [x] 25.5 Walk-in booking on the night (`walkIn`) is available to staff while a session is running; done in the booking UI commit, owner visual review pending.
+- [x] 25.6 The floor plan and text legend distinguish free, booked, yours, offered, coaching, walk-in and closed states without relying on colour; done in the booking UI commit, owner visual review pending.
+- [x] 25.7 Members tap a free table end and use an accessible native booking dialog for player and optional partner; done in the booking UI commit, owner visual review pending.
+- [x] 25.8 "My bookings" spans upcoming sessions and shows valid offer, cancellation and check-in actions and deadlines in Ireland time; done in the booking UI commit, owner visual review pending.
+- [x] 25.9 The horizontal session picker shows upcoming sessions with concise Ireland-time labels, free-place counts, closed days and opening dates; done in the booking UI commit, owner visual review pending.
 
 Booking (staff):
 - [ ] 25.10 Table allocation: one "Edit layout" mode, and setting several tables at once, instead of a dropdown under every table.
@@ -397,3 +397,4 @@ Engineering:
 - [x] 25.23 Cloudflare Workers Build for commit 319378f (test-only change) reported failure while the live site kept serving the previous release (`assets/index-jS5ks-cH.js`). The build log is only visible in the Cloudflare dashboard. Owner: open the build log, fix the cause, and confirm the next build succeeds. Outcome: the next build (commit 606c80b) succeeded and the site now serves `assets/index-C3kMzdgS.js`, so the failure did not recur; the original log was not inspected.
 - [ ] 25.24 The live website serves the v2 booking and timetable UI, while the backend deploy for them (23.15, 24.9) is still pending. Owner: deploy `club-api` and `club-public` before members use booking.
 - [ ] 25.25 The platform app Worker (`ttclubs-app`) is not built from Git; it still serves an older bundle. When 22.3 moves members from the website to the app, gate the change on a configured app address so the website keeps the embedded workspace until the app is redeployed.
+- [x] 25.26 Booking projection redacts a partner's name from unrelated members while retaining staff and family access (commit ed51e5c); requires a `club-api` deploy before it protects live responses.

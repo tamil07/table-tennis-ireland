@@ -24,18 +24,9 @@ import type {
   ClubState,
   ClubCommand,
   Permission,
-  PlaceRequest,
 } from "@tti/domain";
-
-/** Plain-language status for a booking seat, as the player or staff see it. */
-function bookingStatus(r: PlaceRequest, now: number) {
-  if (r.status === "offered")
-    return r.holdUntil > now ? "place offered: accept or decline" : "offer expired";
-  if (r.status === "confirmed") return r.checkedInAt ? "checked in" : "booked";
-  if (r.status === "waiting") return "on the waiting list";
-  return r.status;
-}
 import { ClubAuth } from "./ClubAuth";
+import { BookingBoard } from "./booking/BookingBoard";
 import {
   liveMode,
   readClub,
@@ -1230,7 +1221,7 @@ export function ClubPortal({
               )}
             </div>
           )}
-          {(tab === "booking" || tab === "attendance") && (
+          {tab === "attendance" && (
             <label className="mb-5.5 grid w-full min-w-0 max-w-[600px] gap-1.5">
               Session
               <select
@@ -1256,320 +1247,18 @@ export function ClubPortal({
             </p>
           )}
           {tab === "booking" && (
-            <>
-              <h3>Book a table</h3>
-              <p>
-                Two places per table for the whole session. Bookings open 14
-                days ahead and confirm instantly. Add a partner to take the
-                other place. Cancel up to 2 hours before; after that ask a
-                maintainer. Check in from an hour before the start.
-              </p>
-              {session && (
-                <>
-                  <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3.5">
-                    {(state.board.tables[session.id] ?? []).map((t) => (
-                      <article key={t.id}>
-                        <h4>Table {t.id}</h4>
-                        <span>{t.use.replaceAll("_", " ")}</span>
-                        <div className="my-3.5 grid grid-cols-2 gap-[3px]">
-                          {[0, 1].map((place) => {
-                            const r = state.board.requests.find(
-                              (r) =>
-                                r.sessionId === session.id &&
-                                r.tableId === t.id &&
-                                r.place === place &&
-                                occupiesPlace(r, now),
-                            );
-                            return (
-                              <div
-                                className={
-                                  r ? `ops-place ops-${r.status}` : "ops-place"
-                                }
-                                key={place}
-                              >
-                                Place {place + 1}
-                                <strong>
-                                  {r?.status ??
-                                    (t.use === "reservable"
-                                      ? "Free"
-                                      : "Reserved")}
-                                </strong>
-                              </div>
-                            );
-                          })}
-                        </div>
-                        {can("booking") && (
-                          <label>
-                            Allocation
-                            <select
-                              value={t.use}
-                              onChange={(e) =>
-                                void act("booking", {
-                                  session: session.id,
-                                  action: {
-                                    type: "table",
-                                    tableId: t.id,
-                                    use: e.target.value,
-                                  },
-                                })
-                              }
-                            >
-                              {choice([
-                                "reservable",
-                                "coaching",
-                                "walk_in",
-                                "closed",
-                              ]).map(([v, label]) => (
-                                <option key={v} value={v}>
-                                  {label}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        )}
-                      </article>
-                    ))}
-                  </div>
-                  {form(
-                    "Request a player place",
-                    "booking",
-                    [
-                      playerField(),
-                      {
-                        key: "table",
-                        label: "Available table and place",
-                        options: (state.board.tables[session.id] ?? [])
-                          .filter((t) => t.use === "reservable")
-                          .flatMap((t) =>
-                            [0, 1]
-                              .filter(
-                                (place) =>
-                                  !state.board.requests.some(
-                                    (r) =>
-                                      r.sessionId === session.id &&
-                                      r.tableId === t.id &&
-                                      r.place === place &&
-                                      occupiesPlace(r, now),
-                                  ),
-                              )
-                              .map(
-                                (place) =>
-                                  [
-                                    `${t.id}:${place}`,
-                                    `Table ${t.id} · place ${place + 1}`,
-                                  ] as [string, string],
-                              ),
-                          ),
-                      },
-                      {
-                        key: "partner",
-                        label: "Partner (optional: takes the other place on this table)",
-                        optional: true,
-                      },
-                    ],
-                    (d) => {
-                      const [tableId, place] = String(d.table)
-                        .split(":")
-                        .map(Number);
-                      return {
-                        session: session.id,
-                        action: {
-                          type: "request",
-                          playerId: d.player,
-                          tableId,
-                          place,
-                          partnerName: String(d.partner ?? "").trim() || null,
-                        },
-                      };
-                    },
-                  )}
-                  {(state.board.tables[session.id] ?? [])
-                    .filter((t) => t.use === "reservable")
-                    .every((t) =>
-                      [0, 1].every((place) =>
-                        state.board.requests.some(
-                          (r) =>
-                            r.sessionId === session.id &&
-                            r.tableId === t.id &&
-                            r.place === place &&
-                            occupiesPlace(r, now),
-                        ),
-                      ),
-                    ) &&
-                    now < session.start &&
-                    form(
-                      "Join the waiting list",
-                      "booking",
-                      [playerField()],
-                      (d) => ({
-                        session: session.id,
-                        action: {
-                          type: "wait",
-                          id: crypto.randomUUID(),
-                          playerId: d.player,
-                        },
-                      }),
-                    )}
-                  <h3>
-                    {can("booking")
-                      ? "Maintainer queue and allocations"
-                      : "Your requests"}
-                  </h3>
-                  {state.board.requests
-                    .filter(
-                      (r) =>
-                        r.sessionId === session.id &&
-                        (can("booking") ||
-                          family.some((p) => p.id === r.playerId)),
-                    )
-                    .map((r) => (
-                      <article className="ops-row" key={r.id}>
-                        <div>
-                          <strong>{title(r.playerId)}</strong>
-                          <small>
-                            {r.tableId
-                              ? `Table ${r.tableId} · Place ${(r.place ?? 0) + 1}`
-                              : "Waiting list"}
-                            {r.partnerName ? ` · with ${r.partnerName}` : ""}
-                            {" · "}
-                            {bookingStatus(r, now)}
-                          </small>
-                        </div>
-                        {r.status === "offered" && r.holdUntil > now && (
-                          <>
-                            <button
-                              disabled={busy}
-                              onClick={() =>
-                                void act("booking", {
-                                  session: session.id,
-                                  action: { type: "accept", id: r.id },
-                                })
-                              }
-                            >
-                              Accept place
-                            </button>
-                            <button
-                              disabled={busy}
-                              onClick={() =>
-                                void act("booking", {
-                                  session: session.id,
-                                  action: { type: "decline", id: r.id },
-                                })
-                              }
-                            >
-                              Decline
-                            </button>
-                          </>
-                        )}
-                        {r.status === "confirmed" &&
-                          !r.checkedInAt &&
-                          now <= session.end && (
-                            <button
-                              disabled={busy}
-                              onClick={() =>
-                                void act("booking", {
-                                  session: session.id,
-                                  action: { type: "checkin", id: r.id },
-                                })
-                              }
-                            >
-                              Check in
-                            </button>
-                          )}
-                        {can("booking") &&
-                          r.status === "confirmed" &&
-                          !r.checkedInAt &&
-                          now >= session.start + 10 * 60000 && (
-                            <button
-                              disabled={busy}
-                              onClick={() =>
-                                void act("booking", {
-                                  session: session.id,
-                                  action: { type: "release", id: r.id },
-                                })
-                              }
-                            >
-                              Release (not checked in)
-                            </button>
-                          )}
-                        {occupiesPlace(r, now) &&
-                          (can("booking") ||
-                            r.status !== "confirmed" ||
-                            now <=
-                              session.start -
-                                state.settings.cancelHours * 3600000) && (
-                            <button
-                              disabled={busy}
-                              onClick={() =>
-                                void act("booking", {
-                                  session: session.id,
-                                  action: { type: "cancel", id: r.id },
-                                })
-                              }
-                            >
-                              Cancel place
-                            </button>
-                          )}
-                        {occupiesPlace(r, now) &&
-                          !can("booking") &&
-                          r.status === "confirmed" &&
-                          now >
-                            session.start -
-                              state.settings.cancelHours * 3600000 && (
-                            <small>
-                              Cancellation closed — ask a maintainer
-                            </small>
-                          )}
-                        {can("booking") && occupiesPlace(r, now) && (
-                          <select
-                            aria-label={`Move ${title(r.playerId)}`}
-                            value=""
-                            onChange={(e) => {
-                              const [tableId, place] = e.target.value
-                                .split(":")
-                                .map(Number);
-                              void act("booking", {
-                                session: session.id,
-                                action: {
-                                  type: "move",
-                                  id: r.id,
-                                  tableId,
-                                  place,
-                                },
-                              });
-                            }}
-                          >
-                            <option value="">Move to…</option>
-                            {(state.board.tables[session.id] ?? [])
-                              .filter((t) => t.use === "reservable")
-                              .flatMap((t) =>
-                                [0, 1]
-                                  .filter(
-                                    (p) =>
-                                      !state.board.requests.some(
-                                        (b) =>
-                                          b.sessionId === session.id &&
-                                          b.tableId === t.id &&
-                                          b.place === p &&
-                                          occupiesPlace(b, now),
-                                      ),
-                                  )
-                                  .map((p) => (
-                                    <option
-                                      key={`${t.id}:${p}`}
-                                      value={`${t.id}:${p}`}
-                                    >
-                                      Table {t.id}, place {p + 1}
-                                    </option>
-                                  )),
-                              )}
-                          </select>
-                        )}
-                      </article>
-                    ))}
-                </>
-              )}
-            </>
+            <BookingBoard
+              state={state}
+              actor={actor}
+              now={now}
+              busy={busy}
+              act={act}
+              staff={can("booking")}
+              family={family}
+              title={title}
+              sessionId={sessionId}
+              setSessionId={setSessionId}
+            />
           )}
           {tab === "attendance" && (
             <>
@@ -2665,6 +2354,7 @@ export function ClubPortal({
           )}
           {tab === "booking" && can("booking") && (
             <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+              <h3>Staff tools: reschedule</h3>
               {form("Move a booking to another session", "reschedule_booking", [
                 {
                   key: "booking",
@@ -2685,7 +2375,7 @@ export function ClubPortal({
                 },
                 {
                   key: "place",
-                  label: "New player place (1–4)",
+                  label: "New player place (1–2)",
                   type: "number",
                   value: 1,
                 },
