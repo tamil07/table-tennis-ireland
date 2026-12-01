@@ -1,6 +1,7 @@
 import { NEWS, type Post } from "./content/wix-content";
 import { CALENDAR_EVENTS, upcomingEvents, type CalendarEvent } from "./content/calendar";
 import { PageShell } from "./Pages";
+import { eventPath } from "./event-detail";
 
 // News and events pages. Layout rules: one idea per block, one action per card, and no decoration
 // beyond the club's own colours. Works without photos: a photo is shown only when one exists.
@@ -29,7 +30,7 @@ function EventCard({ event, past = false }: { event: CalendarEvent; past?: boole
           {event.end ? `–${timeOf(event.end)}` : ""}
           {event.cancelled ? " · Cancelled" : ""}
         </p>
-        <h3>{event.title}</h3>
+        <h3><a href={eventPath(event)}>{event.title}</a></h3>
         {event.venue && <p className="nr-muted">{event.venue}</p>}
         {event.description && <p>{event.description}</p>}
         {event.source && (
@@ -37,6 +38,7 @@ function EventCard({ event, past = false }: { event: CalendarEvent; past?: boole
             {past ? "Original page" : "Details"} →
           </a>
         )}
+        <a className="nr-link" href={eventPath(event)}>Event details →</a>
       </div>
     </article>
   );
@@ -62,10 +64,10 @@ function Featured({ now }: { now: number }) {
     return (
       <section className="nr-feature" aria-labelledby="featured-heading">
         <p className="nr-kicker">Next event</p>
-        <h2 id="featured-heading">{next.title}</h2>
+        <h2 id="featured-heading"><a href={eventPath(next)}>{next.title}</a></h2>
         <p className="nr-meta">{longDay(next.start)} · {timeOf(next.start)}{next.venue ? ` · ${next.venue}` : ""}</p>
         {next.description && <p className="nr-lead">{next.description}</p>}
-        {next.source && <a className="nr-button" href={next.source} rel="noopener">Details</a>}
+        <a className="nr-button" href={eventPath(next)}>Details</a>
       </section>
     );
   }

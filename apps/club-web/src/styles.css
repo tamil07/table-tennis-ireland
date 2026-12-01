@@ -340,6 +340,13 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .nr-body { @apply grid min-w-0 flex-1 content-start gap-1; }
 .nr-link { @apply mt-3 inline-block text-[0.95rem] font-medium text-[#2d6a4f] no-underline; }
 .nr-link:hover { text-decoration: underline; }
+.event-detail { @apply grid max-w-[52rem] gap-4; }
+.event-detail .nr-meta { color: #59595f; }
+.event-actions { @apply flex flex-wrap items-center gap-4; }
+.event-actions a:not(.nr-button) { @apply font-semibold text-[#2d6a4f]; }
+@media (prefers-color-scheme: dark) {
+  .event-detail .nr-meta { color: #c4d0ca; }
+}
 .nr-news { @apply flex-col gap-4 p-0 overflow-hidden; }
 .nr-news .nr-body { @apply p-6; }
 .nr-image { @apply block aspect-[16/9] w-full object-cover; max-width: 100%; }

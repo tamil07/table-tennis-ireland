@@ -13,6 +13,7 @@ import {
   type LiveTimetable,
 } from "./content/calendar";
 import { PageShell } from "./Pages";
+import { eventPath } from "./event-detail";
 
 type Selected = {
   title: string;
@@ -132,6 +133,11 @@ export function CalendarPage() {
           noEventsContent="No events in this view"
           eventClick={(info) => {
             if (info.event.display === "background") return;
+            const oneOff = CALENDAR_EVENTS.find((event) => event.id === info.event.id);
+            if (oneOff) {
+              window.location.assign(eventPath(oneOff));
+              return;
+            }
             const p = info.event.extendedProps;
             const start = info.event.start;
             setSelected({

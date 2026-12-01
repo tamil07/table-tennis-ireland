@@ -12,7 +12,7 @@
 
 ## Phase C: Import into the website
 - [x] C.1 News: 38 posts imported as dated news items, newest first, each with its source link (apps/club-web/src/Pages.tsx). Known issue: some longer posts run paragraphs together; fix the text splitting before the post pages are published. Categories are not yet shown as tags.
-- [ ] C.2 Events: import tournaments and one-off events; weekly training is kept as a recurring list (owner decision, 21 November 2026), not one page per session.
+- [x] C.2 The two source-backed one-off events with dates have stable detail routes, calendar downloads, metadata and redirects; undated Wix examples remain excluded rather than invented. Weekly training stays recurring.
 - [x] C.3 Pages created (21 November 2026) at /news, /news/<slug>, /events, /about and /policies, using the Wix text with source links. Content is kept source-accurate; the About page lists coaches as on the Wix site.
 - [~] C.4 News and event archive pages are on the website, with training grouped by weekday and one-off events listed separately. Still to do: link the pages from the home page, and check the archive on a phone.
 
@@ -42,4 +42,3 @@
 
 ## Deployed (21 November 2026)
 - Website version 2c4a1c76 deployed to table-tennis-ireland with the news, event archive, about and policies pages, the redirect file, and the rally fix. The live site serves the new build; the four pages return HTTP 200.
-

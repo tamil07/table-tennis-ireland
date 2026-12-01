@@ -7,7 +7,11 @@ export function PageShell({ title, children }: { title: string; children: React.
   return (
     <div className="club-site">
       <header className="club-header">
-        <a className="club-brand" href="/" aria-label="Leeside home">
+        <a
+          className="club-brand"
+          href="/"
+          aria-label="Leeside Table Tennis Club home"
+        >
           <img className="club-logo" src="/icon-180.png" alt="" width={44} height={44} />
           <span>Leeside <small>Table Tennis Club</small></span>
         </a>

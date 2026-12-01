@@ -57,6 +57,7 @@ const label = (process.env.BROWSER_TEST_LABEL ?? "operations").replace(
 let page;
 let syntheticVerified = false;
 let phase = "load synthetic portal";
+const appUrl = process.env.APP_TEST_URL ?? "http://127.0.0.1:4173";
 try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const context = await browser.newContext({
@@ -71,7 +72,7 @@ try {
     if (/(\.|^)(google\.com|gstatic\.com)$/.test(new URL(request.url()).hostname))
       googleRequests.push(request.url());
   });
-  await page.goto(process.env.APP_TEST_URL ?? "http://127.0.0.1:4173");
+  await page.goto(appUrl);
   const portal = page.locator("#club-portal");
   await expect(portal).toContainText(/Synthetic workspace/);
   syntheticVerified = true;
@@ -486,6 +487,35 @@ try {
         await expect(link).toBeHidden();
       }
     }
+  }
+  if (await page.locator(".club-header").count()) {
+    phase = "public event detail";
+    await page.goto(`${appUrl}/events`);
+    const eventLink = page.getByRole("link", {
+      name: "2025 National Junior Classifications",
+      exact: true,
+    });
+    await eventLink.first().click();
+    await expect(page).toHaveURL(/\/events\/2025-national-junior-classifications$/);
+    await expect(
+      page.getByRole("heading", {
+        name: "2025 National Junior Classifications",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page).toHaveTitle(/2025 National Junior Classifications/);
+    await axe("public event detail");
+    await page
+      .getByRole("link", { name: "Back to the events list", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/events$/);
+    await page.goto(`${appUrl}/events/not-a-real-event`);
+    await expect(
+      page.getByRole("heading", { name: "Event not found", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Back to the events list", exact: true }),
+    ).toBeVisible();
   }
   assert.deepEqual(errors, []);
   console.log(
