@@ -253,7 +253,7 @@ Source: specs/visual-design/spec.md and design.md "Visual design system". Nothin
 - [~] 17.5 PARTIAL (17 November 2026): shared form uses a two-column grid from the large breakpoint, consistent input styling, migrated person and membership rows, and legacy styles sit in a lower cascade layer. A sticky member list was tried and removed: it covered the editors' save buttons while scrolling, which the browser workflow caught. The two-column layout stays. Phone layout measured at 390 pixels with no sideways overflow. Remaining: owner review of screenshots (17.9) and any sub-pages the owner wants split out.
 - [ ] 17.6 Rebuild the remaining member app screens: booking, sessions and hall, attendance, matches, tournaments, coaching, messages, management.
 - [ ] 17.7 Rebuild the public website pages using the same tokens and the same join, child and subscription forms.
-- [ ] 17.8 Add browser checks at 360px and desktop widths, and automated accessibility checks, to the existing browser workflows.
+- [x] 17.8 Automated axe WCAG 2/2.1/2.2 A/AA checks cover the website and core portal screens at desktop, phone and dark colour schemes; done in the accessibility checks commit. Manual keyboard and screen-reader release review remains with the owner.
 - [ ] 17.9 Produce screenshots of the people and membership screens for owner review before deploying the visual release.
 - [ ] 17.10 Deploy the backend, member app and website after the owner approves the screenshots; record the versions in DEPLOYMENT_STATUS.md.
 
@@ -393,7 +393,7 @@ Website:
 
 Engineering:
 - [ ] 25.21 Split `ClubPortal.tsx` (16.7). Planned layout: `packages/ui/src/portal/` with `forms.tsx`, a typed `PortalContext`, and one component per workspace area rendering its blocks in their current order; neutrality proven by identical per-role, per-tab DOM snapshots under a fixed clock. Started and set aside on 30 November 2026 for time; not committed.
-- [ ] 25.22 Automated accessibility checks (axe) and 360 px checks in both browser workflows (17.8); any new test dependency follows the two-week version rule in design.md.
+- [x] 25.22 Pinned axe-core Playwright checks cover both browser workflows at desktop/phone widths and dark mode; existing 360 px overflow checks remain active; done in the accessibility checks commit.
 - [x] 25.23 Cloudflare Workers Build for commit 319378f (test-only change) reported failure while the live site kept serving the previous release (`assets/index-jS5ks-cH.js`). The build log is only visible in the Cloudflare dashboard. Owner: open the build log, fix the cause, and confirm the next build succeeds. Outcome: the next build (commit 606c80b) succeeded and the site now serves `assets/index-C3kMzdgS.js`, so the failure did not recur; the original log was not inspected.
 - [ ] 25.24 The live website serves the v2 booking and timetable UI, while the backend deploy for them (23.15, 24.9) is still pending. Owner: deploy `club-api` and `club-public` before members use booking.
 - [ ] 25.25 The platform app Worker (`ttclubs-app`) is not built from Git; it still serves an older bundle. When 22.3 moves members from the website to the app, gate the change on a configured app address so the website keeps the embedded workspace until the app is redeployed.

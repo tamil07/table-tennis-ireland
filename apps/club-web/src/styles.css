@@ -6,8 +6,10 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
+  color: var(--text);
 }
-.map-placeholder p { margin: 0; }
+.map-placeholder p { margin: 0; color: var(--text) !important; }
+.club-site .map-placeholder a { color: var(--link) !important; }
 .map-placeholder button {
   justify-self: start;
   min-height: 44px;
@@ -157,7 +159,7 @@ body { background: var(--bg); color: var(--text); }
 
 /* ticker */
 .ticker { @apply relative overflow-hidden text-[#13251f]; background: var(--accent); }
-.ticker__toggle { @apply absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-md border border-[#13251f] bg-[#f4a940] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em]; }
+.ticker__toggle { @apply absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-md border border-[#13251f] bg-[#f4a940] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#13251f]; }
 .ticker__track { @apply flex w-max; animation: ticker 32s linear infinite; }
 .ticker__track span { @apply whitespace-nowrap px-[1.6rem] py-[0.85rem] text-[0.8rem] font-[850] uppercase tracking-[0.1em]; }
 .ticker__track span::after { @apply ml-[3.2rem] align-middle text-[0.5rem]; content: "●"; }
@@ -203,6 +205,7 @@ body { background: var(--bg); color: var(--text); }
 /* member surface keeps its own light palette in both colour schemes */
 .surface { background: #f4f1e9; color: #19334c; }
 .surface .club-ops { color: #19334c; }
+.club-site .surface .club-ops a { color: #1f5a47; }
 
 /* membership */
 .membership { @apply grid items-center; grid-template-columns: 1fr minmax(18rem, 0.72fr); gap: 7vw; background: var(--band); }

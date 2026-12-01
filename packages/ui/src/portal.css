@@ -12,6 +12,7 @@
   --ops-accent: var(--accent, #bdf66a);
 }
 .club-ops * { box-sizing: border-box; }
+.club-ops a { color: #1f5a47; }
 .club-ops header h2 { font-size: clamp(30px, 4.4vw, 46px); letter-spacing: -0.04em; margin: 0; }
 .club-ops button,
 .club-ops input,

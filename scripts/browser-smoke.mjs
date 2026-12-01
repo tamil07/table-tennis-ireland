@@ -1,5 +1,6 @@
 // Low-level smoke check; test:browser:local starts both clients automatically.
 import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import { expect as baseExpect } from "playwright/test";
 const expect = baseExpect.configure({ timeout: 10000 });
@@ -7,6 +8,7 @@ import { mkdirSync } from "node:fs";
 import { checkMembershipForms } from "./membership-browser-check.mjs";
 const BASE = Date.parse("2026-11-30T12:00:00Z");
 const DAY = 86_400_000;
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const isoDay = (time) => new Date(time).toISOString().slice(0, 10);
 const sessionStartFromChip = (label) => {
   const match = label.match(
@@ -57,9 +59,10 @@ let syntheticVerified = false;
 let phase = "load synthetic portal";
 try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-  page = await browser.newPage({
+  const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
   });
+  page = await context.newPage();
   await page.clock.install({ time: BASE });
   const errors = [];
   const googleRequests = [];
@@ -94,11 +97,50 @@ try {
     await portal.getByLabel("Preview role").selectOption(id);
     await expect(portal.getByLabel("Preview role")).toHaveValue(id);
   };
+  const axe = async (name, options = {}) => {
+    const original = page.viewportSize();
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+      await page.emulateMedia({
+        colorScheme: options.dark ? "dark" : "light",
+        reducedMotion: "reduce",
+      });
+      const builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
+      if (options.include) builder.include(options.include);
+      const results = await builder.analyze();
+      const violations = results.violations.filter((violation) =>
+        ["serious", "critical"].includes(violation.impact ?? ""),
+      );
+      assert.equal(
+        violations.length,
+        0,
+        `${name} (${width}px${options.dark ? ", dark" : ""})\n${violations
+          .map(
+            (violation) =>
+              `${violation.id} [${violation.impact}]: ${violation.nodes
+                .slice(0, 3)
+                .map((node) => node.target.join(" "))
+                .join(", ")}`,
+          )
+          .join("\n")}`,
+      );
+    }
+    await page.emulateMedia({
+      colorScheme: "light",
+      reducedMotion: "no-preference",
+    });
+    if (original) await page.setViewportSize(original);
+  };
   phase = "overview";
   await expect(
     portal.getByRole("heading", { name: "Today at a glance", exact: true }),
   ).toBeVisible();
   await expect(portal).toContainText(/Sessions in the next 7 days/);
+  if (await page.locator(".club-header").count()) {
+    await axe("website home");
+    await axe("website home", { dark: true });
+  }
+  await axe("portal overview", { include: "#club-portal" });
   await tab("People & memberships");
   phase = "people search";
   const search = portal.getByLabel("Search people", { exact: true });
@@ -106,6 +148,7 @@ try {
   await expect(portal).toContainText(/No people match that search/);
   await search.fill("");
   await expect(portal).not.toContainText(/No people match that search/);
+  await axe("people and memberships", { include: "#club-portal" });
   let f = form("Create or edit membership type");
   await f.getByLabel("Name", { exact: true }).fill("Synthetic QA type");
   await f.getByLabel("Duration in calendar months").fill("3");
@@ -153,6 +196,11 @@ try {
   await expect(
     portal.getByRole("button", { name: "Release place", exact: true }),
   ).toHaveCount(0);
+  await axe("table booking player", { include: "#club-portal" });
+  await axe("table booking player", {
+    include: "#club-portal",
+    dark: true,
+  });
   const seat = portal.getByRole("button", {
     name: "Book table 7, left end",
     exact: true,
@@ -189,6 +237,7 @@ try {
   await expect(bookingDialog).toBeVisible();
   await expect(bookingDialog).toHaveAccessibleName("Book a table");
   await expect(bookingDialog.getByLabel("Player", { exact: true })).toBeFocused();
+  await axe("booking dialog");
   await page.keyboard.press("Escape");
   await expect(bookingDialog).toBeHidden();
   await expect(seat).toBeFocused();
@@ -239,6 +288,7 @@ try {
   await expect(keep).toBeFocused();
   await keep.click();
   await role("demo-admin");
+  await axe("table booking admin", { include: "#club-portal" });
   await expect(
     portal.locator(".booking-board__table").filter({ hasText: "Table 7" }),
   ).toContainText("Sam");
