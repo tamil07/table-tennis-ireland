@@ -336,7 +336,7 @@ Specification: `specs/table-practice-booking`. Design: "Table-wise practice rese
 - [x] 23.8 Holiday list corrected for substitute days (2026: Monday 28 December; 2027: Monday 27 and Tuesday 28 December).
 - [x] 23.9 Assistant coach rota removed from scope (decision 4).
 - [x] 23.10 Portal booking rows, request form (partner field), check-in, accept/decline and staff release; synthetic demo updated.
-- [ ] 23.11 Commit guard migration: cover `offered`, `waiting` and `checkedInAt`, and handle the partner seats, in SQL. Requires a hosted migration (owner approval).
+- [x] 23.11 Commit guard migration: cover `offered`, `waiting` and `checkedInAt`, and handle the partner seats, in SQL. Migration source and tests done in the booking v2 guard commit; owner applies it using the review-before-apply sequence in `docs/PERSONAL_LAPTOP_LAUNCH.md` before 23.15.
 - [ ] 23.12 Offer and release emails: confirm the notification outbox delivers the offer email in production (email provider configured by the owner).
 - [x] 23.13 Board visual design: rebuilt the shared booking screen as the board's floor plan (twelve tables, two places each, legend, my bookings, rules); done in the booking UI commit, owner visual review pending.
 - [x] 23.14 Staff session desk lists booked, checked-in and unchecked places with valid check-in, no-show release and walk-in actions; done in the staff booking tools commit.

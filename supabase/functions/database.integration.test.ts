@@ -309,6 +309,70 @@ Deno.test(
           );
         },
       );
+      await t.step(
+        "partnered API booking commits and a second partner seat is rejected",
+        async () => {
+          const booked = await call("demo-player", {
+            id: "partnered-booking",
+            type: "booking",
+            expectedVersion: 4,
+            data: {
+              session: future.id,
+              action: {
+                type: "request",
+                playerId: "demo-junior",
+                tableId: 8,
+                place: 0,
+                partnerName: "Partner Player",
+              },
+            },
+          });
+          assert(
+            booked.status === 200,
+            `Partnered booking failed: ${booked.body.error}`,
+          );
+          const row = await stored();
+          const group = row.state.board.requests.filter(
+            (request: { groupId?: string }) =>
+              request.groupId === "partnered-booking",
+          );
+          assert(
+            Number(row.revision) === 5 &&
+              group.length === 2 &&
+              group.some(
+                (request: { playerId: string }) =>
+                  request.playerId === "partner:partnered-booking",
+              ),
+            "Real API did not commit the partnered booking group.",
+          );
+
+          const next = structuredClone(row.state);
+          next.version++;
+          const partner = group.find(
+            (request: { playerId: string }) =>
+              request.playerId === "partner:partnered-booking",
+          );
+          next.board.requests.push({
+            ...partner,
+            id: "duplicate-partner-seat",
+            tableId: 9,
+            place: 0,
+          });
+          let rejected = false;
+          try {
+            await sql.begin(async (tx) => {
+              await tx`set local role service_role`;
+              await tx`select public.commit_club_runtime(${state.club},5,${tx.json(next)})`;
+            });
+          } catch (error) {
+            rejected = (error as { code: string }).code === "23514";
+          }
+          assert(
+            rejected && Number((await stored()).revision) === 5,
+            "Duplicate partner seat was not rejected with 23514.",
+          );
+        },
+      );
     } finally {
       await api?.shutdown();
       await fake?.shutdown();
