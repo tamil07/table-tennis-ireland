@@ -275,7 +275,7 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 }
 
 /* club logo in the header */
-.club-logo { @apply h-11 w-11 shrink-0 rounded-full bg-white; }
+.club-logo { @apply h-16 w-16 shrink-0 rounded-full bg-white; }
 
 /* home page closure notice */
 .closure-notice { @apply mx-auto my-4 max-w-[52rem] rounded-xl border-l-4 px-5 py-4; border-color: var(--notice-line); background: var(--notice-surface); color: var(--notice-ink); }
@@ -366,7 +366,12 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .club-calendar .fc-bg-event.calendar-closed { background: repeating-linear-gradient(135deg, #e9e4dc 0 8px, #f4f1ea 8px 16px); opacity: 1; }
 
 /* Irish tricolour strip: decorative, used under the header and at the top of the footer */
-.tricolour { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 5px; }
+.tricolour { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 8px; }
 .tricolour span:nth-child(1) { background: #169b62; }
 .tricolour span:nth-child(2) { background: #ffffff; }
 .tricolour span:nth-child(3) { background: #ff883e; }
+
+/* Cork county colours (red and white), shown in the footer. Decorative only. */
+.corkbar { display: grid; grid-template-columns: 1fr 1fr; height: 8px; }
+.corkbar span:nth-child(1) { background: #c8102e; }
+.corkbar span:nth-child(2) { background: #ffffff; }

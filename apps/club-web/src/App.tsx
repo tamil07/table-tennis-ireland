@@ -150,7 +150,7 @@ export function App() {
           href="#top"
           aria-label="Leeside Table Tennis Club home"
         >
-          <img className="club-logo" src="/icon-180.png" alt="" width="44" height="44" />
+          <img className="club-logo" src="/icon-180.png" alt="" width="64" height="64" />
           <span>
             Leeside <small>Table Tennis Club</small>
           </span>
@@ -578,6 +578,7 @@ export function App() {
 
       <footer>
         <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
+        <div className="corkbar" aria-hidden="true"><span /><span /></div>
         <div>
           <strong>Leeside Table Tennis Club</strong>
           <span>James Kenneally Sports Hall · Hollyhill Lane · Cork · T23 W880</span>
