@@ -8,10 +8,12 @@ import {
   ClubPortal,
   ClubPublished,
   ClosureNotice,
+  usePublishedClosures,
   clubServicesEnabled,
 } from "@tti/ui";
 import { CALENDAR_FEED, upcomingEvents } from "./content/calendar";
 import { MapLinks } from "./MapLinks";
+import { clubStructuredData } from "./structured-data";
 
 const nav = [
   ["#sessions", "Sessions"],
@@ -83,6 +85,7 @@ export function App() {
   const [menu, setMenu] = useState(false);
   const [tickerPaused, setTickerPaused] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const closures = usePublishedClosures();
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60000);
@@ -125,6 +128,9 @@ export function App() {
   const today = dublinDay(now);
   return (
     <div className="club-site" ref={root}>
+      <script type="application/ld+json">
+        {JSON.stringify(clubStructuredData(leesideSessions, closures))}
+      </script>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -172,7 +178,7 @@ export function App() {
             : "Website preview · Online registration and live reservations are not yet available. Contact the club for actual arrangements."}
         </p>
 
-        <ClosureNotice />
+        <ClosureNotice items={closures} />
         <section className="hero">
           <div className="hero__copy">
             <Pill>Based in Cork · Open to all levels</Pill>

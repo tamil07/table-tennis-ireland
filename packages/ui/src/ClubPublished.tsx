@@ -105,11 +105,10 @@ export function ClubPublished() {
   );
 }
 
-type ClosureItem = { id: string; start: number; end: number; reason: string };
+export type ClosureItem = { id: string; start: number; end: number; reason: string };
 const dublinDay = (ms: number) =>
   new Date(ms).toLocaleDateString("en-IE", { timeZone: "Europe/Dublin", day: "numeric", month: "long" });
-/** Upcoming closures from the public feed, shown on the home page. Renders nothing when there are none. */
-export function ClosureNotice() {
+export function usePublishedClosures() {
   const [items, setItems] = useState<ClosureItem[]>([]);
   const env = (import.meta as ImportMeta & { env: Record<string, string> }).env;
   const url = `${env.VITE_SUPABASE_URL}/functions/v1/club-public?club=${pilotClubId}`;
@@ -133,6 +132,10 @@ export function ClosureNotice() {
       clearInterval(timer);
     };
   }, []);
+  return items;
+}
+/** Upcoming closures from the public feed, shown on the home page. Renders nothing when there are none. */
+export function ClosureNotice({ items }: { items: ClosureItem[] }) {
   if (!liveMode || items.length === 0) return null;
   const lines = items.map((c) => {
     const last = c.end - 1;

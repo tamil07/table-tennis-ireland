@@ -1,0 +1,79 @@
+import type { SessionSummary } from "@tti/domain";
+
+export type PublicClosure = {
+  id: string;
+  start: number;
+  end: number;
+  reason: string;
+};
+
+type OpeningHoursSpecification = {
+  "@type": "OpeningHoursSpecification";
+  dayOfWeek?: string;
+  opens: string;
+  closes: string;
+  validFrom?: string;
+  validThrough?: string;
+};
+
+const dublinDate = (time: number) => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Dublin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(time);
+  const part = (type: string) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+};
+
+export function openingHoursSpecifications(
+  sessions: Pick<SessionSummary, "day" | "time">[],
+  closures: PublicClosure[],
+): OpeningHoursSpecification[] {
+  const weekly = sessions.map((session) => {
+    const [opens, closes] = session.time.split("–");
+    return {
+      "@type": "OpeningHoursSpecification" as const,
+      dayOfWeek: `https://schema.org/${session.day}`,
+      opens,
+      closes,
+    };
+  });
+  const closed = closures.map((closure) => ({
+    "@type": "OpeningHoursSpecification" as const,
+    opens: "00:00",
+    closes: "00:00",
+    validFrom: dublinDate(closure.start),
+    validThrough: dublinDate(closure.end - 1),
+  }));
+  return [...weekly, ...closed];
+}
+
+export function clubStructuredData(
+  sessions: Pick<SessionSummary, "day" | "time">[],
+  closures: PublicClosure[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SportsClub",
+    name: "Leeside Table Tennis Club",
+    sport: "Table tennis",
+    url: "https://table-tennis-ireland.ttclubsie.workers.dev",
+    email: "leesidettie@gmail.com",
+    telephone: "+353838307259",
+    sameAs: [
+      "https://www.facebook.com/people/Leeside-Table-Tennis-Club/100069763473060/",
+    ],
+    address: {
+      "@type": "PostalAddress",
+      streetAddress:
+        "James Kenneally Sports Hall, Hollyhill Lane, Gurranabraher",
+      addressLocality: "Cork",
+      postalCode: "T23 W880",
+      addressCountry: "IE",
+    },
+    openingHoursSpecification: openingHoursSpecifications(sessions, closures),
+  };
+}

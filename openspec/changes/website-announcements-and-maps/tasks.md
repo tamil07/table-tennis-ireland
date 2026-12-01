@@ -12,7 +12,7 @@ Phases run in order. Each phase ends with a check and a recorded result.
 - [x] 2.1 Source: the open-source Nager.Date public holiday service for Ireland (date.nager.at, country code IE). It returned all eleven 2026 Irish public holidays when checked on 21 November 2026. The service is called by the owner's import step, never by visitors' browsers, and the owner confirms each date before it becomes a closure.
 - [x] 2.2 Closure kinds: public holiday (imported and confirmed), and a club closure (any date range, for example 23 December to 3 January, with a reason). Both publish to the public feed with dates and reasons.
 - [x] 2.3 Warnings for admins (implemented 21 November 2026; the timetable marking of closed days is still to do): an upcoming public holiday that has no closure decision, and any published session that falls on a closed day, shown in Management and the work queue before the day.
-- [ ] 2.4 Add opening-hours specifications with valid-from and valid-through dates that match the visible text; check with a structured data test.
+- [x] 2.4 Opening-hours JSON-LD is generated from the same five-session timetable as the page, plus the same visible public closures with inclusive valid-from/valid-through dates; covered by structured-data tests.
 - [ ] 2.5 Owner sets the same closures as special hours in the Google Business Profile.
 - [ ] 2.6 Gate: check closures on the live site, including after a closure ends.
 
