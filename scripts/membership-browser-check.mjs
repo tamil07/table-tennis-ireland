@@ -7,10 +7,10 @@ export async function checkMembershipForms({ page, portal, form, save }) {
     "Browser: adult/junior creation, independent editors and membership periods",
   );
   await expect(
-    form("Create or edit membership type").getByLabel("Name", { exact: true }),
+    (await form("Create or edit membership type")).getByLabel("Name", { exact: true }),
   ).toHaveValue("");
   const people = () => form("Add or edit a player");
-  let f = people();
+  let f = await people();
   await f.getByLabel("First name", { exact: true }).fill("QA");
   await f.getByLabel("Second name (surname)", { exact: true }).fill("adult one");
   await expect(
@@ -18,10 +18,10 @@ export async function checkMembershipForms({ page, portal, form, save }) {
   ).toHaveCount(0);
   await save(f);
   await expect(portal).toContainText("QA adult one");
-  await expect(people().getByLabel("First name", { exact: true })).toHaveValue("");
-  await people().getByLabel("First name", { exact: true }).fill("QA");
-  await people().getByLabel("Second name (surname)", { exact: true }).fill("adult two");
-  await save(people());
+  await expect((await people()).getByLabel("First name", { exact: true })).toHaveValue("");
+  await (await people()).getByLabel("First name", { exact: true }).fill("QA");
+  await (await people()).getByLabel("Second name (surname)", { exact: true }).fill("adult two");
+  await save(await people());
   await expect(portal).toContainText("QA adult two");
   const personRow = (name) =>
     portal
@@ -33,13 +33,13 @@ export async function checkMembershipForms({ page, portal, form, save }) {
   await personRow("QA adult one")
     .getByRole("button", { name: "Edit person", exact: true })
     .click();
-  await people().getByLabel("First name", { exact: true }).fill("Unsaved");
-  await people().getByLabel("Second name (surname)", { exact: true }).fill("draft");
+  await (await people()).getByLabel("First name", { exact: true }).fill("Unsaved");
+  await (await people()).getByLabel("Second name (surname)", { exact: true }).fill("draft");
   await personRow("QA adult two")
     .getByRole("button", { name: "Edit person", exact: true })
     .click();
-  await expect(people().getByLabel("First name", { exact: true })).toHaveValue("QA");
-  await expect(people().getByLabel("Second name (surname)", { exact: true })).toHaveValue(
+  await expect((await people()).getByLabel("First name", { exact: true })).toHaveValue("QA");
+  await expect((await people()).getByLabel("Second name (surname)", { exact: true })).toHaveValue(
     "adult two",
   );
   await portal
@@ -48,11 +48,11 @@ export async function checkMembershipForms({ page, portal, form, save }) {
       exact: true,
     })
     .click();
-  await expect(people().getByLabel("First name", { exact: true })).toHaveValue("");
+  await expect((await people()).getByLabel("First name", { exact: true })).toHaveValue("");
   await expect(personRow("QA adult one")).toHaveCount(1);
   await expect(personRow("QA adult two")).toHaveCount(1);
 
-  f = people();
+  f = await people();
   await f.getByLabel("First name", { exact: true }).fill("QA");
   await f.getByLabel("Second name (surname)", { exact: true }).fill("junior");
   await f.getByLabel("Junior player", { exact: true }).check();
@@ -69,11 +69,11 @@ export async function checkMembershipForms({ page, portal, form, save }) {
   await save(f);
   await expect(portal).toContainText("QA junior");
   await expect(
-    people().getByLabel("Linked adult guardians (juniors only)"),
+    (await people()).getByLabel("Linked adult guardians (juniors only)"),
   ).toHaveCount(0);
 
   // A new unpaid period must not require an invented payment date.
-  f = form("Create membership period");
+  f = await form("Create membership period");
   await f
     .getByLabel("Player", { exact: true })
     .selectOption({ label: "QA adult one" });
@@ -101,7 +101,7 @@ export async function checkMembershipForms({ page, portal, form, save }) {
     .first()
     .getByRole("button", { name: "Renew membership", exact: true })
     .click();
-  f = form("Renew membership period");
+  f = await form("Renew membership period");
   await expect(
     f.getByLabel("Total amount received (€)", { exact: true }),
   ).toHaveValue("0");
@@ -111,8 +111,8 @@ export async function checkMembershipForms({ page, portal, form, save }) {
   await f.getByRole("button", { name: "Save", exact: true }).click();
   await expect(periods()).toHaveCount(3);
   await expect(periods().first()).toHaveText(original);
-  await expect(form("Create membership period")).toBeVisible();
+  await expect(await form("Create membership period")).toBeVisible();
   await expect(
-    form("Create membership period").getByLabel("Player", { exact: true }),
+    (await form("Create membership period")).getByLabel("Player", { exact: true }),
   ).toHaveValue("");
 }

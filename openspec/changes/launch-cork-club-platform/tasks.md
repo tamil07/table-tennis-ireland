@@ -247,11 +247,11 @@ Live backend, owner login, club record, both Workers and live builds are done (s
 Source: specs/visual-design/spec.md and design.md "Visual design system". Nothing below is done yet.
 
 - [x] 17.1 Add Tailwind CSS with the Vite plugin to the shared UI and both apps. Pinned to exact 4.3.5 for `tailwindcss` and `@tailwindcss/vite` (owner-approved exception to the two-week rule, recorded in design.md). Preflight is not imported, so existing screens keep their base styles. Verified 17 November 2026: 103 domain, 8 UI, setup checks, builds and both browser workflows pass.
-- [~] 17.2 PARTIAL: the existing `ops` palette is now Tailwind theme colours (`ops-ink`, `ops-soft`, `ops-muted`, `ops-line`, `ops-accent`, `ops-primary`) in packages/ui/src/tailwind.css; the light/dark token set is not yet defined. Define the design tokens (colours, type scale, spacing, radius, focus ring, elevation) once in packages/ui, with light and dark sets following the system preference.
-- [ ] 17.3 Migrate packages/ui/src/operations.css, booking.css and both application styles.css into the token system; remove per-screen palettes; keep the attendance screen unchanged until migrated.
+- [x] 17.2 Shared workspace colours, type scale, radii, focus and elevation tokens now have light and dark values following the system preference; done in the workspace visual-system commit.
+- [~] 17.3 PARTIAL: portal and active booking-board styles use the shared tokens and both workspace hosts follow dark mode. The legacy booking demo, attendance-specific presentation and remaining application/public-site palette declarations still need migration.
 - [ ] 17.4 Build the shared layout pieces: application shell, page header, section card, form grid, data table with a scroll container, stacked record card, and a phone menu.
 - [~] 17.5 PARTIAL (17 November 2026): shared form uses a two-column grid from the large breakpoint, consistent input styling, migrated person and membership rows, and legacy styles sit in a lower cascade layer. A sticky member list was tried and removed: it covered the editors' save buttons while scrolling, which the browser workflow caught. The two-column layout stays. Phone layout measured at 390 pixels with no sideways overflow. Remaining: owner review of screenshots (17.9) and any sub-pages the owner wants split out.
-- [ ] 17.6 Rebuild the remaining member app screens: booking, sessions and hall, attendance, matches, tournaments, coaching, messages, management.
+- [~] 17.6 PARTIAL: every workspace screen now has the shared header, token, control, focus, touch-target and responsive treatment. Deeper screen-specific list-and-editor restructuring remains.
 - [ ] 17.7 Rebuild the public website pages using the same tokens and the same join, child and subscription forms.
 - [x] 17.8 Automated axe WCAG 2/2.1/2.2 A/AA checks cover the website and core portal screens at desktop, phone and dark colour schemes; done in the accessibility checks commit. Manual keyboard and screen-reader release review remains with the owner.
 - [ ] 17.9 Produce screenshots of the people and membership screens for owner review before deploying the visual release.
@@ -380,12 +380,12 @@ Booking (staff):
 
 Management screens:
 - [x] 25.12 Browser prompts and confirms are replaced by one accessible native AskDialog with labelled fields, validation and focus return; done in the AskDialog commit.
-- [ ] 25.13 Button hierarchy: one primary action per area, secondary style, and a destructive style for decline, cancel and delete.
-- [ ] 25.14 Forms closed by default behind "Add …" actions; list-and-editor layout for people, membership types and periods (spec visual-design, "Layout pattern for management screens").
-- [ ] 25.15 Save feedback as a status toast announced to screen readers; designed empty and loading states.
-- [ ] 25.16 Touch targets of at least 44 px on touch screens; list-row buttons are currently 12 px text.
+- [x] 25.13 Shared primary, secondary, destructive and ghost button hierarchy, including booking actions; done in the workspace visual-system commit.
+- [~] 25.14 PARTIAL: operation forms are APG-style disclosures closed by default, while selected-record editors and joining open automatically. The full people/type/period master-detail restructuring remains.
+- [x] 25.15 Save feedback is a dismissible polite status toast with timed success and persistent alert errors; shared helpful empty states are in place; done in the workspace visual-system commit.
+- [x] 25.16 Coarse-pointer controls and navigation have 44 px targets and row actions use readable text sizing; done in the workspace visual-system commit.
 - [x] 25.17 Phone navigation collapses below 900 px into a current-area menu button and full-width list; done in the visual polish commit.
-- [ ] 25.18 The workspace heading and defaults use navy inside the green website; align with the shared tokens (17.2).
+- [x] 25.18 Workspace headings, navigation and controls use the shared Leeside green token system instead of navy defaults; done in the workspace visual-system commit.
 - [x] 25.19 Hash deep link `#view=timetable` is accepted on initial load and hash changes, with browser coverage; done in the timetable deep-link commit.
 
 Website:

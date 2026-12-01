@@ -134,15 +134,20 @@ function OperationForm({
   submit,
   label = "Save",
   busy,
+  collapsible = false,
+  openInitially = false,
 }: {
   title: string;
   fields: Field[];
   submit: (data: Record<string, unknown>) => Promise<boolean>;
   label?: string;
   busy: boolean;
+  collapsible?: boolean;
+  openInitially?: boolean;
 }) {
   const [toggles, setToggles] = useState<Record<string, boolean>>({});
-  return (
+  const [open, setOpen] = useState(openInitially || !collapsible);
+  const body = (
     <form
       className="ops-form mt-4 grid gap-3 border-t border-ops-line py-5 lg:grid-cols-2"
       aria-label={title}
@@ -170,7 +175,7 @@ function OperationForm({
         void submit(data);
       }}
     >
-      <h4 className="m-0 text-base font-semibold text-ops-ink lg:col-span-2">{title}</h4>
+      {!collapsible && <h4 className="m-0 text-base font-semibold text-ops-ink lg:col-span-2">{title}</h4>}
       {fields
         .filter(
           (f) =>
@@ -241,11 +246,20 @@ function OperationForm({
         ))}
       <button
         disabled={busy}
-        className="justify-self-start lg:col-span-2 rounded-lg bg-ops-primary px-4 py-2.5 font-semibold text-white hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#da7c2d] disabled:cursor-wait disabled:opacity-60"
+        className="btn-primary justify-self-start lg:col-span-2"
       >
         {busy ? "Saving…" : label}
       </button>
     </form>
+  );
+  if (!collapsible) return body;
+  return (
+    <section className="ops-disclosure">
+      <button type="button" className="ops-disclosure__toggle btn-secondary" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        {title}<span aria-hidden="true">{open ? "−" : "+"}</span>
+      </button>
+      {open && body}
+    </section>
   );
 }
 function exportJson(value: unknown, file: string) {
@@ -320,7 +334,14 @@ function ClubPortalContent({
         : "overview",
     ),
     [message, setMessage] = useState(""),
+    [toastPaused, setToastPaused] = useState(false),
     [busy, setBusy] = useState(false);
+  const successfulMessage = busy || message.toLowerCase().includes("saved");
+  useEffect(() => {
+    if (!message || !successfulMessage || toastPaused || busy) return;
+    const timer = setTimeout(() => setMessage(""), 6000);
+    return () => clearTimeout(timer);
+  }, [message, successfulMessage, toastPaused, busy]);
   const [last, setLast] = useState<ClubCommand | null>(null),
     [personEdit, setPersonEdit] = useState(""),
     [planEdit, setPlanEdit] = useState(""),
@@ -552,6 +573,11 @@ function ClubPortalContent({
         title={title}
         fields={fields}
         busy={busy}
+        collapsible={
+          title !== "Apply to join the club" &&
+          !((type === "person" && personEdit) || (type === "plan" && planEdit) || (type === "membership" && membershipEdit))
+        }
+        openInitially={Boolean((type === "person" && personEdit) || (type === "plan" && planEdit) || (type === "membership" && membershipEdit))}
         submit={(d) => act(type, transform ? transform(d) : d)}
       />
     );
@@ -696,13 +722,12 @@ function ClubPortalContent({
           </select>
         </label>
       )}
-      <p
-        className={`fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[560px] rounded-lg px-4 py-3 font-semibold text-white shadow-[0_10px_30px_rgba(0,0,0,0.25)] [overflow-wrap:anywhere] ${busy || message ? "" : "hidden"} ${message?.toLowerCase().includes("saved") || busy ? "bg-ops-primary" : "bg-[#9b2c2c]"}`}
-        role="status"
-        aria-live="polite"
-      >
-        {busy ? "Saving…" : message}
-      </p>
+      {(busy || message) && (
+        <div className={`ops-toast ${successfulMessage ? "" : "ops-toast--error"}`} role={successfulMessage ? "status" : "alert"} aria-live={successfulMessage ? "polite" : "assertive"} onMouseEnter={() => setToastPaused(true)} onMouseLeave={() => setToastPaused(false)} onFocusCapture={() => setToastPaused(true)} onBlurCapture={() => setToastPaused(false)}>
+          <span>{busy ? "Saving…" : message}</span>
+          {!busy && <button type="button" aria-label="Close message" onClick={() => setMessage("")}>Close</button>}
+        </div>
+      )}
       {last && !busy && (
         <button onClick={() => void act(last.type, last.data, last)}>
           Retry same request
@@ -767,6 +792,22 @@ function ClubPortalContent({
             ))}
           </nav>
           <div className="min-w-0">
+          <header className="ops-area-header">
+            <h3>{nav.find(([id]) => id === tab)?.[1] ?? "Club workspace"}</h3>
+            <p>{({
+              overview: "Key club activity and the next setup actions.",
+              people: "People, memberships and contact records.",
+              booking: "Book tables and manage upcoming places.",
+              attendance: "Record presence and review attendance.",
+              sessions: "Manage sessions, closures and venue access.",
+              timetable: "Maintain the recurring club timetable.",
+              matches: "Record, review and publish match results.",
+              tournaments: "Create and run club competitions.",
+              coaching: "Track player development and coaching work.",
+              communications: "Prepare notices and member updates.",
+              management: "Manage access, content and club settings.",
+            } as Record<string, string>)[tab]}</p>
+          </header>
           {["matches", "tournaments"].includes(tab) &&
             state.events.length > 0 && (
               <label>
@@ -856,7 +897,7 @@ function ClubPortalContent({
                   />
                 </label>
                 {!state.people.length && (
-                  <p className="rounded-[10px] bg-ops-soft p-3.5 text-ops-muted">
+                  <p className="ops-empty">
                     No people yet. Add a player under Membership team.
                   </p>
                 )}
@@ -865,7 +906,7 @@ function ClubPortalContent({
                     `${p.name} ${p.email}`
                       .toLowerCase()
                       .includes(peopleQuery.trim().toLowerCase()),
-                  ) && <p className="rounded-[10px] bg-ops-soft p-3.5 text-ops-muted">No people match that search.</p>}
+                  ) && <p className="ops-empty">No people match that search. Try a different name or clear the search.</p>}
                 {state.people
                   .filter((p) =>
                     `${p.name} ${p.email}`
@@ -1184,7 +1225,7 @@ function ClubPortalContent({
                     </button>
                   )}
                   {!state.plans.length && (
-                    <p>No types yet. Add your first type below.</p>
+                    <p className="ops-empty">No membership types yet. Open the form below to add the first one.</p>
                   )}
                   {state.plans.map((p) => (
                     <div className="ops-row" key={p.id}>
@@ -1542,6 +1583,7 @@ function ClubPortalContent({
                     </div>
                     {can("events") && !s.cancelled && (
                       <button
+                        className="btn-danger"
                         onClick={async () => {
                           const values = await ask({
                             title: "Cancel session / close hall",
@@ -2056,6 +2098,7 @@ function ClubPortalContent({
                         )) && (
                         <div className="my-5 flex flex-wrap gap-2">
                           <button
+                            className="btn-primary"
                             onClick={async () => {
                               const values = can("coach")
                                 ? await ask({
@@ -2157,6 +2200,7 @@ function ClubPortalContent({
                               )}
                               {r && (
                                 <button
+                                  className="btn-danger"
                                   onClick={() =>
                                     void act("reflection", {
                                       player: p.id,
@@ -2932,7 +2976,7 @@ function ClubPortalContent({
                               destructive: true,
                             });
                             if (values?.reason) void act("timetable_remove_override", { override: o.id, reason: values.reason });
-                          }}>Remove change</button>
+                          }} className="btn-danger">Remove change</button>
                         </li>
                       ))}
                     </ul>
@@ -2941,7 +2985,7 @@ function ClubPortalContent({
                 <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                   <h3>Closures</h3>
                   <p className="text-sm text-ops-muted">Public holidays and any closure stop table booking for the sessions they cover. Add a closure from Sessions &amp; hall; reopen it here when it is finished.</p>
-                  {closures.length === 0 && <p className="text-sm text-ops-muted">No closures are active.</p>}
+                  {closures.length === 0 && <p className="ops-empty">No closures are active. Add one only when the normal timetable changes.</p>}
                   <ul className="mt-3 grid gap-2">
                     {closures.map((c) => (
                       <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-ops-line pt-2">
@@ -2962,14 +3006,14 @@ function ClubPortalContent({
                 <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                   <h3>Bookings to review</h3>
                   <p className="text-sm text-ops-muted">These sessions changed or were closed while players held places. The players have been told. Confirm each place with the player, move it, or cancel it, then mark the session reviewed.</p>
-                  {reviewSessions.length === 0 && <p className="text-sm text-ops-muted">Nothing needs review.</p>}
+                  {reviewSessions.length === 0 && <p className="ops-empty">No changed sessions currently need a booking review.</p>}
                   {reviewSessions.map((x) => (
                     <div key={x.id} className="mt-3 grid gap-2 border-t border-ops-line pt-2">
                       <strong>{x.label} · {new Date(x.start).toLocaleString("en-IE", { timeZone: "Europe/Dublin", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{x.cancelled ? ` · closed: ${x.closedReason ?? "cancelled"}` : ""}</strong>
                       {state.board.requests.filter((r) => r.sessionId === x.id && occupiesPlace(r, now)).map((r) => (
                         <div key={r.id} className="flex flex-wrap items-center justify-between gap-2">
                           <span>{title(r.playerId)}{r.partnerName ? ` with ${r.partnerName}` : ""} · {r.tableId ? `Table ${r.tableId}, place ${(r.place ?? 0) + 1}` : "waiting list"}</span>
-                          <button disabled={busy} onClick={() => void act("booking", { session: x.id, action: { type: "cancel", id: r.id } })}>Cancel place</button>
+                          <button className="btn-danger" disabled={busy} onClick={() => void act("booking", { session: x.id, action: { type: "cancel", id: r.id } })}>Cancel place</button>
                         </div>
                       ))}
                       <button disabled={busy} onClick={() => void act("session_reviewed", { session: x.id, reason: "Reviewed by staff" })}>Mark reviewed</button>
@@ -2979,7 +3023,7 @@ function ClubPortalContent({
                 <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                   <h3>Change history</h3>
                   <p className="text-sm text-ops-muted">Every timetable, one-date, closure and holiday change, with who made it and why. This list cannot be edited.</p>
-                  {(state.timetableLog ?? []).length === 0 && <p className="text-sm text-ops-muted">No changes yet.</p>}
+                  {(state.timetableLog ?? []).length === 0 && <p className="ops-empty">No timetable changes have been recorded yet.</p>}
                   <ol className="mt-3 grid gap-2">
                     {[...(state.timetableLog ?? [])].reverse().map((e) => (
                       <li key={e.id} className="border-t border-ops-line pt-2">
@@ -3309,6 +3353,7 @@ function ClubPortalContent({
                           Claim
                         </button>
                         <button
+                          className="btn-danger"
                           onClick={() =>
                             void act("work", {
                               work: w.id,

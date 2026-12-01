@@ -11,11 +11,75 @@
 
 @source "./";
 
+:root {
+  --surface: #f4f1e9;
+  --surface-muted: #e9eee9;
+  --surface-raised: #ffffff;
+  --ink: #17231f;
+  --ink-muted: #52615b;
+  --line: #c8d2cd;
+  --primary: #103a2e;
+  --on-primary: #ffffff;
+  --accent: #d7ff55;
+  --danger: #a11d1d;
+  --on-danger: #ffffff;
+  --warn: #8a520f;
+  --success: #176b49;
+  --focus-ring: #b85f13;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 8px rgb(16 58 46 / 0.08);
+  --shadow-md: 0 10px 30px rgb(10 35 28 / 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #091712;
+    --surface-muted: #11251d;
+    --surface-raised: #183027;
+    --ink: #f1f7f3;
+    --ink-muted: #b8c9c0;
+    --line: #3d594c;
+    --primary: #d7ff55;
+    --on-primary: #102019;
+    --accent: #d7ff55;
+    --danger: #ef7777;
+    --on-danger: #210606;
+    --warn: #f0b45d;
+    --success: #78d7a8;
+    --focus-ring: #d7ff55;
+    --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 12px 34px rgb(0 0 0 / 0.46);
+  }
+}
+
 @theme {
-  --color-ops-ink: #19334c;
-  --color-ops-soft: #edf3f8;
-  --color-ops-muted: #4d6577;
-  --color-ops-line: #d0dce5;
-  --color-ops-accent: #bdf66a;
-  --color-ops-primary: #16283f;
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-warn: var(--warn);
+  --color-success: var(--success);
+  --color-ops-ink: var(--ink);
+  --color-ops-soft: var(--surface-muted);
+  --color-ops-muted: var(--ink-muted);
+  --color-ops-line: var(--line);
+  --color-ops-accent: var(--accent);
+  --color-ops-primary: var(--primary);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 30px;
 }

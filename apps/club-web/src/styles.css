@@ -202,10 +202,9 @@ body { background: var(--bg); color: var(--text); }
 
 .about { @apply max-w-[46rem] text-[1.05rem] leading-[1.75]; color: var(--muted); }
 
-/* member surface keeps its own light palette in both colour schemes */
-.surface { background: #f4f1e9; color: #19334c; }
-.surface .club-ops { color: #19334c; }
-.club-site .surface .club-ops a { color: #1f5a47; }
+.surface { background: var(--surface); color: var(--ink); }
+.surface .club-ops { color: var(--ink); }
+.club-site .surface .club-ops a { color: var(--link); }
 
 /* membership */
 .membership { @apply grid items-center; grid-template-columns: 1fr minmax(18rem, 0.72fr); gap: 7vw; background: var(--band); }

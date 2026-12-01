@@ -87,12 +87,19 @@ try {
       .getByRole("button", { name, exact: true })
       .click();
   };
-  const form = (name) => portal.getByRole("form", { name, exact: true });
+  const form = async (name) => {
+    const target = portal.getByRole("form", { name, exact: true });
+    if (!(await target.isVisible())) {
+      await portal
+        .getByRole("button", { name, exact: true })
+        .click();
+    }
+    await expect(target).toBeVisible();
+    return target;
+  };
   const save = async (target) => {
     await target.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(
-      target.getByRole("button", { name: "Save", exact: true }),
-    ).toBeEnabled();
+    await expect(portal.getByRole("status")).toContainText(/Saved/);
   };
   const role = async (id) => {
     await portal.getByLabel("Preview role").selectOption(id);
@@ -100,7 +107,7 @@ try {
   };
   const axe = async (name, options = {}) => {
     const original = page.viewportSize();
-    for (const width of [1440, 390]) {
+    for (const width of options.widths ?? [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.emulateMedia({
         colorScheme: options.dark ? "dark" : "light",
@@ -161,7 +168,7 @@ try {
   await search.fill("");
   await expect(portal).not.toContainText(/No people match that search/);
   await axe("people and memberships", { include: "#club-portal" });
-  let f = form("Create or edit membership type");
+  let f = await form("Create or edit membership type");
   await f.getByLabel("Name", { exact: true }).fill("Synthetic QA type");
   await f.getByLabel("Duration in calendar months").fill("3");
   await f.getByLabel("Price (€)").fill("90");
@@ -169,7 +176,7 @@ try {
   await expect(portal).toContainText(/Synthetic QA type/);
   await checkMembershipForms({ page, portal, form, save });
   await tab("Sessions & hall");
-  f = form("Block the whole hall");
+  f = await form("Block the whole hall");
   const closureDay = isoDay(BASE + 46 * DAY);
   await f
     .getByLabel("Closure starts (Ireland local time)")
@@ -319,7 +326,7 @@ try {
   await expect(samDeskRow).toContainText(/Checked in \d{2}:\d{2}/);
   await page.clock.setFixedTime(BASE);
   await page.clock.runFor(16_000);
-  const reschedule = form("Move a booking to another session");
+  const reschedule = await form("Move a booking to another session");
   const freePlaces = await reschedule.getByLabel("New place").locator("option").allTextContents();
   assert.ok(freePlaces.length > 0);
   assert.ok(
@@ -351,7 +358,7 @@ try {
   await expect(
     portal.getByRole("heading", { name: "Session full", exact: true }),
   ).toBeVisible();
-  f = form("Join the waiting list");
+  f = await form("Join the waiting list");
   await f.getByLabel("Player", { exact: true }).selectOption("demo-junior");
   await f
     .getByRole("button", { name: "Join the waiting list", exact: true })
@@ -362,13 +369,13 @@ try {
   await portal
     .getByLabel("Session", { exact: true })
     .selectOption("demo-current");
-  f = form("Mark attendance");
+  f = await form("Mark attendance");
   await f.getByLabel("Player", { exact: true }).selectOption("demo-junior");
   await f.getByLabel("This person is physically at the club").check();
   await save(f);
   await expect(portal).toContainText(/1 visits/);
   await tab("Matches");
-  f = form("Start or log a match");
+  f = await form("Start or log a match");
   await f
     .getByLabel("Side one (one singles player or two doubles players)")
     .selectOption(["demo-player"]);
@@ -377,13 +384,14 @@ try {
     .selectOption(["demo-opponent"]);
   await f.getByLabel("Best of 1/3/5/7").fill("3");
   await save(f);
+  await portal.getByRole("button", { name: /^Score match / }).first().click();
   f = portal.locator("form").filter({ hasText: "Game scores:" }).first();
   await f
     .getByLabel("Game scores: 11-7, 9-11, 12-10 (drafts may be partial)")
     .fill("11-6, 11-8");
   await save(f);
   await expect(portal).toContainText(/awaiting review/);
-  f = form("Private reflection · Player / parent");
+  f = await form("Private reflection · Player / parent");
   await f.getByLabel("Needs work", { exact: true }).selectOption(["backhand"]);
   await f
     .getByLabel("Personal observation (up to 2000 characters)")
@@ -402,7 +410,7 @@ try {
   await expect(portal).toContainText(/1 reporting players/);
   await role("demo-admin");
   await tab("Tournaments");
-  f = form("Create tournament or external event");
+  f = await form("Create tournament or external event");
   await f.getByLabel("Event name").fill("Synthetic desk cup");
   await f.getByLabel("Event date").fill(isoDay(BASE));
   await f.getByLabel("Internal session").selectOption("demo-current");
@@ -461,6 +469,48 @@ try {
       map.locator('iframe[src^="https://www.google.com/maps?"]'),
     ).toBeVisible();
   }
+  phase = "workspace visual review";
+  const reviewTabs = [
+    ["overview", "Overview"],
+    ["people", "People & memberships"],
+    ["booking", "Table booking"],
+    ["attendance", "Attendance"],
+    ["sessions", "Sessions & hall"],
+    ["timetable", "Timetable"],
+    ["matches", "Matches"],
+    ["tournaments", "Tournaments"],
+    ["coaching", "Coaching"],
+    ["communications", "Messages"],
+    ["management", "Management"],
+  ];
+  mkdirSync("/tmp/ux/review", { recursive: true });
+  for (const scheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
+      for (const [id, name] of reviewTabs) {
+        const nav = portal.getByRole("navigation", { name: "Club workspace" });
+        if (width === 390 && !(await nav.isVisible()))
+          await portal.locator(".ops-mobile-menu").click();
+        await nav.getByRole("button", { name, exact: true }).click();
+        if (
+          width === 1440 ||
+          ["overview", "people", "booking"].includes(id)
+        )
+          await axe(`admin ${name} ${scheme} ${width}px`, {
+            include: "#club-portal",
+            dark: scheme === "dark",
+            widths: [width],
+          });
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+        await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
+        await portal.screenshot({
+          path: `/tmp/ux/review/${scheme}-${width}-${id}.png`,
+        });
+      }
+    }
+  }
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   phase = "desktop/mobile layout";
   mkdirSync("test-results", { recursive: true });
   await portal.screenshot({ path: `test-results/${label}-desktop.png` });

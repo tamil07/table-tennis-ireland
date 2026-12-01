@@ -140,7 +140,7 @@ export function BookingBoard({
     return (
       <section className="booking-board">
         <h3>Book a table</h3>
-        <p>No upcoming sessions are available.</p>
+        <p className="ops-empty">No upcoming sessions are available. Check again after the timetable is updated.</p>
       </section>
     );
 
@@ -483,7 +483,7 @@ export function BookingBoard({
         <section>
           <h4>My bookings</h4>
           {familyBookings.length === 0 && (
-            <p>Nothing booked yet. Tap Book on an open table.</p>
+            <p className="ops-empty">Nothing booked yet. Tap Book on an open table.</p>
           )}
           {familyBookings.map(({ request, session: bookedSession }) => {
             const actions = allowedActions(
@@ -548,6 +548,7 @@ export function BookingBoard({
                     {actions.cancel && (
                       <button
                         type="button"
+                        className="btn-danger"
                         onClick={() => setCancelRequest(request.id)}
                       >
                         Cancel
@@ -564,6 +565,7 @@ export function BookingBoard({
                     {actions.checkIn ? (
                       <button
                         type="button"
+                        className="btn-primary"
                         onClick={() =>
                           void run(
                             {
@@ -587,6 +589,7 @@ export function BookingBoard({
                     {actions.accept && (
                       <button
                         type="button"
+                        className="btn-primary"
                         onClick={() =>
                           void run(
                             {
@@ -603,6 +606,7 @@ export function BookingBoard({
                     {actions.decline && (
                       <button
                         type="button"
+                        className="btn-danger"
                         onClick={() =>
                           void run(
                             {
@@ -707,6 +711,7 @@ export function BookingBoard({
                   {actions.checkIn && (
                     <button
                       type="button"
+                      className="btn-primary"
                       disabled={busy}
                       onClick={() =>
                         void run(
@@ -724,6 +729,7 @@ export function BookingBoard({
                   {actions.release ? (
                     <button
                       type="button"
+                      className="btn-danger"
                       disabled={busy}
                       onClick={async () => {
                         if (
@@ -829,6 +835,7 @@ export function BookingBoard({
                   {actions.checkIn && (
                     <button
                       type="button"
+                      className="btn-primary"
                       disabled={busy}
                       onClick={() =>
                         void run(
@@ -846,6 +853,7 @@ export function BookingBoard({
                   {actions.release && (
                     <button
                       type="button"
+                      className="btn-danger"
                       disabled={busy}
                       onClick={() =>
                         void run(
@@ -863,6 +871,7 @@ export function BookingBoard({
                   {actions.cancel && (
                     <button
                       type="button"
+                      className="btn-danger"
                       disabled={busy}
                       onClick={() =>
                         void run(

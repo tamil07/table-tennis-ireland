@@ -2,45 +2,57 @@
    operations.css. Element rules apply to every control in the portal. */
 .club-ops {
   @apply mx-auto max-w-[1160px] px-5 py-16 text-ops-ink;
+  background: var(--surface);
   font: 15px/1.6 system-ui, sans-serif;
   scroll-margin-top: 24px;
-  --ops-primary: var(--primary, #16283f);
-  --ops-ink: #19334c;
-  --ops-soft: #edf3f8;
-  --ops-muted: #4d6577;
-  --ops-line: #d0dce5;
-  --ops-accent: var(--accent, #bdf66a);
+  --ops-primary: var(--primary);
+  --ops-ink: var(--ink);
+  --ops-soft: var(--surface-muted);
+  --ops-muted: var(--ink-muted);
+  --ops-line: var(--line);
+  --ops-accent: var(--accent);
+  --primary: #103a2e;
+  --color-ops-primary: #103a2e;
+  --color-ops-ink: var(--ink);
+  --color-ops-muted: var(--ink-muted);
+  --color-ops-line: var(--line);
+  --color-ops-soft: var(--surface-muted);
 }
 .club-ops * { box-sizing: border-box; }
-.club-ops a { color: #1f5a47; }
+.club-ops a { color: var(--primary); }
 .club-ops header h2 { font-size: clamp(30px, 4.4vw, 46px); letter-spacing: -0.04em; margin: 0; }
 .club-ops button,
 .club-ops input,
 .club-ops select,
 .club-ops textarea {
-  @apply rounded-[7px] border border-ops-line px-3 py-2;
+  @apply rounded-lg border border-ops-line px-3 py-2;
   font: inherit;
   max-width: 100%;
 }
-.club-ops button {
-  @apply cursor-pointer bg-ops-soft font-[650] text-ops-ink;
-}
+.club-ops button { @apply cursor-pointer font-[650]; }
+.club-ops button,
+.btn-secondary { background: var(--surface-muted); color: var(--ink); border-color: var(--line); }
+.btn-primary,
+.ops-form > button { background: var(--primary) !important; color: var(--on-primary) !important; border-color: var(--primary) !important; }
+.btn-danger { background: var(--danger) !important; color: var(--on-danger) !important; border-color: var(--danger) !important; }
+.btn-ghost { background: transparent !important; color: var(--primary) !important; border-color: transparent !important; }
+.btn-primary, .btn-secondary, .btn-danger, .btn-ghost { min-height: 40px; border-radius: var(--radius-sm); padding: 8px 14px; font-weight: 650; }
 .club-ops button[aria-pressed="true"],
 .ops-form > button {
-  @apply bg-ops-primary text-white;
+  background: var(--primary); color: var(--on-primary);
 }
 .club-ops button:disabled { @apply cursor-wait opacity-60; }
-.club-ops :focus-visible { outline: 3px solid #da7c2d; outline-offset: 3px; }
+.club-ops :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .club-ops label { @apply grid min-w-0 gap-1.5 text-[13px]; }
 .club-ops input,
 .club-ops select,
-.club-ops textarea { @apply w-full bg-white text-ops-ink; }
+.club-ops textarea { @apply w-full text-ops-ink; background: var(--surface-raised); }
 .club-ops input[type="checkbox"] { @apply h-5 w-5; }
 .club-ops select[multiple] { min-height: 110px; }
 .club-ops textarea { min-height: 90px; resize: vertical; }
 .ops-notice label { @apply my-3 max-w-[320px]; }
 .ops-form h4 { @apply m-0; }
-.ops-row button { font-size: 12px; }
+.ops-row button { font-size: 13px; }
 .ops-row > div { flex: 1 1 170px; }
 .ops-row small { @apply block text-ops-muted; overflow-wrap: anywhere; }
 .ops-tables h4 { @apply m-0; }
@@ -56,13 +68,15 @@
 .club-ops th,
 .club-ops td { @apply border-b border-ops-line px-[5px] py-2 text-left; overflow-wrap: anywhere; }
 .ops-shell > nav {
-  @apply sticky top-3 m-0 flex flex-col gap-1 rounded-[14px] border border-ops-line bg-white p-2.5;
+  @apply sticky top-3 m-0 flex flex-col gap-1 rounded-2xl border border-ops-line p-2.5;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
 }
 .ops-shell > nav button {
   @apply rounded-[9px] border-0 bg-transparent px-3 py-2.5 text-left;
 }
 .ops-shell > nav button:hover { @apply bg-ops-soft; }
-.ops-shell > nav button[aria-pressed="true"] { @apply bg-ops-primary text-white; }
+.ops-shell > nav button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary) !important; }
 .ops-mobile-menu { display: none; }
 .ops-stat:hover { @apply border-ops-primary; transform: translateY(-2px); }
 .ops-stat strong { @apply text-[40px] leading-none text-ops-primary; letter-spacing: -0.04em; }
@@ -97,11 +111,21 @@
   .ops-shell > .ops-workspace-nav--open { display: flex !important; }
 }
 
-/* Website dark scheme keeps the portal light but with a deeper primary colour */
-.surface .club-ops { --ops-primary: #103a2e; --accent: #d7ff55; }
+.club-ops .bg-white { background-color: var(--surface-raised) !important; }
+.club-ops .text-white { color: var(--on-primary) !important; }
+.ops-area-header { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.ops-area-header h3 { margin: 0; color: var(--ink); }
+.ops-area-header p { margin: 4px 0 0; color: var(--ink-muted); }
+.ops-empty { border: 1px dashed var(--line); border-radius: var(--radius-md); background: var(--surface-muted); color: var(--ink-muted); padding: 14px; }
+.ops-disclosure { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.ops-disclosure__toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+.ops-toast { position: fixed; z-index: 80; right: 16px; bottom: 16px; width: min(440px, calc(100vw - 32px)); display: flex; align-items: center; gap: 12px; border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-md); color: var(--on-primary); background: var(--success); }
+.ops-toast--error { background: var(--danger); color: var(--on-danger); }
+.ops-toast button { margin-left: auto; background: transparent; color: inherit; border-color: currentColor; min-width: 44px; }
 
 .ask-dialog {
-  @apply m-auto max-h-[90vh] w-[min(520px,calc(100%-24px))] overflow-auto rounded-2xl border border-ops-line bg-white p-5 text-ops-ink shadow-2xl;
+  @apply m-auto max-h-[90vh] w-[min(520px,calc(100%-24px))] overflow-auto rounded-2xl border border-ops-line p-5 text-ops-ink shadow-2xl;
+  background: var(--surface-raised);
 }
 .ask-dialog::backdrop { background: rgb(10 22 35 / 0.68); }
 .ask-dialog form { @apply grid gap-4; }
@@ -110,9 +134,21 @@
 .ask-dialog input,
 .ask-dialog textarea { @apply min-h-11 w-full rounded-lg border border-ops-line px-3 py-2; }
 .ask-dialog textarea { @apply min-h-28; }
-.ask-dialog label > span { @apply text-sm font-normal text-[#8f1d1d]; }
+.ask-dialog label > span { @apply text-sm font-normal; color: var(--danger); }
 .ask-dialog__actions { @apply grid grid-cols-2 gap-2; }
 .ask-dialog button { @apply min-h-11 rounded-lg border border-ops-line bg-ops-soft px-4 py-2.5 font-semibold text-ops-ink; }
 .ask-dialog .ask-dialog__confirm { @apply border-ops-primary bg-ops-primary text-white; }
-.ask-dialog .ask-dialog__confirm--destructive { @apply border-[#8f1d1d] bg-[#8f1d1d] text-white; }
-.ask-dialog :focus-visible { outline: 3px solid #da7c2d; outline-offset: 3px; }
+.ask-dialog .ask-dialog__confirm--destructive { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+.ask-dialog :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+
+@media (pointer: coarse) {
+  .club-ops button, .club-ops input, .club-ops select, .club-ops summary,
+  .club-ops nav a, .club-ops nav button { min-height: 44px; }
+  .club-ops button { min-width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .club-ops *, .ask-dialog * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .club-ops { --primary: #d7ff55; --color-ops-primary: #d7ff55; }
+}

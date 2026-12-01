@@ -90,7 +90,7 @@
 
 .booking-board {
   @apply grid min-w-0 gap-5;
-  --booking-open: #1f5fae;
+  --booking-open: #2367b1;
   --booking-booked: #52657a;
   --booking-yours: #176b49;
   --booking-offered: #8a520f;
@@ -105,8 +105,8 @@
 .booking-board__days { @apply flex min-w-0 gap-2 overflow-x-auto pb-2; }
 .booking-board__days button { @apply grid min-h-11 min-w-[108px] shrink-0 gap-0.5 rounded-lg border border-ops-line bg-white px-3 py-2 text-left text-ops-ink; }
 .booking-board__days button span { @apply text-xs font-normal text-ops-muted; }
-.booking-board__days button[aria-pressed="true"] { @apply border-ops-primary bg-ops-primary text-white; }
-.booking-board__days button[aria-pressed="true"] span { @apply text-white; }
+.booking-board__days button[aria-pressed="true"] { @apply border-ops-primary bg-ops-primary; color: var(--on-primary); }
+.booking-board__days button[aria-pressed="true"] span { color: var(--on-primary); }
 .booking-board__session { @apply flex flex-wrap items-end justify-between gap-3; }
 .booking-board__session h4 { @apply m-0 text-xl; }
 .booking-board__session > p { @apply m-0 text-sm text-ops-muted; }
@@ -138,10 +138,10 @@
 .booking-board__table--coaching .booking-board__court--single { background: var(--booking-coaching); }
 .booking-board__table--walk_in .booking-board__court--single { background: var(--booking-walk-in); }
 .booking-board__table--closed .booking-board__court--single { background: var(--booking-closed); }
-.booking-board__surface-label { @apply relative z-[1] rounded-full bg-[#34465b] px-2 py-1 text-[11px] font-bold text-white; }
+.booking-board__surface-label { @apply relative z-[1] rounded-full px-2 py-1 text-[11px] font-bold text-white; background: var(--booking-closed); }
 .booking-board__full,
 .booking-board__panels > section,
-.booking-board__staff { @apply rounded-[14px] border border-ops-line bg-white p-5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]; }
+.booking-board__staff { @apply rounded-[14px] border border-ops-line p-5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]; background: var(--surface-raised); }
 .booking-board__full form { @apply flex flex-wrap items-end gap-3; }
 .booking-board__full label { @apply grid min-w-[180px] gap-1; }
 .booking-board__full select,
@@ -160,7 +160,7 @@
 .booking-board__staff-row select { @apply min-h-11; }
 .booking-board__cancel-confirm { @apply grid w-full grid-cols-2 gap-2 rounded-lg bg-ops-soft p-3; }
 .booking-board__cancel-confirm p { @apply col-span-2 m-0; }
-.booking-board__live { @apply min-h-5 text-sm font-semibold text-[#237a4b]; }
+.booking-board__live { @apply min-h-5 text-sm font-semibold; color: var(--success); }
 .booking-board__staff { @apply grid gap-4; }
 .booking-board__desk-toggle,
 .booking-board__layout-toggle { @apply min-h-11 justify-self-start; }
@@ -174,7 +174,7 @@
 .booking-board__staff-tables[hidden] { display: none; }
 .booking-board__staff-tables label { @apply grid gap-1 text-xs font-semibold; }
 .booking-board__staff-tables select { @apply min-h-11 w-full; }
-.booking-board__dialog { @apply m-auto max-h-[90vh] w-[min(560px,calc(100%-24px))] overflow-auto rounded-2xl border border-ops-line bg-white p-5 text-ops-ink shadow-2xl; }
+.booking-board__dialog { @apply m-auto max-h-[90vh] w-[min(560px,calc(100%-24px))] overflow-auto rounded-2xl border border-ops-line p-5 text-ops-ink shadow-2xl; background: var(--surface-raised); }
 .booking-board__dialog::backdrop { background: rgb(10 22 35 / 0.68); }
 .booking-board__dialog > header { @apply mb-4 flex items-center justify-between gap-3; }
 .booking-board__dialog > header h4 { @apply m-0 text-xl; }
@@ -189,7 +189,19 @@
 .booking-board__confirmation p { @apply col-span-2; }
 .club-ops .booking-board__button--primary { @apply border-ops-primary bg-ops-primary text-white; }
 .club-ops .booking-board__button--secondary { @apply border-ops-line bg-ops-soft text-ops-ink; }
-.club-ops .booking-board__button--danger { @apply border-[#8f1d1d] bg-[#8f1d1d] text-white; }
+.club-ops .booking-board__button--danger { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+
+@media (prefers-color-scheme: dark) {
+  .booking-board {
+    --booking-open: #2367b1;
+    --booking-booked: #687d92;
+    --booking-yours: #25865e;
+    --booking-offered: #b87925;
+    --booking-coaching: #718093;
+    --booking-walk-in: #746a9d;
+    --booking-closed: #626e7d;
+  }
+}
 
 @media (max-width: 480px) {
   .booking-board__court button,
