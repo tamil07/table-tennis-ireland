@@ -597,7 +597,7 @@ function ClubPortalContent({
     state?.events.map((e) => [e.id, e.name]) ?? [];
   const nav = [
     ["overview", "Overview"],
-    ["booking", "Table booking"],
+    ["booking", "Table bookings"],
     ["people", "People & memberships"],
     ["attendance", "Attendance"],
     ["sessions", "Sessions & hall"],
@@ -625,7 +625,7 @@ function ClubPortalContent({
           {liveMode ? "Club service" : "Interactive workspace · synthetic data"}
         </p>
         <h2 id="portal-title">Your club, together.</h2>
-        <p>Bookings, membership, attendance and play in one place.</p>
+        <p>Table bookings for open practice, membership, attendance and play in one place.</p>
       </header>
       {!liveMode && (
         <div className="ops-notice my-5">
@@ -1318,6 +1318,11 @@ function ClubPortalContent({
               <button onClick={() => setAttendanceCode("")}>
                 Use direct self-declared app check-in instead
               </button>
+            </p>
+          )}
+          {tab === "booking" && state && actor && family.length === 0 && (
+            <p role="status" className="rounded-[10px] border border-ops-line bg-white p-4 text-ops-ink">
+              To make table bookings, apply to join the club and wait for approval. Once approved, your name appears here and you can book open tables.
             </p>
           )}
           {tab === "booking" && (

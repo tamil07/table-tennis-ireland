@@ -260,6 +260,9 @@ export function ClubAuth({
         </button>
       )}
       <p>
+        Sign in to see and book table bookings for open tables. Regular training and coaching are on the timetable.
+      </p>
+      <p>
         Creating a sign-in account does not activate a club membership. Verify
         your email, sign in and apply to the club. A staff-added player record
         is separate from a login; management can link verified accounts to
