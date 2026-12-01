@@ -31,7 +31,7 @@ Updated 12 November 2026. Checked tasks mean source implementation/local verific
 - [x] 4.2 Build stable app club/join/event/admin routes with validated identifiers and safe post-login return navigation
 - [x] 4.3 Support website-to-app administration links; keep app authorization independent of website roles
 - [ ] 4.4 DEFERRED: review Leeside website extraction only after at least one year of live pilot operation AND more than two participating clubs (three or more); retain the current folders/build targets until a separate implementation decision
-- [ ] 4.5 PARTIAL: public JSON, RSS and iCalendar plus event links are implemented; Atom and dedicated public event-detail routes remain refinements
+- [x] 4.5 Dedicated source-backed event detail routes and an RFC 4287 Atom output alongside the public RSS are implemented; done in commits 699e63c and the Atom feed commit.
 - [x] 4.6 Generate public-safe sharing links/text; keep automated Meta posting behind separate approval
 - [ ] 4.7 Complete a source-to-destination Wix manifest for Home/About/coaches/contact, Policies/documents, News pagination, Calendar/events, media/social links; record inaccessible/deferred items explicitly
 - [ ] 4.8 Replace the pilot website placeholders with source-backed public pages/routes and owner-approved contact/membership information; implement a real enquiry path or an honest mail link
@@ -200,7 +200,7 @@ Live backend, owner login, club record, both Workers and live builds are done (s
 ### 14D. Code refinements (not blocking the owner-only launch)
 
 - [ ] 14.17 Lint and format enforcement across the repository (task 1.2).
-- [ ] 14.18 Public event-detail routes and Atom feed (task 4.5).
+- [x] 14.18 Public event-detail routes and Atom feed (task 4.5); done in commits 699e63c and the Atom feed commit.
 - [ ] 14.19 Wix content parity, enquiry path and website links to the app (tasks 4.7–4.10).
 - [ ] 14.20 Multiple alternate contacts and primary-contact editor (task 5.3).
 - [ ] 14.21 Persistent recurrence-definition editing (task 7.1).

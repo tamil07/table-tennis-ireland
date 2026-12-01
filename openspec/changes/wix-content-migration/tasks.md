@@ -15,6 +15,7 @@
 - [x] C.2 The two source-backed one-off events with dates have stable detail routes, calendar downloads, metadata and redirects; undated Wix examples remain excluded rather than invented. Weekly training stays recurring.
 - [x] C.3 Pages created (21 November 2026) at /news, /news/<slug>, /events, /about and /policies, using the Wix text with source links. Content is kept source-accurate; the About page lists coaches as on the Wix site.
 - [~] C.4 News and event archive pages are on the website, with training grouped by weekday and one-off events listed separately. Still to do: link the pages from the home page, and check the archive on a phone.
+- [x] C.5 Public content has stable event details and an Atom discovery link alongside the existing RSS output.
 
 ## Phase D: Redirects and cutover
 - [x] D.1 Redirect rules generated from the Wix sitemap: 197 rules in apps/club-web/public/_redirects (38 posts, 57 event pages, the blog, calendar, policies and home), covering both the /home/... and custom-domain forms. Each points straight to its final address.

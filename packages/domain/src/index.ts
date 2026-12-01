@@ -3,6 +3,7 @@ export * from "./demo";
 export * from "./types";
 export * from "./session-booking";
 export * from "./booking-view";
+export * from "./atom-feed";
 export * from './operations';
 export * from './operations-demo';
 export * from './timetable';

@@ -1,4 +1,5 @@
 import { load, service } from "../_shared/runtime.ts";
+import { atomFeed } from "../_shared/domain/atom-feed.ts";
 import { buildFeed } from "./calendar-feed.ts";
 const xml = (value: string) =>
   value
@@ -42,6 +43,20 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
         kind: p.kind,
         event: p.event,
       }));
+    const pageTimes = (id: string) => {
+      const changes = state.audit
+        .filter(
+          (entry) =>
+            entry.action === "page" &&
+            JSON.stringify(entry.changes.pages ?? "").includes(id),
+        )
+        .map((entry) => entry.at)
+        .sort();
+      return {
+        published: changes[0] ?? "1970-01-01T00:00:00.000Z",
+        updated: changes.at(-1) ?? "1970-01-01T00:00:00.000Z",
+      };
+    };
     const sessions = state.sessions
       .filter((s) => !s.cancelled && s.end > Date.now())
       .map((s) => ({ id: s.id, title: s.label, start: s.start, end: s.end, date: s.date, venue: s.venue ?? null }));
@@ -68,6 +83,37 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
           },
         },
       );
+    if (url.searchParams.get("format") === "atom") {
+      const entries = pages.map((page) => {
+        const times = pageTimes(page.id);
+        return {
+          id: `tag:ttclubs.ie,2026:${club}:page:${page.id}`,
+          title: page.title,
+          summary: page.body,
+          ...times,
+          url: `${base}/#published-${encodeURIComponent(page.id)}`,
+        };
+      });
+      const updated =
+        entries.map((entry) => entry.updated).sort().at(-1) ??
+        "1970-01-01T00:00:00.000Z";
+      return new Response(
+        atomFeed({
+          id: `tag:ttclubs.ie,2026:${club}:published`,
+          title: `${state.name} news`,
+          updated,
+          selfUrl: url.href,
+          siteUrl: base,
+          entries,
+        }),
+        {
+          headers: {
+            ...headers,
+            "content-type": "application/atom+xml; charset=utf-8",
+          },
+        },
+      );
+    }
     if (url.searchParams.get("format") === "ics") {
       // Sessions, closures and events for subscribed calendars. See calendar-feed.ts for the design.
       const body = buildFeed({

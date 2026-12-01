@@ -24,6 +24,17 @@ export function ClubPublished() {
   const url = `${env.VITE_SUPABASE_URL}/functions/v1/club-public?club=${pilotClubId}`;
   useEffect(() => {
     if (!liveMode) return;
+    const link = document.createElement("link");
+    link.id = "club-atom-feed";
+    link.rel = "alternate";
+    link.type = "application/atom+xml";
+    link.title = "Leeside Table Tennis Club news";
+    link.href = `${url}&format=atom`;
+    document.head.append(link);
+    return () => link.remove();
+  }, [url]);
+  useEffect(() => {
+    if (!liveMode) return;
     let active = true;
     const load = async () => {
       try {
@@ -57,7 +68,7 @@ export function ClubPublished() {
         <>
           <div className="ops-grid">
             {published.pages.map((p) => (
-              <article key={p.id}>
+              <article key={p.id} id={`published-${p.id}`}>
                 <h3>{p.title}</h3>
                 <p style={{ whiteSpace: "pre-wrap" }}>{p.body}</p>
                 {p.event && (
@@ -91,6 +102,7 @@ export function ClubPublished() {
                 </p>
               ))}
               <a href={`${url}&format=rss`}>News RSS feed</a> ·{" "}
+              <a href={`${url}&format=atom`}>News Atom feed</a> ·{" "}
               <a href={`${url}&format=ics`}>Subscribe to calendar</a>
             </article>
           </div>
