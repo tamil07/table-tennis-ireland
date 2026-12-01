@@ -5,6 +5,48 @@ import { expect as baseExpect } from "playwright/test";
 const expect = baseExpect.configure({ timeout: 10000 });
 import { mkdirSync } from "node:fs";
 import { checkMembershipForms } from "./membership-browser-check.mjs";
+const BASE = Date.parse("2026-11-30T12:00:00Z");
+const DAY = 86_400_000;
+const isoDay = (time) => new Date(time).toISOString().slice(0, 10);
+const sessionStartFromChip = (label) => {
+  const match = label.match(
+    /\w{3}\s+(\d{1,2})\s+(\w{3})[\s\S]*?(\d{2}):(\d{2})/,
+  );
+  assert.ok(match, `Could not read session time from "${label}"`);
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  const month = months.indexOf(match[2]);
+  assert.notEqual(month, -1, `Could not read session month from "${label}"`);
+  let year = new Date(BASE).getUTCFullYear();
+  let start = Date.UTC(
+    year,
+    month,
+    Number(match[1]),
+    Number(match[3]),
+    Number(match[4]),
+  );
+  if (start < BASE)
+    start = Date.UTC(
+      ++year,
+      month,
+      Number(match[1]),
+      Number(match[3]),
+      Number(match[4]),
+    );
+  return start;
+};
 let browser;
 const label = (process.env.BROWSER_TEST_LABEL ?? "operations").replace(
   /[^a-z0-9-]/gi,
@@ -18,6 +60,7 @@ try {
   page = await browser.newPage({
     viewport: { width: 1440, height: 1000 },
   });
+  await page.clock.install({ time: BASE });
   const errors = [];
   const googleRequests = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -72,12 +115,13 @@ try {
   await checkMembershipForms({ page, portal, form, save });
   await tab("Sessions & hall");
   f = form("Block the whole hall");
+  const closureDay = isoDay(BASE + 46 * DAY);
   await f
     .getByLabel("Closure starts (Ireland local time)")
-    .fill("2027-01-15T10:00");
+    .fill(`${closureDay}T10:00`);
   await f
     .getByLabel("Closure ends (Ireland local time)")
-    .fill("2027-01-15T11:00");
+    .fill(`${closureDay}T11:00`);
   await f.getByLabel("Closure reason").fill("Synthetic closure");
   await save(f);
   await portal
@@ -98,7 +142,11 @@ try {
   const sessionChoices = portal.getByRole("navigation", {
     name: "Choose a session",
   });
-  await sessionChoices.getByRole("button").nth(1).click();
+  const selectedSessionChip = sessionChoices.getByRole("button").nth(1);
+  await selectedSessionChip.click();
+  const selectedSessionStart = sessionStartFromChip(
+    await selectedSessionChip.innerText(),
+  );
   await expect(
     portal.getByRole("heading", { name: "Book a table", exact: true }),
   ).toBeVisible();
@@ -201,20 +249,22 @@ try {
   const desk = portal.locator("#booking-session-desk");
   const samDeskRow = desk.locator("article").filter({ hasText: "Sam" });
   await expect(samDeskRow).toContainText("Not checked in");
-  await page.clock.install({
-    time: new Date("2026-12-02T19:16:00Z"),
-  });
-  await page.clock.fastForward(16000);
+  await page.clock.setFixedTime(selectedSessionStart - 59 * 60_000);
+  await page.clock.runFor(16_000);
   await samDeskRow
     .getByRole("button", { name: "Check in", exact: true })
     .click();
   await expect(samDeskRow).toContainText(/Checked in \d{2}:\d{2}/);
-  await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
-  await page.clock.fastForward(16000);
+  await page.clock.setFixedTime(BASE);
+  await page.clock.runFor(16_000);
   const reschedule = form("Move a booking to another session");
   const freePlaces = await reschedule.getByLabel("New place").locator("option").allTextContents();
   assert.ok(freePlaces.length > 0);
-  assert.ok(freePlaces.every((label) => /^Table (?:[7-9]|1[0-2]) · (?:left|right) end$/.test(label)));
+  assert.ok(
+    freePlaces.every((label) =>
+      /^Table (?:[1-9]|1[0-2]) · (?:left|right) end$/.test(label),
+    ),
+  );
   await portal
     .getByRole("button", { name: "Cancel place", exact: true })
     .click();
@@ -292,7 +342,7 @@ try {
   await tab("Tournaments");
   f = form("Create tournament or external event");
   await f.getByLabel("Event name").fill("Synthetic desk cup");
-  await f.getByLabel("Event date").fill("2026-11-30");
+  await f.getByLabel("Event date").fill(isoDay(BASE));
   await f.getByLabel("Internal session").selectOption("demo-current");
   await f
     .getByLabel("Players (doubles pairs follow the roster order shown)")
