@@ -410,3 +410,14 @@ Status: set up and tested on the current website (Google Cloud project, OAuth we
 - [ ] 25.4 Add the new callback to Google Cloud only if the authentication host changes. The Supabase callback `https://mkxqrkqwpvjtkjfjjckm.supabase.co/auth/v1/callback` stays the same while the project stays the same.
 - [ ] 25.5 Re-test Google sign-in and email sign-in on the new domain. Keep the client secret out of repository, chat and documents; reset it in Google Cloud if it is ever exposed.
 - [ ] 25.6 Hide the Google button on any site where Google is not configured, rather than showing an error.
+
+## 26. Future: feature switches and colour contrast (recorded 1 December 2026)
+
+Owner decision: a club can turn features on and off without a code change. Specification to write before building.
+
+- [ ] 26.1 Feature switches stored with the club settings and changed by the owner in Management (audited, like the timetable history). Default: all on.
+- [ ] 26.2 Switches to cover at least: table bookings (hides the tab and the public booking section; the server refuses booking commands, existing bookings stay on record), sessions and hall (member view), public calendar, event archive, news, membership applications, Google sign-in (website setting).
+- [ ] 26.3 Public projection (`club-public`) carries the switches, so the website hides what is off. Needs a backend deploy once when the switches are added.
+- [ ] 26.4 Turning a feature off never deletes data or bookings.
+- [ ] 26.5 Colour and contrast: every text and background pair meets WCAG AA contrast in light and dark mode. Cards, panels and text use theme tokens (`--surface`, `--text`, `--muted`, `--line`), never fixed colours on a themed page. Fixed in news and calendar styles on 1 December 2026 (news titles were invisible in dark mode).
+- [ ] 26.6 Club colours: recommended palette for Cork and Ireland is deep Irish green (primary), a Cork red used sparingly for emphasis, cream background and dark ink. Confirm with the club before applying site-wide.
