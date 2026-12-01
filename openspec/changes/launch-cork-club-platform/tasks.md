@@ -420,4 +420,4 @@ Owner decision: a club can turn features on and off without a code change. Speci
 - [ ] 26.3 Public projection (`club-public`) carries the switches, so the website hides what is off. Needs a backend deploy once when the switches are added.
 - [ ] 26.4 Turning a feature off never deletes data or bookings.
 - [ ] 26.5 Colour and contrast: every text and background pair meets WCAG AA contrast in light and dark mode. Cards, panels and text use theme tokens (`--surface`, `--text`, `--muted`, `--line`), never fixed colours on a themed page. Fixed in news and calendar styles on 1 December 2026 (news titles were invisible in dark mode).
-- [ ] 26.6 Club colours: recommended palette for Cork and Ireland is deep Irish green (primary), a Cork red used sparingly for emphasis, cream background and dark ink. Confirm with the club before applying site-wide.
+- [x] 26.6 Club colours (applied 1 December 2026, see visual-design spec): recommended palette for Cork and Ireland is deep Irish green (primary), a Cork red used sparingly for emphasis, cream background and dark ink. Confirm with the club before applying site-wide.

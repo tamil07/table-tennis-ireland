@@ -75,3 +75,30 @@ Management screens SHALL use the following pattern, which is the common standard
 #### Scenario: Live app shows only the workspace
 - **WHEN** a signed-in member opens the live member app
 - **THEN** the page shows the club workspace without demonstration or roadmap sections
+
+## ADDED Requirements (club colours, 1 December 2026)
+
+### Requirement: Club colours reflect Ireland and Cork, and meet contrast
+The public website and the workspace SHALL use an Irish green as the primary colour and a Cork red as a sparing accent, with a cream background and dark ink. Every text and background pair SHALL meet WCAG 2.2 success criterion 1.4.3 (Contrast Minimum, Level AA): at least 4.5:1 for normal text and 3:1 for large text, in light and dark mode. Colours SHALL be applied through theme tokens, and no card, panel or text colour may be fixed while the page background follows the theme.
+
+#### Palette and reasons
+| Token | Light | Dark | Use | Reason |
+|---|---|---|---|---|
+| `--primary` | `#13532f` | `#0f3d24` | header, primary buttons | Dark shade of Irish green. White text on it is 9.1:1. |
+| `--link` | `#13532f` | `#ffb4a9` | links | 9.1:1 on white (light); 9.5:1 on dark cards (dark). |
+| `--accent` | `#ffb4a9` | `#ffb4a9` | header hover, highlights on dark | Light Cork red: 5.4:1 on the header; 10.8:1 on dark backgrounds. |
+| buttons | `#13532f`, hover `#0d3a20` | same | news and calendar buttons | White text on green, 9.1:1. |
+
+#### Source check (1 December 2026)
+- **Irish green:** the official reference is Pantone 347. Sources give the hex as `#009A49` (attributed to the Irish Government specification, not opened) and `#169B62` (Wikipedia). The official green passes only large text on white (3.7:1), so it is used for decoration only. The dark shade `#13532f` is a designed shade of the official green.
+- **Cork red:** no official hex code was found. The County Cork flag uses pure red `#FF0000`, which fails text contrast on white. The text-safe red used here (`#c8102e` on white, 5.9:1) is a designed shade; the light red `#ffb4a9` is for dark backgrounds only.
+- **Standard:** WCAG 2.2 SC 1.4.3 (W3C Understanding document). Ratios are exact; computed values are not rounded up.
+
+#### Scenarios
+- **WHEN** the site is shown in dark mode
+- **THEN** all card titles, body text, links and buttons meet 4.5:1 against their backgrounds
+- **WHEN** a new colour is proposed
+- **THEN** its text and background pairs are checked against 1.4.3 and recorded here before it is used
+
+#### Open item
+The club should confirm the palette, and Cork GAA's official colour references should be checked before any printed or official-kit use.

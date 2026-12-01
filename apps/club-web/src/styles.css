@@ -32,29 +32,29 @@
 @reference "@tti/ui/tailwind.css";
 
 :root {
-  --primary: #103a2e;
-  --accent: #d7ff55;
+  --primary: #13532f; /* Irish green, dark shade for text contrast */
+  --accent: #ffb4a9; /* Cork red, light shade for dark backgrounds */
   --bg: #f4f1e9;
   --surface: #ffffff;
   --text: #17231f;
   --muted: #4f5d57;
   --line: rgba(30, 55, 47, 0.14);
   --band: #dfe9e4;
-  --link: #1f5a47;
+  --link: #13532f;
   --radius: 1.4rem;
   --pad: clamp(1.25rem, 6vw, 6.5rem);
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --primary: #08201a;
+    --primary: #0f3d24;
     --bg: #0c1714;
     --surface: #14241f;
     --text: #eef3f0;
     --muted: #a9bbb3;
     --line: rgba(215, 255, 85, 0.14);
     --band: #10211b;
-    --link: #d7ff55;
+    --link: #ffb4a9;
   }
 }
 html { @apply scroll-smooth; scroll-padding-top: 5.5rem; }
@@ -94,7 +94,7 @@ body { background: var(--bg); color: var(--text); }
 .hero h1 { @apply my-[1.3rem] font-[700]; font-size: clamp(3rem, 6.2vw, 5.8rem); line-height: 0.94; letter-spacing: -0.075em; }
 .hero h1 em { @apply font-normal text-[var(--accent)]; font-family: Georgia, "Times New Roman", serif; }
 .hero__copy > p { @apply max-w-[38rem] text-[1.12rem] leading-[1.7]; color: #d3dfd9; }
-.club-site .hero .pill { background: rgba(215,255,85,.14); color: var(--accent); }
+.club-site .hero .pill { background: rgba(255,180,169,.14); color: var(--accent); }
 .hero__actions { @apply mt-8 flex flex-wrap items-center gap-[1.2rem]; }
 .club-site .primary-link { @apply inline-block rounded-[99px] px-[1.4rem] py-[0.95rem] font-extrabold no-underline transition-[transform,box-shadow] duration-200; background: var(--accent); color: #13251f; }
 .club-site .primary-link:hover { transform: translateY(-2px); box-shadow: 0 0.6rem 1.4rem rgba(0,0,0,.25); }
@@ -300,8 +300,8 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .club-calendar .fc-button { @apply rounded-full; }
 .club-calendar .fc-button-primary { background: var(--link); border-color: var(--link); }
 .club-calendar .fc-button-primary:not(:disabled).fc-button-active,
-.club-calendar .fc-button-primary:hover { background: #1b4332; border-color: #1b4332; }
-.club-calendar .fc-training-event { background: #dcebe3; border-color: #9cc5ae; color: #1b4332; }
+.club-calendar .fc-button-primary:hover { background: #0d3a20; border-color: #0d3a20; }
+.club-calendar .fc-training-event { background: #dcebe3; border-color: #9cc5ae; color: #0d3a20; }
 .club-calendar .calendar-event { background: var(--link); border-color: var(--link); color: #fff; }
 .club-calendar .calendar-cancelled { background: #f3d6d6; border-color: #d99; color: #7a1f1f; text-decoration: line-through; }
 .calendar-detail { @apply mt-6; }
@@ -324,8 +324,8 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .nr-meta { @apply text-[0.88rem] text-[var(--muted)]; }
 .nr-muted { @apply text-[0.95rem] text-[var(--muted)]; }
 .nr-summary { @apply text-[0.98rem] leading-[1.5] text-[var(--text)]; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.nr-button { @apply mt-3 inline-flex w-fit items-center rounded-full bg-[var(--link)] px-5 py-2.5 text-[0.95rem] font-medium text-white no-underline; }
-.nr-button:hover { background: #1b4332; }
+.nr-button { @apply mt-3 inline-flex w-fit items-center rounded-full px-5 py-2.5 text-[0.95rem] font-medium text-white no-underline; background: #13532f; }
+.nr-button:hover { background: #0d3a20; }
 .nr-section { @apply grid gap-6; }
 .nr-section-head { @apply flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--line)] pb-3; }
 .nr-section-head h2 { @apply text-[1.5rem] font-semibold tracking-[-0.01em]; }
