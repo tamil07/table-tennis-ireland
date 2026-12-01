@@ -238,6 +238,25 @@ try {
   const selectedSessionStart = sessionStartFromChip(
     await selectedSessionChip.innerText(),
   );
+  const assertSeatLabelFits = async (label) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    const target = portal
+      .locator(".booking-board__court span")
+      .filter({ hasText: new RegExp(`^${label}$`) })
+      .first();
+    await expect(target).toBeVisible();
+    const dimensions = await target.evaluate((element) => ({
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+      textOverflow: getComputedStyle(element).textOverflow,
+    }));
+    assert.ok(
+      dimensions.scrollWidth <= dimensions.clientWidth &&
+        dimensions.textOverflow !== "ellipsis",
+      `${label} was truncated at 320px`,
+    );
+    await page.setViewportSize({ width: 1440, height: 1000 });
+  };
   await expect(
     portal.getByRole("heading", { name: "Book a table", exact: true }),
   ).toBeVisible();
@@ -253,6 +272,7 @@ try {
     name: "Book table 7, left end",
     exact: true,
   });
+  await assertSeatLabelFits("Book");
   await page.setViewportSize({ width: 390, height: 844 });
   const workspaceNavigation = portal.getByRole("navigation", {
     name: "Club workspace",
@@ -358,15 +378,27 @@ try {
   await expect(
     portal.getByRole("button", { name: /^Book as walk-in table / }).first(),
   ).toContainText("Walk-in");
+  await assertSeatLabelFits("Walk-in");
+  await role("demo-player");
+  await assertSeatLabelFits("Ask desk");
+  await role("demo-admin");
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
-    assert.equal(
-      await portal.locator(".booking-board__court button").evaluateAll(
-        (buttons) =>
-          buttons.some((button) => button.scrollWidth > button.clientWidth),
-      ),
-      false,
-      `Seat label overflowed at ${width}px`,
+    const overflowingSeats = await portal
+      .locator(".booking-board__court button")
+      .evaluateAll((buttons) =>
+        buttons
+          .filter((button) => button.scrollWidth > button.clientWidth)
+          .map((button) => ({
+            label: button.textContent?.trim(),
+            clientWidth: button.clientWidth,
+            scrollWidth: button.scrollWidth,
+          })),
+      );
+    assert.deepEqual(
+      overflowingSeats,
+      [],
+      `Seat label overflowed at ${width}px: ${JSON.stringify(overflowingSeats)}`,
     );
   }
   await page.setViewportSize({ width: 1440, height: 1000 });

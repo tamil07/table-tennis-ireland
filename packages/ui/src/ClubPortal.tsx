@@ -2647,6 +2647,12 @@ function ClubPortalContent({
           {tab === "management" && can("content") && (
             <article className="ops-management-card--content min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
               <h3>Published content and drafts</h3>
+              {state.pages.length === 0 && (
+                <p className="ops-empty">
+                  No published content or drafts yet. Use “Publish club content
+                  / event news” to add one.
+                </p>
+              )}
               {state.pages.map((p) => (
                 <div className="ops-row" key={p.id}>
                   <p>

@@ -211,6 +211,18 @@
 }
 
 @media (max-width: 639px) {
+  .club-ops .booking-board__court button {
+    font-size: 10px;
+    padding-inline: 1px;
+  }
+  .booking-board__court button > span {
+    @apply max-w-none overflow-visible border-0 px-0;
+    text-overflow: clip;
+  }
+  .booking-board__seat > span {
+    @apply max-w-none overflow-visible;
+    text-overflow: clip;
+  }
   .booking-board__floor { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
   .booking-board__table { grid-column: span 3; }
   .booking-board__table:not(.booking-board__table--reservable) { grid-column: span 2; }
