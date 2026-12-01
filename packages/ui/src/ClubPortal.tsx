@@ -595,19 +595,41 @@ function ClubPortalContent({
   });
   const eventOptions: [string, string][] =
     state?.events.map((e) => [e.id, e.name]) ?? [];
-  const nav = [
+  // Grouped by how often people use each area. Each item is shown only to the roles that use it.
+  const isStaff =
+    can("access") || can("content") || can("membership") || can("booking") ||
+    can("events") || can("communications") || can("privacy");
+  const navGroups: [string, [string, string, boolean][]][] = [
+    ["Start", [["overview", "Overview", true]]],
+    ["Play", [
+      ["booking", "Table bookings", true],
+      ["attendance", "Attendance", can("attendance") || can("coach")],
+      ["sessions", "Sessions & hall", true],
+      ["timetable", "Timetable", can("events") || can("coach")],
+    ]],
+    ["Members", [
+      ["people", "People & memberships", can("membership")],
+      ["communications", "Messages", true],
+    ]],
+    ["Competition", [
+      ["matches", "Matches", true],
+      ["tournaments", "Tournaments", true],
+      ["coaching", "Coaching", true],
+    ]],
+    ["Club admin", [["management", "Management", isStaff]]],
+  ];
+  // Headings are entries whose id starts with "__"; the list renders them as labels, not buttons.
+  const nav: [string, string][] = navGroups.flatMap(([heading, items]) => {
+    const shown = items.filter(([, , visible]) => visible).map(([id, label]) => [id, label] as [string, string]);
+    return shown.length ? [[`__${heading}`, heading] as [string, string], ...shown] : [];
+  });
+  // Phone bottom bar: four destinations and More (the full menu).
+  const quick: [string, string][] = [
     ["overview", "Overview"],
     ["booking", "Table bookings"],
-    ["people", "People & memberships"],
-    ["attendance", "Attendance"],
-    ["sessions", "Sessions & hall"],
-    ...(state && actor && (can("events") || can("coach")) ? [["timetable", "Timetable"] as [string, string]] : []),
-    ["matches", "Matches"],
-    ["tournaments", "Tournaments"],
-    ["coaching", "Coaching"],
+    ...(can("attendance") || can("coach") ? [["attendance", "Attendance"] as [string, string]] : []),
     ["communications", "Messages"],
-    ["management", "Management"],
-  ];
+  ].slice(0, 4) as [string, string][];
   const overview = state && actor ? clubOverview(state, actor, now) : null;
   const report = state ? attendanceReport(state, dateFrom, dateTo) : null;
   const summary = state
@@ -772,7 +794,9 @@ function ClubPortalContent({
             aria-label="Club workspace"
             className={`ops-workspace-nav sticky top-3 m-0 flex flex-col gap-1 rounded-[14px] border border-ops-line bg-white p-2.5 ${mobileMenuOpen ? "ops-workspace-nav--open" : ""}`}
           >
-            {nav.map(([id, label]) => (
+            {nav.map(([id, label]) => id.startsWith("__") ? (
+              <p key={id} className="mt-2 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ops-muted first:mt-0">{label}</p>
+            ) : (
               <button
                 key={id}
                 type="button"
@@ -855,8 +879,30 @@ function ClubPortalContent({
                 type: "checkbox",
               },
             ])}
+          <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-30 grid grid-flow-col auto-cols-fr border-t border-ops-line bg-white pb-[env(safe-area-inset-bottom,0px)] md:hidden">
+            {quick.map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={tab === id} className="py-2.5 text-xs font-semibold text-ops-ink aria-pressed:bg-ops-primary aria-pressed:text-white" onClick={() => { setTab(id); setMobileMenuOpen(false); }}>{label}</button>
+            ))}
+            <button type="button" aria-expanded={mobileMenuOpen} className="py-2.5 text-xs font-semibold text-ops-ink" onClick={() => setMobileMenuOpen((open) => !open)}>More</button>
+          </nav>
+          <div className="h-16 md:hidden" aria-hidden="true" />
           {tab === "overview" && overview && (
             <div className="ops-overview">
+              {state && family.length > 0 && (
+                <section className="mb-5 rounded-[14px] border border-ops-line bg-white p-5" aria-labelledby="my-membership">
+                  <h3 id="my-membership">Your membership</h3>
+                  {state.memberships.filter((m) => m.status !== "cancelled" && family.some((p) => p.id === m.player)).length === 0 && (
+                    <p className="text-ops-muted">No membership yet. Apply to join the club, and management will set it up.</p>
+                  )}
+                  {state.memberships
+                    .filter((m) => m.status !== "cancelled" && family.some((p) => p.id === m.player))
+                    .map((m) => (
+                      <p key={m.id}>
+                        <strong>{m.snapshot?.name ?? m.plan}</strong> · {title(m.player)} · {m.status} · {m.start} to {m.end}
+                      </p>
+                    ))}
+                </section>
+              )}
               <h3>Today at a glance</h3>
               <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(210px,1fr))]">
                 {overview.items.map((item) => (
@@ -1339,7 +1385,7 @@ function ClubPortalContent({
               setSessionId={setSessionId}
             />
           )}
-          {tab === "attendance" && (
+          {tab === "attendance" && can("attendance") && (
             <>
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
@@ -1549,6 +1595,29 @@ function ClubPortalContent({
                 </div>
               )}
             </>
+          )}
+          {tab === "sessions" && !can("events") && state && (
+            <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+              <h3>Sessions and hall</h3>
+              <p className="text-sm text-ops-muted">Upcoming sessions. Closed dates are shown as closed. Book a table in Table bookings.</p>
+              <ul className="mt-3 grid gap-2">
+                {state.sessions.filter((x) => !x.cancelled && x.end > now).slice(0, 20).map((x) => (
+                  <li key={x.id} className="border-t border-ops-line pt-2">
+                    <strong>{new Date(x.start).toLocaleString("en-IE", { timeZone: "Europe/Dublin", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</strong> · {x.label}
+                  </li>
+                ))}
+              </ul>
+              {state.closures.filter((c) => c.active && c.end > now).length > 0 && (
+                <>
+                  <h3 className="mt-5">Closed</h3>
+                  <ul className="mt-2 grid gap-2">
+                    {state.closures.filter((c) => c.active && c.end > now).map((c) => (
+                      <li key={c.id}>{new Date(c.start).toLocaleDateString("en-IE", { timeZone: "Europe/Dublin", day: "numeric", month: "short" })} to {new Date(c.end).toLocaleDateString("en-IE", { timeZone: "Europe/Dublin", day: "numeric", month: "short", year: "numeric" })} · {c.reason}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </article>
           )}
           {tab === "sessions" && (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
