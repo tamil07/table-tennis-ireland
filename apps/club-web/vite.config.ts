@@ -1,9 +1,30 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { clubStructuredData } from "./src/structured-data";
+import { websiteSessions } from "./src/sessions";
+
+function structuredData(): Plugin {
+  return {
+    name: "leeside-structured-data",
+    transformIndexHtml() {
+      return [
+        {
+          tag: "script",
+          attrs: {
+            id: "club-structured-data",
+            type: "application/ld+json",
+          },
+          children: JSON.stringify(clubStructuredData(websiteSessions, [])),
+          injectTo: "head",
+        },
+      ];
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [structuredData(), react(), tailwindcss()],
   build: {
     rollupOptions: {
       output: {

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { leesideSessions } from "@tti/domain";
 import { openingHoursSpecifications } from "./structured-data";
+import { websiteSessions } from "./sessions";
 
 describe("opening-hours structured data", () => {
   it("uses all five visible weekly sessions with schema.org weekdays", () => {
-    const result = openingHoursSpecifications(leesideSessions, []);
+    const result = openingHoursSpecifications(websiteSessions, []);
     expect(result).toHaveLength(5);
     expect(result).toContainEqual({
       "@type": "OpeningHoursSpecification",
@@ -22,7 +22,7 @@ describe("opening-hours structured data", () => {
   });
 
   it("adds a one-day closure using an inclusive valid-through date", () => {
-    const result = openingHoursSpecifications(leesideSessions, [
+    const result = openingHoursSpecifications(websiteSessions, [
       {
         id: "christmas",
         start: Date.parse("2026-12-25T00:00:00Z"),
@@ -40,7 +40,7 @@ describe("opening-hours structured data", () => {
   });
 
   it("adds a multi-day closure with its first and last visible days", () => {
-    const result = openingHoursSpecifications(leesideSessions, [
+    const result = openingHoursSpecifications(websiteSessions, [
       {
         id: "winter",
         start: Date.parse("2026-12-23T00:00:00Z"),

@@ -137,6 +137,17 @@ try {
   ).toBeVisible();
   await expect(portal).toContainText(/Sessions in the next 7 days/);
   if (await page.locator(".club-header").count()) {
+    await expect(
+      page.locator('script[type="application/ld+json"]'),
+    ).toHaveCount(1);
+    const builtHtml = await page.evaluate(() =>
+      fetch("/").then((response) => response.text()),
+    );
+    assert.match(builtHtml, /openingHoursSpecification/);
+    assert.equal(
+      builtHtml.match(/type="application\/ld\+json"/g)?.length ?? 0,
+      1,
+    );
     await axe("website home");
     await axe("website home", { dark: true });
   }

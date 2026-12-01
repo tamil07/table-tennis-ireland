@@ -29,8 +29,8 @@ const dublinDate = (time: number) => {
 };
 
 export function openingHoursSpecifications(
-  sessions: Pick<SessionSummary, "day" | "time">[],
-  closures: PublicClosure[],
+  sessions: readonly Pick<SessionSummary, "day" | "time">[],
+  closures: readonly PublicClosure[],
 ): OpeningHoursSpecification[] {
   const weekly = sessions.map((session) => {
     const [opens, closes] = session.time.split("–");
@@ -52,8 +52,8 @@ export function openingHoursSpecifications(
 }
 
 export function clubStructuredData(
-  sessions: Pick<SessionSummary, "day" | "time">[],
-  closures: PublicClosure[],
+  sessions: readonly Pick<SessionSummary, "day" | "time">[],
+  closures: readonly PublicClosure[],
 ) {
   return {
     "@context": "https://schema.org",

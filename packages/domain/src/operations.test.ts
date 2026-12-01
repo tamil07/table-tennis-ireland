@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   applyClubCommand as apply,
   clubView,
@@ -76,6 +76,7 @@ const score = (s: ClubState, actor = player, incomplete = false) =>
     aggregate: null,
     incomplete,
   });
+afterEach(() => vi.useRealTimers());
 describe("club operations security and workflows", () => {
   it("blocks dependent bracket results during a dispute and resets scores when the qualifier changes", () => {
     let s = run(demoClub(now), admin, "event", {
@@ -330,6 +331,19 @@ describe("club operations security and workflows", () => {
       managerView.people.find((person) => person.id === "demo-junior")
         ?.dateOfBirth,
     ).toBe("2015-03-01");
+  });
+  it("changes a redacted age group on the Europe/Dublin birthday", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse("2026-06-01T23:30:00Z"));
+    const s = demoClub(now);
+    s.people.find((person) => person.id === player.id)!.dateOfBirth =
+      "2008-06-02";
+
+    expect(
+      clubView(s, opponent.id).people.find(
+        (person) => person.id === player.id,
+      ),
+    ).toMatchObject({ dateOfBirth: undefined, ageGroup: "Adult" });
   });
   it("redacts another family's booking and partner name from ordinary members", () => {
     let s = demoClub(now);

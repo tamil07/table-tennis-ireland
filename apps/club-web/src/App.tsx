@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { leesideSessions, nextWeeklySession } from "@tti/domain";
+import { nextWeeklySession } from "@tti/domain";
 import {
   BrandMark,
   Card,
@@ -14,6 +14,7 @@ import {
 import { CALENDAR_FEED, upcomingEvents } from "./content/calendar";
 import { MapLinks } from "./MapLinks";
 import { clubStructuredData } from "./structured-data";
+import { websiteSessions } from "./sessions";
 
 const nav = [
   ["#sessions", "Sessions"],
@@ -68,7 +69,7 @@ const dublinDay = (now: number) =>
   }).format(now);
 
 function nextSessionText(now: number) {
-  const next = nextWeeklySession(leesideSessions, now);
+  const next = nextWeeklySession(websiteSessions, now);
   if (!next) return null;
   const { session, daysAhead, inProgress } = next;
   const when = inProgress
@@ -86,11 +87,23 @@ export function App() {
   const [tickerPaused, setTickerPaused] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const closures = usePublishedClosures();
+  const structuredDataHadClosures = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
+  useEffect(() => {
+    if (!closures.length && !structuredDataHadClosures.current) return;
+    const script = document.querySelector<HTMLScriptElement>(
+      "#club-structured-data",
+    );
+    if (script)
+      script.textContent = JSON.stringify(
+        clubStructuredData(websiteSessions, closures),
+      );
+    structuredDataHadClosures.current = closures.length > 0;
+  }, [closures]);
   useEffect(() => {
     if (!menu) return;
     const close = (event: KeyboardEvent) => {
@@ -128,9 +141,6 @@ export function App() {
   const today = dublinDay(now);
   return (
     <div className="club-site" ref={root}>
-      <script type="application/ld+json">
-        {JSON.stringify(clubStructuredData(leesideSessions, closures))}
-      </script>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -347,7 +357,7 @@ export function App() {
             exceptions.
           </p>
           <ol className="session-list">
-            {leesideSessions.map((session) => (
+            {websiteSessions.map((session) => (
               <li
                 key={session.id}
                 className={`session reveal${session.day === today ? " session--today" : ""}`}

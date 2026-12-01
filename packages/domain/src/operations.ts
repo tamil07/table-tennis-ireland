@@ -3483,7 +3483,7 @@ export function clubView(state: ClubState, actor: string): ClubState {
             ...p,
             dateOfBirth: undefined,
             ageGroup: p.dateOfBirth
-              ? ageGroup(p.dateOfBirth, new Date().toISOString().slice(0, 10))
+              ? ageGroup(p.dateOfBirth, localDay(Date.now()))
               : p.junior
                 ? "Junior"
                 : "Adult",
