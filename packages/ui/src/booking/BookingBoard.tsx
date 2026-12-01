@@ -369,7 +369,7 @@ export function BookingBoard({
                         >
                           <span>
                             {selectedWindow.state === "walk_in"
-                              ? "Book as walk-in"
+                              ? "Walk-in"
                               : "Book"}
                           </span>
                         </button>

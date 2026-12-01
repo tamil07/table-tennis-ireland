@@ -117,11 +117,28 @@
 .ops-area-header h3 { margin: 0; color: var(--ink); }
 .ops-area-header p { margin: 4px 0 0; color: var(--ink-muted); }
 .ops-empty { border: 1px dashed var(--line); border-radius: var(--radius-md); background: var(--surface-muted); color: var(--ink-muted); padding: 14px; }
+.ops-notice { border-left: 4px solid var(--notice-line); border-radius: var(--radius-sm); background: var(--notice-surface); color: var(--notice-ink); padding: 18px; }
+.ops-notice p, .ops-notice strong, .ops-notice label { color: inherit; }
 .ops-disclosure { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.club-ops article > .ops-disclosure:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
 .ops-disclosure__toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; text-align: left; }
-.ops-toast { position: fixed; z-index: 80; right: 16px; bottom: 16px; width: min(440px, calc(100vw - 32px)); display: flex; align-items: center; gap: 12px; border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-md); color: var(--on-primary); background: var(--success); }
+.ops-toast { position: fixed; z-index: 80; inset-inline: auto 16px; bottom: 16px; width: auto; max-width: min(420px, calc(100vw - 32px)); display: flex; align-items: center; gap: 12px; border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-md); color: var(--on-primary); background: var(--success); }
+.ops-toast > span { min-width: 0; overflow-wrap: anywhere; }
 .ops-toast--error { background: var(--danger); color: var(--on-danger); }
 .ops-toast button { margin-left: auto; background: transparent; color: inherit; border-color: currentColor; min-width: 44px; }
+.ops-management { display: flex; flex-direction: column; gap: 20px; }
+.ops-management > .ops-area-header { order: 0; }
+.ops-management-grid { display: contents; }
+.ops-management-heading { margin: 8px 0 -8px; }
+.ops-management-heading--access { order: 100; }
+.ops-management-card--access { order: 110; }
+.ops-management-heading--content { order: 200; }
+.ops-management-card--content { order: 210; }
+.ops-management-heading--policies { order: 300; }
+.ops-management-card--policies { order: 310; }
+@media (max-width: 600px) {
+  .ops-toast { inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); margin-inline: auto; }
+}
 
 .ask-dialog {
   @apply m-auto max-h-[90vh] w-[min(520px,calc(100%-24px))] overflow-auto rounded-2xl border border-ops-line p-5 text-ops-ink shadow-2xl;

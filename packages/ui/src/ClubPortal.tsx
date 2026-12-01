@@ -628,7 +628,7 @@ function ClubPortalContent({
         <p>Bookings, membership, attendance and play in one place.</p>
       </header>
       {!liveMode && (
-        <div className="my-5 rounded-[10px] border-l-4 border-[#da7c2d] bg-[#fff4dd] p-[18px]">
+        <div className="ops-notice my-5">
           <strong>
             Synthetic workspace — no real accounts, shared bookings or email
             delivery.
@@ -791,7 +791,7 @@ function ClubPortalContent({
               </button>
             ))}
           </nav>
-          <div className="min-w-0">
+          <div className={`min-w-0 ${tab === "management" ? "ops-management" : ""}`}>
           <header className="ops-area-header">
             <h3>{nav.find(([id]) => id === tab)?.[1] ?? "Club workspace"}</h3>
             <p>{({
@@ -808,6 +808,13 @@ function ClubPortalContent({
               management: "Manage access, content and club settings.",
             } as Record<string, string>)[tab]}</p>
           </header>
+          {tab === "management" && (
+            <>
+              <h3 className="ops-management-heading ops-management-heading--access">Access and people data</h3>
+              <h3 className="ops-management-heading ops-management-heading--content">Club information and content</h3>
+              <h3 className="ops-management-heading ops-management-heading--policies">Policies and shared work</h3>
+            </>
+          )}
           {["matches", "tournaments"].includes(tab) &&
             state.events.length > 0 && (
               <label>
@@ -865,7 +872,7 @@ function ClubPortalContent({
                 ))}
               </div>
               {overview.setup.length > 0 && (
-                <article className="mt-4.5 rounded-[14px] border border-[#f0d9a8] bg-[#fff8e8] px-5.5 py-4.5">
+                <article className="ops-notice mt-4.5">
                   <h3>Next setup steps</h3>
                   <ul>
                     {overview.setup.map((step) => (
@@ -2496,7 +2503,7 @@ function ClubPortalContent({
             </article>
           )}
           {tab === "management" && (
-            <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+            <article className="ops-management-card--access min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
               <h3>Personal-data requests</h3>
               {form(
                 "Request a correction, export or deletion review",
@@ -2560,7 +2567,7 @@ function ClubPortalContent({
             </article>
           )}
           {tab === "management" && state.work.length > 0 && (
-            <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+            <article className="ops-management-card--policies min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
               {form("Assign or comment on shared work", "work", [
                 {
                   key: "work",
@@ -2638,7 +2645,7 @@ function ClubPortalContent({
             </article>
           )}
           {tab === "management" && can("content") && (
-            <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+            <article className="ops-management-card--content min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
               <h3>Published content and drafts</h3>
               {state.pages.map((p) => (
                 <div className="ops-row" key={p.id}>
@@ -2701,7 +2708,7 @@ function ClubPortalContent({
             </article>
           )}
           {tab === "management" && can("attendance") && (
-            <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+            <article className="ops-management-card--policies min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
               {form("Attendance digest policy", "digest_settings", [
                 {
                   key: "enabled",
@@ -2766,7 +2773,7 @@ function ClubPortalContent({
             </article>
           )}
           {tab === "management" && can("access") && (
-            <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+            <article className="ops-management-card--content min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
               {form("Approved club website", "website", [
                 {
                   key: "url",
@@ -3182,9 +3189,9 @@ function ClubPortalContent({
               ))}
           {tab === "management" && (
             <>
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <div className="ops-management-grid">
                 {can("access") && (
-                  <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+                  <article className="ops-management-card--access min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                     {form("Grant or revoke management permissions", "grant", [
                       {
                         key: "player",
@@ -3213,7 +3220,7 @@ function ClubPortalContent({
                   </article>
                 )}
                 {can("membership") && (
-                  <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+                  <article className="ops-management-card--policies min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                     {form(
                       "Trial and notification policy",
                       "operations_settings",
@@ -3262,7 +3269,7 @@ function ClubPortalContent({
                   </article>
                 )}
                 {can("privacy") && (
-                  <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+                  <article className="ops-management-card--content min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                     {form(
                       "Public safeguarding and privacy information",
                       "settings",
@@ -3304,7 +3311,7 @@ function ClubPortalContent({
                   </article>
                 )}
                 {can("content") && (
-                  <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+                  <article className="ops-management-card--content min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                     {form("Publish club content / event news", "page", [
                       { key: "title", label: "Title" },
                       {
@@ -3328,7 +3335,7 @@ function ClubPortalContent({
                   </article>
                 )}
                 {state.work.length > 0 && (
-                  <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+                  <article className="ops-management-card--policies min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                     <h3>Shared management work</h3>
                     {state.work.map((w) => (
                       <div className="border-b border-ops-line py-4" key={w.id}>
@@ -3353,7 +3360,6 @@ function ClubPortalContent({
                           Claim
                         </button>
                         <button
-                          className="btn-danger"
                           onClick={() =>
                             void act("work", {
                               work: w.id,
@@ -3395,7 +3401,7 @@ function ClubPortalContent({
                     ))}
                   </article>
                 )}
-                <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+                <article className="ops-management-card--content min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                   <h3>Published club information</h3>
                   <p>Privacy: {state.settings.privacy || "Not configured"}</p>
                   <p>
@@ -3424,7 +3430,7 @@ function ClubPortalContent({
                 </article>
               </div>
               {can("access") && (
-                <details>
+                <details className="ops-management-card--policies">
                   <summary>Audited changes ({state.audit.length})</summary>
                   {state.audit
                     .slice(-50)

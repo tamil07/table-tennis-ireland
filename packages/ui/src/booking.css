@@ -1,7 +1,7 @@
 /* Booking demo component styles, written with Tailwind (@apply). Only used by the demo. */
 .booking-demo {
   @apply mx-auto max-w-[1120px] px-5 py-16;
-  --bd-ink: #14213a; --bd-blue: #1c5ba6; --bd-orange: #e9781c; --bd-line: #d2dbe6;
+  --bd-ink: var(--ink); --bd-blue: #1c5ba6; --bd-orange: #e9781c; --bd-line: var(--line); --bd-surface: var(--surface-raised);
   padding-block: clamp(24px, 5vw, 64px);
   color: var(--bd-ink);
   font: 15px/1.5 system-ui, sans-serif;
@@ -17,7 +17,7 @@
 .booking-demo__intro > div:first-child { @apply max-w-[620px]; }
 .booking-demo__stamp { @apply grid shrink-0 place-items-center rounded-xl border px-6 py-4 text-[10px] tracking-[0.1em]; border-color: var(--bd-line); border-top: 4px solid var(--bd-orange); }
 .booking-demo__stamp strong { @apply text-[52px] leading-[1.2]; color: var(--bd-blue); }
-.booking-demo__notice { @apply rounded-md px-[18px] py-3.5 text-[13px]; border-left: 4px solid var(--bd-orange); background: #fff6e9; color: #65431f; }
+.booking-demo__notice { @apply rounded-md px-[18px] py-3.5 text-[13px]; border-left: 4px solid var(--notice-line); background: var(--notice-surface); color: var(--notice-ink); }
 .booking-demo button,
 .booking-demo select { @apply rounded-[7px] border px-3 py-2; font: inherit; border-color: var(--bd-line); }
 .booking-demo button { @apply font-[650] text-white; background: var(--bd-blue); cursor: pointer; }
@@ -25,13 +25,13 @@
 .booking-demo button:focus-visible,
 .booking-demo select:focus-visible,
 .booking-demo summary:focus-visible { outline: 3px solid var(--bd-orange); outline-offset: 3px; }
-.booking-demo .booking-demo__quiet { @apply bg-white; color: var(--bd-ink); }
-.booking-demo select { @apply max-w-full bg-white; color: var(--bd-ink); }
+.booking-demo .booking-demo__quiet { background: var(--bd-surface); color: var(--bd-ink); }
+.booking-demo select { @apply max-w-full; background: var(--bd-surface); color: var(--bd-ink); }
 .booking-demo__toolbar { @apply my-6 flex flex-wrap items-end gap-4; }
 .booking-demo label { @apply grid gap-[5px] text-xs font-[650]; }
 .booking-demo__toolbar .booking-demo__quiet { @apply ml-auto; }
 .booking-demo__days { @apply flex gap-2 overflow-auto px-[3px] pb-3 pt-1; }
-.booking-demo__days button { @apply grid shrink-0 gap-[3px] bg-white text-left; min-width: 135px; color: var(--bd-ink); }
+.booking-demo__days button { @apply grid shrink-0 gap-[3px] text-left; min-width: 135px; background: var(--bd-surface); color: var(--bd-ink); }
 .booking-demo__days button span { @apply text-[11px] font-normal; }
 .booking-demo__days button[aria-pressed="true"] { @apply text-white; background: var(--bd-blue); border-color: var(--bd-blue); }
 .booking-demo__session { @apply my-5 flex items-center justify-between gap-5; }
@@ -41,10 +41,10 @@
 .booking-demo__count span { @apply text-[11px]; }
 .booking-demo__legend { @apply mb-4 flex flex-wrap gap-4 text-xs; color: #566781; }
 .booking-demo__floor { @apply grid grid-cols-3 gap-[18px]; }
-.booking-demo__table { @apply rounded-[10px] border bg-white p-[13px]; border-color: var(--bd-line); }
+.booking-demo__table { @apply rounded-[10px] border p-[13px]; background: var(--bd-surface); border-color: var(--bd-line); }
 .booking-demo__table-heading { @apply mb-3 flex items-center justify-between gap-2; }
 .booking-demo__table-heading span { @apply text-[10px] uppercase tracking-[0.05em]; color: #566781; }
-.booking-demo__court { @apply relative grid grid-cols-2 gap-0.5 overflow-hidden rounded-[5px] border bg-white p-1; border-color: var(--bd-blue); }
+.booking-demo__court { @apply relative grid grid-cols-2 gap-0.5 overflow-hidden rounded-[5px] border p-1; background: var(--bd-surface); border-color: var(--bd-blue); }
 .booking-demo__court:after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px dashed white; pointer-events: none; }
 .booking-demo__court button { @apply grid place-content-center gap-1 rounded-none border-0 px-[3px] py-2 text-xs; min-height: 72px; background: var(--bd-blue); }
 .booking-demo__court button small { @apply text-[9px] font-normal opacity-85; }
@@ -56,12 +56,12 @@
 .booking-demo__table--closed .booking-demo__court button { background: #627188; }
 .booking-demo__allocation { @apply mt-3; }
 .booking-demo__allocation select { @apply w-full text-xs; }
-.booking-demo__confirm { @apply sticky bottom-2.5 z-[5] mt-6 flex flex-wrap items-center gap-3 rounded-xl border-2 bg-white p-5; border-color: var(--bd-blue); box-shadow: 0 8px 32px #14213a25; }
+.booking-demo__confirm { @apply sticky bottom-2.5 z-[5] mt-6 flex flex-wrap items-center gap-3 rounded-xl border-2 p-5; background: var(--bd-surface); border-color: var(--bd-blue); box-shadow: var(--shadow-md); }
 .booking-demo__confirm > div { @apply flex-[1_1_100%]; }
 .booking-demo__confirm p { @apply text-[13px]; }
 .booking-demo__feedback { @apply min-h-6 font-semibold; color: #174f3c; }
 .booking-demo__panels { @apply mt-5 grid grid-cols-[1.1fr_1fr] gap-5; }
-.booking-demo__panels > section { @apply rounded-xl border bg-white p-[22px]; border-color: var(--bd-line); }
+.booking-demo__panels > section { @apply rounded-xl border p-[22px]; background: var(--bd-surface); border-color: var(--bd-line); }
 .booking-demo__panels ul { @apply grid gap-[9px] pl-[18px] text-[13px]; color: #566781; }
 .booking-demo__row { @apply flex flex-wrap items-center gap-2 border-b py-3.5; border-color: var(--bd-line); }
 .booking-demo__row > div { @apply flex-[1_1_130px]; }
@@ -103,7 +103,7 @@
 .booking-board__heading p { @apply mb-0; }
 .booking-board__eyebrow { @apply m-0 text-[11px] font-extrabold uppercase tracking-[0.14em] text-ops-muted; }
 .booking-board__days { @apply flex min-w-0 gap-2 overflow-x-auto pb-2; }
-.booking-board__days button { @apply grid min-h-11 min-w-[108px] shrink-0 gap-0.5 rounded-lg border border-ops-line bg-white px-3 py-2 text-left text-ops-ink; }
+.booking-board__days button { @apply grid min-h-11 min-w-[108px] shrink-0 gap-0.5 rounded-lg border border-ops-line px-3 py-2 text-left text-ops-ink; background: var(--surface-raised); }
 .booking-board__days button span { @apply text-xs font-normal text-ops-muted; }
 .booking-board__days button[aria-pressed="true"] { @apply border-ops-primary bg-ops-primary; color: var(--on-primary); }
 .booking-board__days button[aria-pressed="true"] span { color: var(--on-primary); }
@@ -127,9 +127,10 @@
 .booking-board__table > header strong { @apply text-ops-ink; }
 .booking-board__court { @apply grid grid-cols-2 gap-[3px] overflow-hidden rounded border-[3px] border-white bg-white outline outline-1 outline-ops-line; aspect-ratio: 9 / 5; }
 .booking-board__court button,
-.booking-board__seat { @apply grid min-h-11 min-w-11 place-content-center gap-0.5 rounded-none border-0 px-1 py-2 text-center text-xs font-bold text-white; }
+.booking-board__seat { @apply grid min-h-11 min-w-11 place-content-center gap-0.5 overflow-hidden rounded-none border-0 px-1 py-2 text-center text-xs font-bold text-white; }
 .club-ops .booking-board__court button { background: var(--booking-open); color: white; opacity: 1; }
-.booking-board__court button > span { @apply rounded-full border border-white px-2 py-0.5; }
+.booking-board__court button > span { @apply block max-w-full overflow-hidden text-ellipsis whitespace-nowrap rounded-full border border-white px-2 py-0.5; }
+.booking-board__seat > span { @apply block max-w-full overflow-hidden text-ellipsis whitespace-nowrap; }
 .booking-board__seat small { @apply text-[9px] font-normal; }
 .booking-board__seat--booked { background: var(--booking-booked); }
 .booking-board__seat--yours { background: var(--booking-yours); }

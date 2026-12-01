@@ -24,6 +24,9 @@
   --danger: #a11d1d;
   --on-danger: #ffffff;
   --warn: #8a520f;
+  --notice-surface: #fff4dd;
+  --notice-ink: #674416;
+  --notice-line: #b85f13;
   --success: #176b49;
   --focus-ring: #b85f13;
   --radius-sm: 8px;
@@ -46,6 +49,9 @@
     --danger: #ef7777;
     --on-danger: #210606;
     --warn: #f0b45d;
+    --notice-surface: #3b2a12;
+    --notice-ink: #fff1d2;
+    --notice-line: #e99a44;
     --success: #78d7a8;
     --focus-ring: #d7ff55;
     --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.3);

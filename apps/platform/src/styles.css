@@ -8,7 +8,7 @@
 .attendance-section .card, .attendance-section details { @apply my-4; padding: 1.25rem; }
 .attendance-section p { @apply leading-[1.6]; }
 .attendance-section label { @apply my-4 grid gap-[0.4rem]; }
-.attendance-section input, .attendance-section select { @apply w-full rounded-[0.4rem] border border-[#718079] bg-white text-[#16283f]; max-width: 32rem; padding: 0.8rem; font: inherit; }
+.attendance-section input, .attendance-section select { @apply w-full rounded-[0.4rem] border; border-color: var(--line); background: var(--surface-raised); color: var(--ink); max-width: 32rem; padding: 0.8rem; font: inherit; }
 .attendance-section button { @apply cursor-pointer rounded-lg border-0 bg-[#16283f] px-4 py-3 text-white; padding: 0.75rem 1rem; font: inherit; }
 .attendance-section button:disabled { @apply cursor-default opacity-[0.55]; }
 .attendance-section img { @apply block h-auto max-w-full; }

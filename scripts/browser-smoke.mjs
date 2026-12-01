@@ -119,13 +119,31 @@ try {
       const violations = results.violations.filter((violation) =>
         ["serious", "critical"].includes(violation.impact ?? ""),
       );
+      const incompleteContrast = options.failIncompleteContrast
+        ? results.incomplete.filter(
+            (result) =>
+              result.id === "color-contrast" &&
+              result.nodes.some((node) =>
+                ["serious", "critical"].includes(node.impact ?? "") &&
+                !node.failureSummary?.includes("only non-text characters"),
+              ),
+          )
+        : [];
       assert.equal(
-        violations.length,
+        violations.length + incompleteContrast.length,
         0,
         `${name} (${width}px${options.dark ? ", dark" : ""})\n${violations
           .map(
             (violation) =>
               `${violation.id} [${violation.impact}]: ${violation.nodes
+                .slice(0, 3)
+                .map((node) => node.target.join(" "))
+                .join(", ")}`,
+          )
+          .join("\n")}${incompleteContrast
+          .map(
+            (result) =>
+              `color-contrast [incomplete]: ${result.nodes
                 .slice(0, 3)
                 .map((node) => node.target.join(" "))
                 .join(", ")}`,
@@ -173,6 +191,17 @@ try {
   await f.getByLabel("Duration in calendar months").fill("3");
   await f.getByLabel("Price (€)").fill("90");
   await save(f);
+  for (const width of [1440, 1078, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    const toastBox = await portal.getByRole("status").boundingBox();
+    assert.ok(
+      toastBox &&
+        toastBox.x >= 0 &&
+        toastBox.x + toastBox.width <= width,
+      `Toast escaped the ${width}px viewport`,
+    );
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(portal).toContainText(/Synthetic QA type/);
   await checkMembershipForms({ page, portal, form, save });
   await tab("Sessions & hall");
@@ -324,6 +353,23 @@ try {
     .getByRole("button", { name: "Check in", exact: true })
     .click();
   await expect(samDeskRow).toContainText(/Checked in \d{2}:\d{2}/);
+  await page.clock.setFixedTime(selectedSessionStart + 60_000);
+  await page.clock.runFor(16_000);
+  await expect(
+    portal.getByRole("button", { name: /^Book as walk-in table / }).first(),
+  ).toContainText("Walk-in");
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.equal(
+      await portal.locator(".booking-board__court button").evaluateAll(
+        (buttons) =>
+          buttons.some((button) => button.scrollWidth > button.clientWidth),
+      ),
+      false,
+      `Seat label overflowed at ${width}px`,
+    );
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.clock.setFixedTime(BASE);
   await page.clock.runFor(16_000);
   const reschedule = await form("Move a booking to another session");
@@ -469,6 +515,11 @@ try {
       map.locator('iframe[src^="https://www.google.com/maps?"]'),
     ).toBeVisible();
   }
+  const closeMessage = portal.getByRole("button", {
+    name: "Close message",
+    exact: true,
+  });
+  if (await closeMessage.isVisible()) await closeMessage.click();
   phase = "workspace visual review";
   const reviewTabs = [
     ["overview", "Overview"],
@@ -501,6 +552,7 @@ try {
             include: "#club-portal",
             dark: scheme === "dark",
             widths: [width],
+            failIncompleteContrast: true,
           });
         await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
         await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
