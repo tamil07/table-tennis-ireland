@@ -179,6 +179,7 @@ export function App() {
           <span aria-hidden="true" className="menu-icon" />
         </button>
       </header>
+      <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
 
       <main id="main">
         <span id="top" />
@@ -576,6 +577,7 @@ export function App() {
       </main>
 
       <footer>
+        <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
         <div>
           <strong>Leeside Table Tennis Club</strong>
           <span>James Kenneally Sports Hall · Hollyhill Lane · Cork · T23 W880</span>

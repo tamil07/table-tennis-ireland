@@ -23,12 +23,14 @@ export function PageShell({ title, children }: { title: string; children: React.
           <a href="/#sessions">Sessions</a>
         </nav>
       </header>
+      <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
       <main id="main" className="section">
         <p className="eyebrow">Leeside Table Tennis Club</p>
         <h1>{title}</h1>
         {children}
       </main>
       <footer>
+        <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
         <div><strong>Leeside Table Tennis Club</strong><span>James Kenneally Sports Hall, Gurranabraher, Cork</span></div>
         <div><a href="/">Back to the home page</a></div>
       </footer>
