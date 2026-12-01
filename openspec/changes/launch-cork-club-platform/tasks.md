@@ -277,7 +277,7 @@ Presentation-only work: no change to the command service, permissions, booking r
 - [x] 18.2 Date of birth added to the person record; optional for adults; required when a guardian registers a junior; future dates refused. Implemented and tested locally.
 - [x] 18.3 Child form retitled "Add a junior player (your child)" with a required date of birth.
 - [ ] 18.4 Owner: decide whether to extend the country list beyond the ten listed and whether adult date of birth is required once the privacy review (14.12) is approved.
-- [ ] 18.5 Restrict date of birth visibility to membership managers and the person themselves, and show age group only to other members (spec: membership-management). Not yet built; the current screens show the date to anyone who can open the person editor.
+- [x] 18.5 Date of birth is projected only to membership managers and the person or their linked family; other members receive Junior/Adult only; done in the DOB privacy commit and live after the next club-api deploy.
 - [ ] 18.6 Deploy the backend first, then the member app and website, after the owner approves the visual release (17.9).
 
 ## 19. Full Tailwind migration (started 17 November 2026)

@@ -877,7 +877,7 @@ function ClubPortalContent({
                     <div className="min-w-0 flex-[1_1_170px]">
                       <strong>{p.name}</strong>
                       <small className="block break-words text-ops-muted [overflow-wrap:anywhere]">
-                        {p.junior ? "Junior" : p.status} ·{" "}
+                        {p.ageGroup ?? (p.junior ? "Junior" : "Adult")} ·{" "}
                         {membershipAt(state, p.id, localDay(now))}
                       </small>
                       {p.email && (

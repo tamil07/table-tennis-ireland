@@ -40,6 +40,7 @@ export type Person = {
   lastName?: string;
   nickname?: string;
   dateOfBirth?: string;
+  ageGroup?: "Junior" | "Adult";
   email: string;
   emailVerified: boolean;
   mobile: string;
@@ -526,6 +527,13 @@ function ageOn(dateOfBirth: string, today: string) {
   if (tm < bm || (tm === bm && td < bd)) age -= 1;
   return age;
 }
+
+export function ageGroup(
+  dateOfBirth: string,
+  today: string,
+): "Junior" | "Adult" {
+  return ageOn(dateOfBirth, today) < 18 ? "Junior" : "Adult";
+}
 /** Under 18 must be registered as a junior through a guardian; a junior must be under 18. */
 function dateOfBirthFrom(data: Record<string, unknown>, required: boolean, asJunior: boolean) {
   const raw = optionalText(data, "dateOfBirth", 10);
@@ -543,13 +551,13 @@ function dateOfBirthFrom(data: Record<string, unknown>, required: boolean, asJun
   );
   const today = new Date().toISOString().slice(0, 10);
   requireValue(raw <= today, "Date of birth cannot be in the future.");
-  const age = ageOn(raw, today);
+  const group = ageGroup(raw, today);
   requireValue(
-    asJunior || age >= 18,
+    asJunior || group === "Adult",
     "This person is under 18. Register them as a junior player through their guardian's account, not as an adult.",
   );
   requireValue(
-    !asJunior || age < 18,
+    !asJunior || group === "Junior",
     "A junior player must be under 18. Register this person as an adult with their own account.",
   );
   return raw;
@@ -3473,6 +3481,12 @@ export function clubView(state: ClubState, actor: string): ClubState {
         ? p
         : {
             ...p,
+            dateOfBirth: undefined,
+            ageGroup: p.dateOfBirth
+              ? ageGroup(p.dateOfBirth, new Date().toISOString().slice(0, 10))
+              : p.junior
+                ? "Junior"
+                : "Adult",
             email: "",
             emailVerified: false,
             mobile: "",

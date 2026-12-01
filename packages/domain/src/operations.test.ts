@@ -299,6 +299,38 @@ describe("club operations security and workflows", () => {
     expect(view.notes).toEqual([]);
     expect(view.people.find((p) => p.id === coach.id)?.email).toBe("");
   });
+  it("limits dates of birth to membership managers and family", () => {
+    const s = demoClub(now);
+    s.people.find((person) => person.id === player.id)!.dateOfBirth =
+      "1990-05-06";
+    s.people.find((person) => person.id === "demo-junior")!.dateOfBirth =
+      "2015-03-01";
+    s.people.find((person) => person.id === opponent.id)!.dateOfBirth =
+      "1991-07-08";
+
+    const memberView = clubView(s, opponent.id);
+    expect(
+      memberView.people.find((person) => person.id === player.id),
+    ).toMatchObject({ dateOfBirth: undefined, ageGroup: "Adult" });
+    expect(
+      memberView.people.find((person) => person.id === "demo-junior"),
+    ).toMatchObject({ dateOfBirth: undefined, ageGroup: "Junior" });
+
+    const familyView = clubView(s, player.id);
+    expect(
+      familyView.people.find((person) => person.id === "demo-junior")
+        ?.dateOfBirth,
+    ).toBe("2015-03-01");
+
+    const managerView = clubView(s, admin.id);
+    expect(
+      managerView.people.find((person) => person.id === player.id)?.dateOfBirth,
+    ).toBe("1990-05-06");
+    expect(
+      managerView.people.find((person) => person.id === "demo-junior")
+        ?.dateOfBirth,
+    ).toBe("2015-03-01");
+  });
   it("redacts another family's booking and partner name from ordinary members", () => {
     let s = demoClub(now);
     const session = s.sessions.find((candidate) => candidate.start > now)!;
