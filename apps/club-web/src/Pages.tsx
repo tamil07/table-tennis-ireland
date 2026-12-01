@@ -13,7 +13,7 @@ export function PageShell({ title, children }: { title: string; children: React.
           aria-label="Leeside Table Tennis Club home"
         >
           <img className="club-logo" src="/icon-180.png" alt="" width={64} height={64} />
-          <span>Leeside <small>Table Tennis Club</small></span>
+          <span className="sr-only">Leeside Table Tennis Club</span>
         </a>
         <nav aria-label="Site pages">
           <a href="/news">News</a>
@@ -24,6 +24,7 @@ export function PageShell({ title, children }: { title: string; children: React.
         </nav>
       </header>
       <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
+      <div className="corkbar" aria-hidden="true"><span /><span /></div>
       <main id="main" className="section">
         <p className="eyebrow">Leeside Table Tennis Club</p>
         <h1>{title}</h1>
@@ -31,7 +32,6 @@ export function PageShell({ title, children }: { title: string; children: React.
       </main>
       <footer>
         <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
-        <div className="corkbar" aria-hidden="true"><span /><span /></div>
         <div><strong>Leeside Table Tennis Club</strong><span>James Kenneally Sports Hall, Gurranabraher, Cork</span></div>
         <div><a href="/">Back to the home page</a></div>
       </footer>
