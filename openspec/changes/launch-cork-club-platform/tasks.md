@@ -399,3 +399,14 @@ Engineering:
 - [ ] 25.25 The platform app Worker (`ttclubs-app`) is not built from Git; it still serves an older bundle. When 22.3 moves members from the website to the app, gate the change on a configured app address so the website keeps the embedded workspace until the app is redeployed.
 - [x] 25.26 Booking projection redacts a partner's name from unrelated members while retaining staff and family access (commit ed51e5c); requires a `club-api` deploy before it protects live responses.
 - [ ] 23.16 Entry point: a home page section "Open tables" that explains open-table practice (separate from training and coaching) and links to Table booking after sign-in; the current booking tab sits inside Members & bookings and is not discoverable from the home page.
+
+## 25. Parked: Google sign-in (test now, repeat on the new website)
+
+Status: set up and tested on the current website (Google Cloud project, OAuth web client, Supabase Google provider enabled). Email sign-in is the primary route and does not depend on Google.
+
+- [ ] 25.1 Test "Continue with Google" on the current website with a test user added in the OAuth consent screen. Record the result.
+- [ ] 25.2 Publish the OAuth consent screen, or record why it stays in Testing. Google may require verification before publishing.
+- [ ] 25.3 When the new website domain is ready: add its origin to Supabase URL Configuration (Site URL and Redirect URLs, for example `https://<new-domain>/**`).
+- [ ] 25.4 Add the new callback to Google Cloud only if the authentication host changes. The Supabase callback `https://mkxqrkqwpvjtkjfjjckm.supabase.co/auth/v1/callback` stays the same while the project stays the same.
+- [ ] 25.5 Re-test Google sign-in and email sign-in on the new domain. Keep the client secret out of repository, chat and documents; reset it in Google Cloud if it is ever exposed.
+- [ ] 25.6 Hide the Google button on any site where Google is not configured, rather than showing an error.
