@@ -85,3 +85,9 @@ Use [START_HERE.md](START_HERE.md) for laptop resumption, [PERSONAL_LAPTOP_LAUNC
 ## Website release check — 30 November 2026
 
 Commit 606c80b: GitHub Quality (check, edge-functions, venue-qr-database, browser-workflows) and Workers Builds passed. The website serves `assets/index-C3kMzdgS.js`, which contains the v2 booking text ("Book a table"), the waiting-list form and the banner pause control, and no longer contains the four-place text or the generic "Release place" button. The bundle is in live mode for the existing project. The earlier Workers Build for 319378f failed without changing the served release. Backend deploys for v2 booking and the timetable (tasks 23.15, 24.9) remain owner actions; the app Worker was not rebuilt.
+
+## Booking redesign releases — 1 December 2026
+
+- af551af (booking floor plan, dialog, My bookings, rules, staff layout toggle, partner-name privacy in `clubView`): GitHub Quality passed; Workers Build passed; served `assets/index-Bvv9zww-.js` contains "Booking rules", "Edit table layout", "Add to calendar", "Keep booking" and "Session full".
+- 50dc828 (accessible dialogs replacing browser prompts, staff session desk, reschedule free-place picker, click-to-load map, date-independent browser tests): GitHub Quality passed after removing a network-dependent assertion (dfb5815 failed only that assertion); Workers Build passed; served `assets/index-B28Qgfa0.js`.
+- Not live until the owner redeploys `club-api`: the partner-name privacy rule (and every v2 booking rule, tasks 23.15/24.9). The app Worker was not rebuilt.
