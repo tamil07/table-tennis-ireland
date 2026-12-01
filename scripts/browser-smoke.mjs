@@ -19,7 +19,12 @@ try {
     viewport: { width: 1440, height: 1000 },
   });
   const errors = [];
+  const googleRequests = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => {
+    if (/(\.|^)(google\.com|gstatic\.com)$/.test(new URL(request.url()).hostname))
+      googleRequests.push(request.url());
+  });
   await page.goto(process.env.APP_TEST_URL ?? "http://127.0.0.1:4173");
   const portal = page.locator("#club-portal");
   await expect(portal).toContainText(/Synthetic workspace/);
@@ -329,6 +334,16 @@ try {
     await expect(play).toHaveAttribute("aria-pressed", "true");
     await play.click();
     await expect(pause).toHaveAttribute("aria-pressed", "false");
+  }
+  if (await page.locator(".map-placeholder").count()) {
+    phase = "click-to-load map";
+    assert.deepEqual(googleRequests, []);
+    const map = page.locator(".map-placeholder").first();
+    await map.getByRole("button", { name: "Show map", exact: true }).click();
+    await expect(
+      map.locator('iframe[src^="https://www.google.com/maps?"]'),
+    ).toBeVisible();
+    assert.ok(googleRequests.some((request) => request.startsWith("https://www.google.com/")));
   }
   phase = "desktop/mobile layout";
   mkdirSync("test-results", { recursive: true });

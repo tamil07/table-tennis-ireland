@@ -24,10 +24,10 @@ Phases run in order. Each phase ends with a check and a recorded result.
 - [ ] 3.5 Gate: test sign-up, confirmation, notice and unsubscribe with test accounts only.
 
 ## Phase 4 — Embedded map (after the privacy notice is updated)
-- [ ] 4.1 Add the click-to-load map placeholder: no request to Google until the visitor clicks "Show map".
-- [ ] 4.2 Update the content security policy so the map frame is allowed only after the click.
-- [ ] 4.3 Update the privacy notice to describe the map and its third-party request.
-- [ ] 4.4 Gate: confirm no request to Google happens before the click, using the browser's network log.
+- [x] 4.1 Added the click-to-load map placeholder: no request to Google until the visitor clicks "Show map".
+- [x] 4.2 Updated the content security policy to allow frames only from `https://www.google.com`; CSP cannot vary after the click, so UI click gating controls creation of the frame.
+- [ ] 4.3 Update the owner-approved privacy notice to describe the map and its third-party request. The placeholder warning is implemented, but the formal privacy text remains owner content.
+- [x] 4.4 Browser network coverage confirms no Google or gstatic request before the click and the Google iframe after it.
 
 ## Phase 2 status (21 November 2026)
 - Done: ten years of Irish holidays (2026 to 2035) stored in the repository from the open-source Nager.Date list; import, confirm and open decisions; Dublin-time closures; warnings for undecided holidays and sessions on closed days; closures published in the public feed; a closure notice on the home page.
@@ -39,4 +39,3 @@ Phases run in order. Each phase ends with a check and a recorded result.
 - [x] 5.2 The shared text is short and public: the club name, the reason, the dates and a link to the home page closures section.
 - [ ] 5.3 Owner tests each share option on a phone and a desktop, and confirms the preview card looks right.
 - [ ] 5.4 Later: an image card for Instagram, once the logo and approved wording are fixed.
-
