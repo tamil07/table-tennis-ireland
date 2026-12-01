@@ -379,7 +379,7 @@ Booking (staff):
 - [ ] 25.11 "Move a booking to another session" asks for typed table and place numbers; offer only free places in the chosen session.
 
 Management screens:
-- [ ] 25.12 Replace browser `prompt()`/`confirm()` (reopen hall, tournament status and others) with inline confirmation panels that keep the typed reason.
+- [x] 25.12 Browser prompts and confirms are replaced by one accessible native AskDialog with labelled fields, validation and focus return; done in the AskDialog commit.
 - [ ] 25.13 Button hierarchy: one primary action per area, secondary style, and a destructive style for decline, cancel and delete.
 - [ ] 25.14 Forms closed by default behind "Add …" actions; list-and-editor layout for people, membership types and periods (spec visual-design, "Layout pattern for management screens").
 - [ ] 25.15 Save feedback as a status toast announced to screen readers; designed empty and loading states.

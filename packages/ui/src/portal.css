@@ -98,3 +98,20 @@
 
 /* Website dark scheme keeps the portal light but with a deeper primary colour */
 .surface .club-ops { --ops-primary: #103a2e; --accent: #d7ff55; }
+
+.ask-dialog {
+  @apply m-auto max-h-[90vh] w-[min(520px,calc(100%-24px))] overflow-auto rounded-2xl border border-ops-line bg-white p-5 text-ops-ink shadow-2xl;
+}
+.ask-dialog::backdrop { background: rgb(10 22 35 / 0.68); }
+.ask-dialog form { @apply grid gap-4; }
+.ask-dialog h2 { @apply m-0 text-xl; }
+.ask-dialog label { @apply grid gap-1.5 text-sm font-semibold; }
+.ask-dialog input,
+.ask-dialog textarea { @apply min-h-11 w-full rounded-lg border border-ops-line px-3 py-2; }
+.ask-dialog textarea { @apply min-h-28; }
+.ask-dialog label > span { @apply text-sm font-normal text-[#8f1d1d]; }
+.ask-dialog__actions { @apply grid grid-cols-2 gap-2; }
+.ask-dialog button { @apply min-h-11 rounded-lg border border-ops-line bg-ops-soft px-4 py-2.5 font-semibold text-ops-ink; }
+.ask-dialog .ask-dialog__confirm { @apply border-ops-primary bg-ops-primary text-white; }
+.ask-dialog .ask-dialog__confirm--destructive { @apply border-[#8f1d1d] bg-[#8f1d1d] text-white; }
+.ask-dialog :focus-visible { outline: 3px solid #da7c2d; outline-offset: 3px; }

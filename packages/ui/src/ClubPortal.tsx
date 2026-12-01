@@ -27,6 +27,7 @@ import type {
 } from "@tti/domain";
 import { ClubAuth } from "./ClubAuth";
 import { BookingBoard } from "./booking/BookingBoard";
+import { AskProvider, useAsk } from "./AskDialog";
 import {
   liveMode,
   readClub,
@@ -277,11 +278,20 @@ const scannedCode = scan.get("code") ?? "",
   scannedSession = scan.get("session") ?? "";
 if (scannedCode) history.replaceState(null, "", location.pathname);
 
-export function ClubPortal({
+export function ClubPortal(props: { club?: string }) {
+  return (
+    <AskProvider>
+      <ClubPortalContent {...props} />
+    </AskProvider>
+  );
+}
+
+function ClubPortalContent({
   club: initialClub = pilotClubId,
 }: {
   club?: string;
 }) {
+  const { ask, confirmAction } = useAsk();
   const [holidayYear, setHolidayYear] = useState(2026),
     [club, setClub] = useState(scan.get("club") ?? initialClub),
     [clubs, setClubs] = useState<
@@ -1358,10 +1368,20 @@ export function ClubPortal({
                         </div>
                         {can("attendance") && !a.corrected && (
                           <button
-                            onClick={() => {
-                              const reason = prompt(
-                                "Reason for attendance correction",
-                              );
+                            onClick={async () => {
+                              const values = await ask({
+                                title: "Correct mistaken check-in",
+                                fields: [
+                                  {
+                                    key: "reason",
+                                    label: "Reason for attendance correction",
+                                    required: true,
+                                  },
+                                ],
+                                confirmLabel: "Correct check-in",
+                                destructive: true,
+                              });
+                              const reason = values?.reason;
                               if (reason)
                                 void act("correct_attendance", {
                                   attendance: a.id,
@@ -1519,10 +1539,20 @@ export function ClubPortal({
                     </div>
                     {can("events") && !s.cancelled && (
                       <button
-                        onClick={() => {
-                          const reason = prompt(
-                            "Reason for cancellation / hall closure",
-                          );
+                        onClick={async () => {
+                          const values = await ask({
+                            title: "Cancel session / close hall",
+                            fields: [
+                              {
+                                key: "reason",
+                                label: "Reason for cancellation / hall closure",
+                                required: true,
+                              },
+                            ],
+                            confirmLabel: "Cancel session",
+                            destructive: true,
+                          });
+                          const reason = values?.reason;
                           if (reason)
                             void act("cancel_session", {
                               session: s.id,
@@ -1642,23 +1672,37 @@ export function ClubPortal({
                             ].map((next) => (
                               <button
                                 key={next}
-                                onClick={() => {
-                                  const reason =
+                                onClick={async () => {
+                                  const values =
                                     next === "completed" || next === "cancelled"
-                                      ? (prompt(
-                                          "Reason (required if matches are unresolved)",
-                                        ) ?? "")
-                                      : "";
+                                      ? await ask({
+                                          title: `Mark tournament ${next}`,
+                                          fields: [
+                                            {
+                                              key: "reason",
+                                              label:
+                                                "Reason (required if matches are unresolved)",
+                                            },
+                                          ],
+                                          confirmLabel: `Mark ${next}`,
+                                          destructive: next === "cancelled",
+                                        })
+                                      : null;
+                                  const reason = values?.reason ?? "";
+                                  const present =
+                                    next === "in_progress"
+                                      ? await confirmAction({
+                                          title: "Start tournament",
+                                          message:
+                                            "Confirm all selected participants are physically here. Missing check-ins will be recorded.",
+                                          confirmLabel: "Start tournament",
+                                        })
+                                      : false;
                                   void act("event_state", {
                                     event: e.id,
                                     state: next,
                                     reason,
-                                    present:
-                                      next === "in_progress"
-                                        ? confirm(
-                                            "Confirm all selected participants are physically here. Missing check-ins will be recorded.",
-                                          )
-                                        : false,
+                                    present,
                                   });
                                 }}
                               >
@@ -2008,10 +2052,20 @@ export function ClubPortal({
                         )) && (
                         <div className="my-5 flex flex-wrap gap-2">
                           <button
-                            onClick={() => {
-                              const reason = can("coach")
-                                ? (prompt("Coach resolution reason") ?? "")
-                                : "";
+                            onClick={async () => {
+                              const values = can("coach")
+                                ? await ask({
+                                    title: "Approve result",
+                                    fields: [
+                                      {
+                                        key: "reason",
+                                        label: "Coach resolution reason",
+                                      },
+                                    ],
+                                    confirmLabel: "Approve result",
+                                  })
+                                : null;
+                              const reason = values?.reason ?? "";
                               void act("review", {
                                 match: m.id,
                                 approve: true,
@@ -2022,8 +2076,20 @@ export function ClubPortal({
                             Approve result
                           </button>
                           <button
-                            onClick={() => {
-                              const reason = prompt("What needs changing?");
+                            onClick={async () => {
+                              const values = await ask({
+                                title: "Request result edit",
+                                fields: [
+                                  {
+                                    key: "reason",
+                                    label: "What needs changing?",
+                                    required: true,
+                                    multiline: true,
+                                  },
+                                ],
+                                confirmLabel: "Request edit",
+                              });
+                              const reason = values?.reason;
                               if (reason)
                                 void act("review", {
                                   match: m.id,
@@ -2551,9 +2617,28 @@ export function ClubPortal({
                     {p.title} · {p.published ? "published" : "draft"}
                   </p>
                   <button
-                    onClick={() => {
-                      const title = prompt("Updated title", p.title),
-                        body = prompt("Updated plain-text content", p.body);
+                    onClick={async () => {
+                      const values = await ask({
+                        title: "Edit published content",
+                        fields: [
+                          {
+                            key: "title",
+                            label: "Updated title",
+                            initial: p.title,
+                            required: true,
+                          },
+                          {
+                            key: "body",
+                            label: "Updated plain-text content",
+                            initial: p.body,
+                            multiline: true,
+                            required: true,
+                          },
+                        ],
+                        confirmLabel: "Save content",
+                      });
+                      const title = values?.title,
+                        body = values?.body;
                       if (title && body)
                         void act("page", { ...p, page: p.id, title, body });
                     }}
@@ -2722,13 +2807,27 @@ export function ClubPortal({
                     {p.reference}
                   </p>
                   <button
-                    onClick={() => {
-                      const amount = prompt(
-                          "Correct received amount in euro",
-                          (p.amount / 100).toFixed(2),
-                        ),
-                        reason = prompt("Correction reason");
-                      if (amount !== null && reason)
+                    onClick={async () => {
+                      const values = await ask({
+                        title: "Correct payment",
+                        fields: [
+                          {
+                            key: "amount",
+                            label: "Correct received amount in euro",
+                            initial: (p.amount / 100).toFixed(2),
+                            type: "number",
+                          },
+                          {
+                            key: "reason",
+                            label: "Correction reason",
+                            required: true,
+                          },
+                        ],
+                        confirmLabel: "Correct payment",
+                      });
+                      const amount = values?.amount,
+                        reason = values?.reason;
+                      if (amount !== undefined && reason)
                         void act("payment", {
                           membership: p.membership,
                           paymentId: p.id,
@@ -2840,7 +2939,15 @@ export function ClubPortal({
                       {tt.overrides.filter((o) => o.active).map((o) => (
                         <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-ops-line pt-2">
                           <span>{o.date}: {o.action === "cancel" ? "cancelled" : o.action === "retime" ? `moved to ${o.start}–${o.end}` : `extra ${o.title} ${o.start}–${o.end}`} · {o.reason}</span>
-                          <button disabled={busy} onClick={() => { const why = prompt("Why is this change being removed?"); if (why) void act("timetable_remove_override", { override: o.id, reason: why }); }}>Remove change</button>
+                          <button disabled={busy} onClick={async () => {
+                            const values = await ask({
+                              title: "Remove timetable change",
+                              fields: [{ key: "reason", label: "Why is this change being removed?", required: true }],
+                              confirmLabel: "Remove change",
+                              destructive: true,
+                            });
+                            if (values?.reason) void act("timetable_remove_override", { override: o.id, reason: values.reason });
+                          }}>Remove change</button>
                         </li>
                       ))}
                     </ul>
@@ -2854,7 +2961,14 @@ export function ClubPortal({
                     {closures.map((c) => (
                       <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-ops-line pt-2">
                         <span>{new Date(c.start).toLocaleDateString("en-IE", { timeZone: "Europe/Dublin", day: "numeric", month: "short" })} to {new Date(c.end).toLocaleDateString("en-IE", { timeZone: "Europe/Dublin", day: "numeric", month: "short", year: "numeric" })} · {c.reason}</span>
-                        <button disabled={busy} onClick={() => { const why = prompt("Why is the closure being reopened?"); if (why) void act("reopen_hall", { closure: c.id, reason: why }); }}>Reopen</button>
+                        <button disabled={busy} onClick={async () => {
+                          const values = await ask({
+                            title: "Reopen closure",
+                            fields: [{ key: "reason", label: "Why is the closure being reopened?", required: true }],
+                            confirmLabel: "Reopen",
+                          });
+                          if (values?.reason) void act("reopen_hall", { closure: c.id, reason: values.reason });
+                        }}>Reopen</button>
                       </li>
                     ))}
                   </ul>
@@ -2926,10 +3040,20 @@ export function ClubPortal({
                       timeZone: "Europe/Dublin",
                     })}{" "}
                     <button
-                      onClick={() => {
-                        const reason = prompt(
-                          "Reason to reopen (cancelled bookings will not be restored)",
-                        );
+                      onClick={async () => {
+                        const values = await ask({
+                          title: "Reopen hall",
+                          fields: [
+                            {
+                              key: "reason",
+                              label:
+                                "Reason to reopen (cancelled bookings will not be restored)",
+                              required: true,
+                            },
+                          ],
+                          confirmLabel: "Reopen hall",
+                        });
+                        const reason = values?.reason;
                         if (reason)
                           void act("reopen_hall", { closure: c.id, reason });
                       }}
@@ -3210,8 +3334,20 @@ export function ClubPortal({
                           Release
                         </button>
                         <button
-                          onClick={() => {
-                            const comment = prompt("Resolution / comment");
+                          onClick={async () => {
+                            const values = await ask({
+                              title: "Resolve work item",
+                              fields: [
+                                {
+                                  key: "comment",
+                                  label: "Resolution / comment",
+                                  required: true,
+                                  multiline: true,
+                                },
+                              ],
+                              confirmLabel: "Resolve",
+                            });
+                            const comment = values?.comment;
                             if (comment)
                               void act("work", {
                                 work: w.id,

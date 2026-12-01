@@ -65,6 +65,29 @@ try {
   await save(f);
   await expect(portal).toContainText(/Synthetic QA type/);
   await checkMembershipForms({ page, portal, form, save });
+  await tab("Sessions & hall");
+  f = form("Block the whole hall");
+  await f
+    .getByLabel("Closure starts (Ireland local time)")
+    .fill("2027-01-15T10:00");
+  await f
+    .getByLabel("Closure ends (Ireland local time)")
+    .fill("2027-01-15T11:00");
+  await f.getByLabel("Closure reason").fill("Synthetic closure");
+  await save(f);
+  await portal
+    .getByRole("button", { name: "Reopen hall", exact: true })
+    .click();
+  let askDialog = page.getByRole("dialog", { name: "Reopen hall" });
+  const reopenReason = askDialog.getByLabel(
+    "Reason to reopen (cancelled bookings will not be restored) (required)",
+  );
+  await expect(reopenReason).toBeFocused();
+  await reopenReason.fill("Synthetic reopen");
+  await askDialog
+    .getByRole("button", { name: "Reopen hall", exact: true })
+    .click();
+  await expect(askDialog).toBeHidden();
   await role("demo-player");
   await tab("Table booking");
   const sessionChoices = portal.getByRole("navigation", {
@@ -240,6 +263,35 @@ try {
   await role("demo-coach");
   await tab("Coaching");
   await expect(portal).toContainText(/1 reporting players/);
+  await role("demo-admin");
+  await tab("Tournaments");
+  f = form("Create tournament or external event");
+  await f.getByLabel("Event name").fill("Synthetic desk cup");
+  await f.getByLabel("Event date").fill("2026-11-30");
+  await f.getByLabel("Internal session").selectOption("demo-current");
+  await f
+    .getByLabel("Players (doubles pairs follow the roster order shown)")
+    .selectOption(["demo-player", "demo-opponent"]);
+  await save(f);
+  const tournament = portal
+    .locator("article")
+    .filter({ hasText: "Synthetic desk cup" })
+    .first();
+  await tournament
+    .getByRole("button", { name: "published", exact: true })
+    .click();
+  await expect(tournament).toContainText(/published/);
+  await tournament
+    .getByRole("button", { name: "in progress", exact: true })
+    .click();
+  askDialog = page.getByRole("dialog", { name: "Start tournament" });
+  await expect(
+    askDialog.getByRole("button", { name: "Cancel", exact: true }),
+  ).toBeFocused();
+  await askDialog
+    .getByRole("button", { name: "Start tournament", exact: true })
+    .click();
+  await expect(askDialog).toBeHidden();
   if (await page.locator(".ticker").count()) {
     phase = "website ticker control";
     const pause = page.getByRole("button", {
