@@ -27,6 +27,7 @@ import type {
 } from "@tti/domain";
 import { ClubAuth } from "./ClubAuth";
 import { BookingBoard } from "./booking/BookingBoard";
+import { RescheduleBookingForm } from "./booking/RescheduleBookingForm";
 import { AskProvider, useAsk } from "./AskDialog";
 import {
   liveMode,
@@ -2434,32 +2435,13 @@ function ClubPortalContent({
           {tab === "booking" && can("booking") && (
             <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
               <h3>Staff tools: reschedule</h3>
-              {form("Move a booking to another session", "reschedule_booking", [
-                {
-                  key: "booking",
-                  label: "Original reservation",
-                  options: state.board.requests
-                    .filter((r) => occupiesPlace(r, now))
-                    .map((r) => [
-                      r.id,
-                      `${title(r.playerId)} · ${state.sessions.find((s) => s.id === r.sessionId)?.label} · Table ${r.tableId}`,
-                    ]),
-                },
-                { key: "session", label: "New session", options: sessions },
-                {
-                  key: "table",
-                  label: "New table number",
-                  type: "number",
-                  value: 1,
-                },
-                {
-                  key: "place",
-                  label: "New player place (1–2)",
-                  type: "number",
-                  value: 1,
-                },
-                { key: "reason", label: "Rescheduling reason" },
-              ])}
+              <RescheduleBookingForm
+                state={state}
+                now={now}
+                busy={busy}
+                title={title}
+                act={act}
+              />
               <p>
                 The original place is retained if the new allocation cannot be
                 acquired.

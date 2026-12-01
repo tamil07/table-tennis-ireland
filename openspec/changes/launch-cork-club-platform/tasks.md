@@ -339,7 +339,7 @@ Specification: `specs/table-practice-booking`. Design: "Table-wise practice rese
 - [ ] 23.11 Commit guard migration: cover `offered`, `waiting` and `checkedInAt`, and handle the partner seats, in SQL. Requires a hosted migration (owner approval).
 - [ ] 23.12 Offer and release emails: confirm the notification outbox delivers the offer email in production (email provider configured by the owner).
 - [x] 23.13 Board visual design: rebuilt the shared booking screen as the board's floor plan (twelve tables, two places each, legend, my bookings, rules); done in the booking UI commit, owner visual review pending.
-- [ ] 23.14 Staff check-in and no-show release screen for the session, listing unchecked places after the grace period.
+- [x] 23.14 Staff session desk lists booked, checked-in and unchecked places with valid check-in, no-show release and walk-in actions; done in the staff booking tools commit.
 - [ ] 23.15 Deploy `club-api` (and `club-public` for the calendar change) and verify with the test plan in `test-plan.md` (Table booking v2).
 
 ## 24. Timetable management (decisions 22 November 2026)
@@ -376,7 +376,7 @@ Booking (member):
 
 Booking (staff):
 - [x] 25.10 Table allocation controls are collapsed behind an accessible "Edit table layout" toggle by default; done in the visual polish commit.
-- [ ] 25.11 "Move a booking to another session" asks for typed table and place numbers; offer only free places in the chosen session.
+- [x] 25.11 Rescheduling offers only free reservable seats in the chosen session and preserves the server's one-based place command shape; done in the staff booking tools commit.
 
 Management screens:
 - [x] 25.12 Browser prompts and confirms are replaced by one accessible native AskDialog with labelled fields, validation and focus return; done in the AskDialog commit.

@@ -162,7 +162,14 @@
 .booking-board__cancel-confirm p { @apply col-span-2 m-0; }
 .booking-board__live { @apply min-h-5 text-sm font-semibold text-[#237a4b]; }
 .booking-board__staff { @apply grid gap-4; }
+.booking-board__desk-toggle,
 .booking-board__layout-toggle { @apply min-h-11 justify-self-start; }
+.booking-board__desk { @apply grid gap-3 rounded-xl bg-ops-soft p-4; }
+.booking-board__desk[hidden] { display: none; }
+.booking-board__desk h5 { @apply m-0 text-base; }
+.booking-board__desk-row { @apply flex flex-wrap items-center gap-2 border-t border-ops-line pt-3; }
+.booking-board__desk-row > div { @apply grid min-w-0 flex-1; }
+.booking-board__desk-row small { @apply text-xs text-ops-muted; }
 .booking-board__staff-tables { @apply grid gap-2 sm:grid-cols-2 lg:grid-cols-3; }
 .booking-board__staff-tables[hidden] { display: none; }
 .booking-board__staff-tables label { @apply grid gap-1 text-xs font-semibold; }

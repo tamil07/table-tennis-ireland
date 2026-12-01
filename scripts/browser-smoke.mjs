@@ -189,6 +189,28 @@ try {
   await expect(
     portal.locator(".booking-board__table").filter({ hasText: "Table 7" }),
   ).toContainText("Sam");
+  const deskToggle = portal.getByRole("button", {
+    name: "Session desk",
+    exact: true,
+  });
+  await deskToggle.click();
+  const desk = portal.locator("#booking-session-desk");
+  const samDeskRow = desk.locator("article").filter({ hasText: "Sam" });
+  await expect(samDeskRow).toContainText("Not checked in");
+  await page.clock.install({
+    time: new Date("2026-12-02T19:16:00Z"),
+  });
+  await page.clock.fastForward(16000);
+  await samDeskRow
+    .getByRole("button", { name: "Check in", exact: true })
+    .click();
+  await expect(samDeskRow).toContainText(/Checked in \d{2}:\d{2}/);
+  await page.clock.setFixedTime(new Date("2026-11-30T23:45:00Z"));
+  await page.clock.fastForward(16000);
+  const reschedule = form("Move a booking to another session");
+  const freePlaces = await reschedule.getByLabel("New place").locator("option").allTextContents();
+  assert.ok(freePlaces.length > 0);
+  assert.ok(freePlaces.every((label) => /^Table (?:[7-9]|1[0-2]) · (?:left|right) end$/.test(label)));
   await portal
     .getByRole("button", { name: "Cancel place", exact: true })
     .click();

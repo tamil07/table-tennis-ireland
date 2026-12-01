@@ -18,6 +18,7 @@ import type {
   SessionSeat,
   SessionTable,
 } from "@tti/domain";
+import { useAsk } from "../AskDialog";
 
 const DEFAULT_VENUE =
   "James Kenneally Sports Hall, Hollyhill Lane, Gurranabraher, Cork, T23 W880";
@@ -110,12 +111,14 @@ export function BookingBoard({
   const [waitingPlayer, setWaitingPlayer] = useState(defaultPlayer);
   const [cancelRequest, setCancelRequest] = useState("");
   const [layoutOpen, setLayoutOpen] = useState(false);
+  const [deskOpen, setDeskOpen] = useState(false);
   const [status, setStatus] = useState("");
   const [alert, setAlert] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const playerSelect = useRef<HTMLSelectElement>(null);
   const doneButton = useRef<HTMLButtonElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
+  const { confirmAction } = useAsk();
 
   useEffect(() => {
     if (!selection || !dialog.current) return;
@@ -128,6 +131,10 @@ export function BookingBoard({
   useEffect(() => {
     if (cancelRequest) requestAnimationFrame(() => keepButton.current?.focus());
   }, [cancelRequest]);
+
+  useEffect(() => {
+    setDeskOpen(session ? bookingWindow(session, now).state === "walk_in" : false);
+  }, [session?.id]);
 
   if (!session)
     return (
@@ -203,6 +210,25 @@ export function BookingBoard({
       request.status === "waiting" &&
       mine(request),
   );
+  const confirmed = state.board.requests
+    .filter(
+      (request) =>
+        request.sessionId === session.id &&
+        request.status === "confirmed" &&
+        request.tableId !== null &&
+        request.place !== null,
+    )
+    .sort(
+      (left, right) =>
+        (left.tableId ?? 0) - (right.tableId ?? 0) ||
+        (left.place ?? 0) - (right.place ?? 0),
+    );
+  const checkedIn = confirmed.filter((request) => request.checkedInAt).length;
+  const firstFreeSeat = plan.tables
+    .filter((table) => table.use === "reservable")
+    .flatMap((table) =>
+      table.seats.filter((seat) => !seat.request).map((seat) => ({ table, seat })),
+    )[0];
 
   return (
     <section className="booking-board" aria-labelledby="booking-board-title">
@@ -624,6 +650,113 @@ export function BookingBoard({
       {staff && (
         <section className="booking-board__staff">
           <h4>Staff tools</h4>
+          <button
+            type="button"
+            className="booking-board__desk-toggle"
+            aria-expanded={deskOpen}
+            aria-controls="booking-session-desk"
+            onClick={() => setDeskOpen((open) => !open)}
+          >
+            Session desk
+          </button>
+          <section id="booking-session-desk" className="booking-board__desk" hidden={!deskOpen}>
+            <h5>Session desk</h5>
+            <p>
+              Booked {confirmed.length} · Checked in {checkedIn} · Not checked in{" "}
+              {confirmed.length - checkedIn} · Free {plan.free}
+            </p>
+            {selectedWindow.state === "walk_in" &&
+              (firstFreeSeat ? (
+                <button
+                  type="button"
+                  onClick={(event) =>
+                    openSeat(
+                      firstFreeSeat.table,
+                      firstFreeSeat.seat,
+                      event.currentTarget,
+                    )
+                  }
+                >
+                  Add a walk-in
+                </button>
+              ) : (
+                <button type="button" disabled>
+                  No free places
+                </button>
+              ))}
+            {confirmed.map((request) => {
+              const actions = allowedActions(
+                request,
+                session,
+                { staff: true, mine: mine(request) },
+                now,
+                state.settings.cancelHours,
+              );
+              return (
+                <article className="booking-board__desk-row" key={request.id}>
+                  <div>
+                    <strong>
+                      Table {request.tableId} · {endName(request.place)} ·{" "}
+                      {request.partnerName || title(request.playerId)}
+                    </strong>
+                    <small>
+                      {request.checkedInAt
+                        ? `Checked in ${timeFormat.format(request.checkedInAt)}`
+                        : "Not checked in"}
+                    </small>
+                  </div>
+                  {actions.checkIn && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        void run(
+                          {
+                            session: session.id,
+                            action: { type: "checkin", id: request.id },
+                          },
+                          "Player checked in.",
+                        )
+                      }
+                    >
+                      Check in
+                    </button>
+                  )}
+                  {actions.release ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={async () => {
+                        if (
+                          await confirmAction({
+                            title: "Release no-show",
+                            message: `Release ${request.partnerName || title(request.playerId)} from Table ${request.tableId}?`,
+                            confirmLabel: "Release no-show",
+                            destructive: true,
+                          })
+                        )
+                          void run(
+                            {
+                              session: session.id,
+                              action: { type: "release", id: request.id },
+                            },
+                            "Unchecked place released.",
+                          );
+                      }}
+                    >
+                      Release no-show
+                    </button>
+                  ) : (
+                    actions.releaseFrom && (
+                      <small>
+                        Release from {timeFormat.format(actions.releaseFrom)}
+                      </small>
+                    )
+                  )}
+                </article>
+              );
+            })}
+          </section>
           <button
             type="button"
             className="booking-board__layout-toggle"
