@@ -62,6 +62,7 @@
 }
 .ops-shell > nav button:hover { @apply bg-ops-soft; }
 .ops-shell > nav button[aria-pressed="true"] { @apply bg-ops-primary text-white; }
+.ops-mobile-menu { display: none; }
 .ops-stat:hover { @apply border-ops-primary; transform: translateY(-2px); }
 .ops-stat strong { @apply text-[40px] leading-none text-ops-primary; letter-spacing: -0.04em; }
 .ops-stat span { @apply font-bold; }
@@ -80,6 +81,19 @@
   .club-ops th,
   .club-ops td { padding: 7px 3px; }
   .ops-filters label { flex: 1 1 120px; }
+}
+
+@media (max-width: 900px) {
+  .ops-shell { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ops-mobile-menu {
+    @apply flex min-h-11 w-full items-center justify-between bg-white text-left;
+  }
+  .ops-shell > .ops-workspace-nav {
+    @apply w-full;
+    display: none !important;
+    position: static !important;
+  }
+  .ops-shell > .ops-workspace-nav--open { display: flex !important; }
 }
 
 /* Website dark scheme keeps the portal light but with a deeper primary colour */

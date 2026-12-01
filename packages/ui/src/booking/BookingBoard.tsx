@@ -109,6 +109,7 @@ export function BookingBoard({
   const [confirmation, setConfirmation] = useState(false);
   const [waitingPlayer, setWaitingPlayer] = useState(defaultPlayer);
   const [cancelRequest, setCancelRequest] = useState("");
+  const [layoutOpen, setLayoutOpen] = useState(false);
   const [status, setStatus] = useState("");
   const [alert, setAlert] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -299,6 +300,12 @@ export function BookingBoard({
                   ? "Walk-in"
                   : table.use[0].toUpperCase() +
                     table.use.slice(1).replaceAll("_", " ");
+            const headerLabel =
+              table.use === "coaching"
+                ? "Held"
+                : table.use === "walk_in"
+                  ? "Walk-in"
+                  : tableLabel;
             return (
               <article
                 className={`booking-board__table booking-board__table--${table.use}`}
@@ -306,8 +313,15 @@ export function BookingBoard({
               >
                 <header>
                   <strong>Table {table.id}</strong>
-                  <span>{tableLabel}</span>
+                  <span>{headerLabel}</span>
                 </header>
+                {table.use !== "reservable" ? (
+                  <div className="booking-board__court booking-board__court--single">
+                    <span className="booking-board__surface-label">
+                      {tableLabel}
+                    </span>
+                  </div>
+                ) : (
                 <div className="booking-board__court">
                   {table.seats.map((seat) => {
                     const request = seat.request;
@@ -327,9 +341,11 @@ export function BookingBoard({
                             openSeat(table, seat, event.currentTarget)
                           }
                         >
-                          {selectedWindow.state === "walk_in"
-                            ? "Book as walk-in"
-                            : "Book"}
+                          <span>
+                            {selectedWindow.state === "walk_in"
+                              ? "Book as walk-in"
+                              : "Book"}
+                          </span>
                         </button>
                       );
                     if (
@@ -344,7 +360,7 @@ export function BookingBoard({
                           disabled
                           aria-label={`Book table ${table.id}, ${endName(seat.place)}`}
                         >
-                          Not open
+                          <span>Not open</span>
                         </button>
                       );
                     let label =
@@ -357,9 +373,12 @@ export function BookingBoard({
                         : tableLabel;
                     let kind: string = table.use;
                     if (request) {
-                      label = yours
-                        ? request.partnerName || title(request.playerId)
-                        : "Booked";
+                      label =
+                        yours && request.status === "offered"
+                          ? "Offered"
+                          : yours || staff
+                            ? request.partnerName || title(request.playerId)
+                            : "Booked";
                       kind =
                         yours && request.status === "offered"
                           ? "offered"
@@ -378,6 +397,7 @@ export function BookingBoard({
                     );
                   })}
                 </div>
+                )}
               </article>
             );
           })}
@@ -473,12 +493,14 @@ export function BookingBoard({
                     <button
                       ref={keepButton}
                       type="button"
+                      className="booking-board__button--secondary"
                       onClick={() => setCancelRequest("")}
                     >
                       Keep booking
                     </button>
                     <button
                       type="button"
+                      className="booking-board__button--danger"
                       onClick={async () => {
                         if (
                           await run(
@@ -602,7 +624,20 @@ export function BookingBoard({
       {staff && (
         <section className="booking-board__staff">
           <h4>Staff tools</h4>
-          <div className="booking-board__staff-tables">
+          <button
+            type="button"
+            className="booking-board__layout-toggle"
+            aria-expanded={layoutOpen}
+            aria-controls="booking-table-layout"
+            onClick={() => setLayoutOpen((open) => !open)}
+          >
+            Edit table layout
+          </button>
+          <div
+            id="booking-table-layout"
+            className="booking-board__staff-tables"
+            hidden={!layoutOpen}
+          >
             {plan.tables.map((table) => (
               <label key={table.id}>
                 Table {table.id} allocation
@@ -786,10 +821,19 @@ export function BookingBoard({
                   {timeFormat.format(session.end)}
                   {partner ? ` · with ${partner}` : ""}
                 </p>
-                <button type="button" onClick={downloadCalendar}>
+                <button
+                  type="button"
+                  className="booking-board__button--secondary"
+                  onClick={downloadCalendar}
+                >
                   Add to calendar
                 </button>
-                <button ref={doneButton} type="button" onClick={closeDialog}>
+                <button
+                  ref={doneButton}
+                  type="button"
+                  className="booking-board__button--primary"
+                  onClick={closeDialog}
+                >
                   Done
                 </button>
               </div>
@@ -851,10 +895,17 @@ export function BookingBoard({
                   maintainer.
                 </p>
                 <div>
-                  <button type="button" onClick={closeDialog}>
+                  <button
+                    type="button"
+                    className="booking-board__button--secondary"
+                    onClick={closeDialog}
+                  >
                     Cancel
                   </button>
-                  <button disabled={busy || !player}>
+                  <button
+                    className="booking-board__button--primary"
+                    disabled={busy || !player}
+                  >
                     {selectedWindow.state === "walk_in"
                       ? "Book as walk-in"
                       : "Book place"}

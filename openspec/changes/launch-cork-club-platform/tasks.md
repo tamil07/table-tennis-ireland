@@ -375,7 +375,7 @@ Booking (member):
 - [x] 25.9 The horizontal session picker shows upcoming sessions with concise Ireland-time labels, free-place counts, closed days and opening dates; done in the booking UI commit, owner visual review pending.
 
 Booking (staff):
-- [ ] 25.10 Table allocation: one "Edit layout" mode, and setting several tables at once, instead of a dropdown under every table.
+- [x] 25.10 Table allocation controls are collapsed behind an accessible "Edit table layout" toggle by default; done in the visual polish commit.
 - [ ] 25.11 "Move a booking to another session" asks for typed table and place numbers; offer only free places in the chosen session.
 
 Management screens:
@@ -384,7 +384,7 @@ Management screens:
 - [ ] 25.14 Forms closed by default behind "Add …" actions; list-and-editor layout for people, membership types and periods (spec visual-design, "Layout pattern for management screens").
 - [ ] 25.15 Save feedback as a status toast announced to screen readers; designed empty and loading states.
 - [ ] 25.16 Touch targets of at least 44 px on touch screens; list-row buttons are currently 12 px text.
-- [ ] 25.17 Phone navigation: the eleven workspace areas wrap into four rows above the content; use the menu button and full-width list required by `specs/visual-design`.
+- [x] 25.17 Phone navigation collapses below 900 px into a current-area menu button and full-width list; done in the visual polish commit.
 - [ ] 25.18 The workspace heading and defaults use navy inside the green website; align with the shared tokens (17.2).
 - [ ] 25.19 Hash deep link `#view=timetable` is ignored because "timetable" is missing from the accepted view list.
 

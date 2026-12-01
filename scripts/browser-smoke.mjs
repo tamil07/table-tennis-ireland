@@ -82,6 +82,26 @@ try {
     exact: true,
   });
   await page.setViewportSize({ width: 390, height: 844 });
+  const workspaceNavigation = portal.getByRole("navigation", {
+    name: "Club workspace",
+  });
+  const workspaceMenu = portal.getByRole("button", {
+    name: "Menu · Table booking",
+    exact: true,
+  });
+  await expect(workspaceMenu).toHaveAttribute("aria-expanded", "false");
+  await expect(workspaceNavigation).toBeHidden();
+  await workspaceMenu.click();
+  await expect(workspaceMenu).toHaveAttribute("aria-expanded", "true");
+  await expect(workspaceNavigation).toBeVisible();
+  await workspaceNavigation
+    .getByRole("button", { name: "Table booking", exact: true })
+    .click();
+  await expect(workspaceMenu).toHaveAttribute("aria-expanded", "false");
+  await expect(workspaceNavigation).toBeHidden();
+  await expect(
+    portal.getByRole("heading", { name: "Book a table", exact: true }),
+  ).toBeVisible();
   const seatBox = await seat.boundingBox();
   assert.ok(
     seatBox && seatBox.width >= 44 && seatBox.height >= 44,
@@ -98,12 +118,24 @@ try {
   await expect(seat).toBeFocused();
   await seat.click();
   bookingDialog = portal.getByRole("dialog");
+  const bookPlace = bookingDialog.getByRole("button", {
+    name: "Book place",
+    exact: true,
+  });
+  const dialogCancel = bookingDialog.getByRole("button", {
+    name: "Cancel",
+    exact: true,
+  });
+  assert.notEqual(
+    await bookPlace.evaluate((element) => getComputedStyle(element).backgroundColor),
+    await dialogCancel.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    ),
+  );
   await bookingDialog
     .getByLabel("Player", { exact: true })
     .selectOption("demo-junior");
-  await bookingDialog
-    .getByRole("button", { name: "Book place", exact: true })
-    .click();
+  await bookPlace.click();
   await expect(
     bookingDialog.getByRole("button", {
       name: "Add to calendar",
@@ -131,10 +163,26 @@ try {
   await expect(keep).toBeFocused();
   await keep.click();
   await role("demo-admin");
+  await expect(
+    portal.locator(".booking-board__table").filter({ hasText: "Table 7" }),
+  ).toContainText("Sam");
   await portal
     .getByRole("button", { name: "Cancel place", exact: true })
     .click();
   await expect(seat).toBeVisible();
+  const layout = portal.getByRole("button", {
+    name: "Edit table layout",
+    exact: true,
+  });
+  await expect(layout).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    portal.getByLabel("Table 7 allocation", { exact: true }),
+  ).toBeHidden();
+  await layout.click();
+  await expect(layout).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    portal.getByLabel("Table 7 allocation", { exact: true }),
+  ).toBeVisible();
   for (let table = 7; table <= 12; table++)
     await portal
       .getByLabel(`Table ${table} allocation`, { exact: true })
@@ -211,7 +259,7 @@ try {
   phase = "desktop/mobile layout";
   mkdirSync("test-results", { recursive: true });
   await portal.screenshot({ path: `test-results/${label}-desktop.png` });
-  for (const width of [390, 320]) {
+  for (const width of [390, 360, 320]) {
     await page.setViewportSize({ width, height: 844 });
     assert.equal(
       await page.evaluate(

@@ -319,7 +319,8 @@ export function ClubPortal({
     [formResets, setFormResets] = useState<Record<string, number>>({}),
     [peopleQuery, setPeopleQuery] = useState(""),
     [qrImage, setQrImage] = useState(""),
-    [qrUntil, setQrUntil] = useState(0);
+    [qrUntil, setQrUntil] = useState(0),
+    [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sessionId, setSessionId] = useState(scannedSession),
     [dateFrom, setDateFrom] = useState(localDay(Date.now() - 30 * 86400000)),
     [dateTo, setDateTo] = useState(localDay(Date.now())),
@@ -717,10 +718,21 @@ export function ClubPortal({
                 "Policy not configured. Contact the club before applying."}
             </p>
           </details>
-          <div className="mt-3 grid grid-cols-1 items-start gap-7 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <div className="ops-shell mt-3 grid grid-cols-1 items-start gap-7 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <button
+            type="button"
+            className="ops-mobile-menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="club-workspace-menu"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            Menu · {nav.find(([id]) => id === tab)?.[1] ?? "Club workspace"}
+            <span aria-hidden="true">{mobileMenuOpen ? "▴" : "▾"}</span>
+          </button>
           <nav
+            id="club-workspace-menu"
             aria-label="Club workspace"
-            className="sticky top-3 m-0 flex flex-col gap-1 rounded-[14px] border border-ops-line bg-white p-2.5"
+            className={`ops-workspace-nav sticky top-3 m-0 flex flex-col gap-1 rounded-[14px] border border-ops-line bg-white p-2.5 ${mobileMenuOpen ? "ops-workspace-nav--open" : ""}`}
           >
             {nav.map(([id, label]) => (
               <button
@@ -734,6 +746,7 @@ export function ClubPortal({
                   setPlanEdit("");
                   setMembershipEdit("");
                   setMembershipMode("new");
+                  setMobileMenuOpen(false);
                 }}
               >
                 {label}
