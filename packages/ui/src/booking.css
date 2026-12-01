@@ -212,7 +212,8 @@
 
 @media (max-width: 639px) {
   .club-ops .booking-board__court button {
-    font-size: 10px;
+    font-size: 12px;
+    letter-spacing: -0.01em;
     padding-inline: 1px;
   }
   .booking-board__court button > span {
