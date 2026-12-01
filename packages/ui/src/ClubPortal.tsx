@@ -1551,6 +1551,7 @@ function ClubPortalContent({
                               },
                             ],
                             confirmLabel: "Cancel session",
+                            cancelLabel: "Keep session",
                             destructive: true,
                           });
                           const reason = values?.reason;
@@ -2948,6 +2949,7 @@ function ClubPortalContent({
                             title: "Reopen closure",
                             fields: [{ key: "reason", label: "Why is the closure being reopened?", required: true }],
                             confirmLabel: "Reopen",
+                            cancelLabel: "Keep as is",
                           });
                           if (values?.reason) void act("reopen_hall", { closure: c.id, reason: values.reason });
                         }}>Reopen</button>
@@ -3034,6 +3036,7 @@ function ClubPortalContent({
                             },
                           ],
                           confirmLabel: "Reopen hall",
+                          cancelLabel: "Keep as is",
                         });
                         const reason = values?.reason;
                         if (reason)

@@ -22,6 +22,7 @@ export type AskOptions = {
   message?: string;
   fields?: AskField[];
   confirmLabel: string;
+  cancelLabel?: string;
   destructive?: boolean;
 };
 
@@ -209,7 +210,7 @@ function AskDialog({
               type="button"
               onClick={() => close(null)}
             >
-              Cancel
+              {pending.cancelLabel ?? "Go back"}
             </button>
             <button
               type="submit"

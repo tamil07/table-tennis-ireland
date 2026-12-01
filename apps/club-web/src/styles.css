@@ -8,7 +8,23 @@
   background: var(--surface);
 }
 .map-placeholder p { margin: 0; }
-.map-placeholder button { justify-self: start; min-height: 44px; }
+.map-placeholder button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--link);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.map-placeholder button:hover { background: var(--band); }
+.map-placeholder button:focus-visible {
+  outline: 3px solid #e9781c;
+  outline-offset: 3px;
+}
 .map-placeholder iframe { border: 0; border-radius: 10px; }
 /* Public website styles, written with Tailwind (@apply). The shared theme comes from @tti/ui. */
 @reference "@tti/ui/tailwind.css";

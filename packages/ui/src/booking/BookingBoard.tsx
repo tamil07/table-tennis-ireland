@@ -657,10 +657,9 @@ export function BookingBoard({
             aria-controls="booking-session-desk"
             onClick={() => setDeskOpen((open) => !open)}
           >
-            Session desk
+            {deskOpen ? "Hide session desk" : "Show session desk"}
           </button>
           <section id="booking-session-desk" className="booking-board__desk" hidden={!deskOpen}>
-            <h5>Session desk</h5>
             <p>
               Booked {confirmed.length} · Checked in {checkedIn} · Not checked in{" "}
               {confirmed.length - checkedIn} · Free {plan.free}
@@ -732,6 +731,7 @@ export function BookingBoard({
                             title: "Release no-show",
                             message: `Release ${request.partnerName || title(request.playerId)} from Table ${request.tableId}?`,
                             confirmLabel: "Release no-show",
+                            cancelLabel: "Keep place",
                             destructive: true,
                           })
                         )
@@ -764,7 +764,7 @@ export function BookingBoard({
             aria-controls="booking-table-layout"
             onClick={() => setLayoutOpen((open) => !open)}
           >
-            Edit table layout
+            {layoutOpen ? "Hide table layout" : "Edit table layout"}
           </button>
           <div
             id="booking-table-layout"

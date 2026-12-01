@@ -194,11 +194,10 @@ try {
   await expect(
     portal.locator(".booking-board__table").filter({ hasText: "Table 7" }),
   ).toContainText("Sam");
-  const deskToggle = portal.getByRole("button", {
-    name: "Session desk",
-    exact: true,
-  });
+  const deskToggle = portal.locator(".booking-board__desk-toggle");
+  await expect(deskToggle).toHaveAccessibleName("Show session desk");
   await deskToggle.click();
+  await expect(deskToggle).toHaveAccessibleName("Hide session desk");
   const desk = portal.locator("#booking-session-desk");
   const samDeskRow = desk.locator("article").filter({ hasText: "Sam" });
   await expect(samDeskRow).toContainText("Not checked in");
@@ -210,7 +209,7 @@ try {
     .getByRole("button", { name: "Check in", exact: true })
     .click();
   await expect(samDeskRow).toContainText(/Checked in \d{2}:\d{2}/);
-  await page.clock.setFixedTime(new Date("2026-11-30T23:45:00Z"));
+  await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
   await page.clock.fastForward(16000);
   const reschedule = form("Move a booking to another session");
   const freePlaces = await reschedule.getByLabel("New place").locator("option").allTextContents();
@@ -220,16 +219,15 @@ try {
     .getByRole("button", { name: "Cancel place", exact: true })
     .click();
   await expect(seat).toBeVisible();
-  const layout = portal.getByRole("button", {
-    name: "Edit table layout",
-    exact: true,
-  });
+  const layout = portal.locator(".booking-board__layout-toggle");
+  await expect(layout).toHaveAccessibleName("Edit table layout");
   await expect(layout).toHaveAttribute("aria-expanded", "false");
   await expect(
     portal.getByLabel("Table 7 allocation", { exact: true }),
   ).toBeHidden();
   await layout.click();
   await expect(layout).toHaveAttribute("aria-expanded", "true");
+  await expect(layout).toHaveAccessibleName("Hide table layout");
   await expect(
     portal.getByLabel("Table 7 allocation", { exact: true }),
   ).toBeVisible();
@@ -313,7 +311,7 @@ try {
     .click();
   askDialog = page.getByRole("dialog", { name: "Start tournament" });
   await expect(
-    askDialog.getByRole("button", { name: "Cancel", exact: true }),
+    askDialog.getByRole("button", { name: "Go back", exact: true }),
   ).toBeFocused();
   await askDialog
     .getByRole("button", { name: "Start tournament", exact: true })
