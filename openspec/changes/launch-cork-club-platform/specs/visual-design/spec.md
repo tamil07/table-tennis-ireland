@@ -102,3 +102,10 @@ The public website and the workspace SHALL use an Irish green as the primary col
 
 #### Open item
 The club should confirm the palette, and Cork GAA's official colour references should be checked before any printed or official-kit use.
+
+## Decision record: palette confirmed (2 December 2026)
+
+- **Cork GAA county colours:** red and white (Wikipedia, Cork GAA). No official hex or Pantone reference for Cork GAA was found on public sources. Check gaacork.ie or request the brand assets before any official-kit use.
+- **Palette kept:** Irish green primary (`#13532f`, dark shade of Pantone 347), Cork red accent (`#c8102e` on light, `#ffb4a9` on dark), white surfaces, cream background `#f4f1e9`, ink `#17231f`. Red and white are the county colours; green is the Irish colour.
+- **Why:** every text pair meets WCAG 2.2 AA (see the 1 December entry above). Official values for the county colours are not published, so the shades are chosen for contrast and recorded as designed shades.
+- **Next:** if Cork GAA or the club supplies official hex values, update the tokens in `apps/club-web/src/styles.css` and record the change here.
