@@ -1,5 +1,16 @@
 ## ADDED Requirements
 
+### Requirement: Open table practice, separate from training and coaching
+Table booking is for open tables: members who want to play, practise or drill outside the regular training sessions and the coached group. Tables 1–6 are held for the coached group (coaching and the regular sessions). Tables 7–12 are open for members to book for practice and drills. Table booking SHALL NOT replace, change or reserve a place in regular training or coaching, and regular training SHALL NOT appear as a bookable table place.
+
+#### Scenario: Member wants to play outside training
+- **WHEN** a member wants to play without joining the regular training
+- **THEN** they book an open table (7–12) for a dated session, and the coached tables remain held for coaching
+
+#### Scenario: Regular training is not booked
+- **WHEN** a member opens Table booking
+- **THEN** they see the open-table places for each session, and the regular training timetable is shown only for information
+
 Source: the club board's booking requirements (file "Leeside Table Booking", prototype and rules, 21–22 November 2026) and the decisions recorded on 22 November 2026. These requirements supersede the table-practice requirements in `specs/booking-management` (see the notes there).
 
 ### Requirement: Two places per table

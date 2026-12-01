@@ -131,6 +131,8 @@ Record each result as pass or fail with the exact message. Start with MB2 and MG
 
 ## Table booking v2 (board rules, 22 November 2026)
 
+Purpose: members book open tables 7–12 for practice and drills outside regular training and coaching. Tables 1–6 are coached and are not booked by members.
+
 Prerequisites: a published session in the next fourteen days; two TEST member accounts, one TEST parent with a linked child, and the owner account. Times are Europe/Dublin.
 
 | # | Steps | Expected |

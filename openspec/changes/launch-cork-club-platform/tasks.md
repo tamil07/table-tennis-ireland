@@ -398,3 +398,4 @@ Engineering:
 - [ ] 25.24 The live website serves the v2 booking and timetable UI, while the backend deploy for them (23.15, 24.9) is still pending. Owner: deploy `club-api` and `club-public` before members use booking.
 - [ ] 25.25 The platform app Worker (`ttclubs-app`) is not built from Git; it still serves an older bundle. When 22.3 moves members from the website to the app, gate the change on a configured app address so the website keeps the embedded workspace until the app is redeployed.
 - [x] 25.26 Booking projection redacts a partner's name from unrelated members while retaining staff and family access (commit ed51e5c); requires a `club-api` deploy before it protects live responses.
+- [ ] 23.16 Entry point: a home page section "Open tables" that explains open-table practice (separate from training and coaching) and links to Table booking after sign-in; the current booking tab sits inside Members & bookings and is not discoverable from the home page.
