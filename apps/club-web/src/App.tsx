@@ -24,7 +24,7 @@ const nav = [
   ["/events", "Event archive"],
   ["#membership", "Membership"],
   ["#faq", "FAQ"],
-  ["#club-portal", "Members & table bookings"],
+  ["#club-portal", "Table bookings"],
   ["#contact", "Contact"],
 ] as const;
 const address =

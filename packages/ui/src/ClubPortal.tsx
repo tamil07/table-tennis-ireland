@@ -600,16 +600,15 @@ function ClubPortalContent({
     can("access") || can("content") || can("membership") || can("booking") ||
     can("events") || can("communications") || can("privacy");
   const navGroups: [string, [string, string, boolean][]][] = [
-    ["Start", [["overview", "Overview", true]]],
+    ["Start", [["overview", "Overview", true], ["communications", "Messages", true]]],
     ["Play", [
       ["booking", "Table bookings", true],
       ["attendance", "Attendance", can("attendance") || can("coach")],
       ["sessions", "Sessions & hall", true],
       ["timetable", "Timetable", can("events") || can("coach")],
     ]],
-    ["Members", [
+    ["People", [
       ["people", "People & memberships", can("membership")],
-      ["communications", "Messages", true],
     ]],
     ["Competition", [
       ["matches", "Matches", true],
