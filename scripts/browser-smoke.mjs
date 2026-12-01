@@ -417,6 +417,13 @@ try {
     .getByRole("button", { name: "Start tournament", exact: true })
     .click();
   await expect(askDialog).toBeHidden();
+  phase = "timetable deep link";
+  await page.evaluate(() => {
+    location.hash = "#view=timetable";
+  });
+  await expect(
+    portal.getByRole("heading", { name: "Weekly timetable", exact: true }),
+  ).toBeVisible();
   if (await page.locator(".ticker").count()) {
     phase = "website ticker control";
     const pause = page.getByRole("button", {

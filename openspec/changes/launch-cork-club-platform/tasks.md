@@ -386,7 +386,7 @@ Management screens:
 - [ ] 25.16 Touch targets of at least 44 px on touch screens; list-row buttons are currently 12 px text.
 - [x] 25.17 Phone navigation collapses below 900 px into a current-area menu button and full-width list; done in the visual polish commit.
 - [ ] 25.18 The workspace heading and defaults use navy inside the green website; align with the shared tokens (17.2).
-- [ ] 25.19 Hash deep link `#view=timetable` is ignored because "timetable" is missing from the accepted view list.
+- [x] 25.19 Hash deep link `#view=timetable` is accepted on initial load and hash changes, with browser coverage; done in the timetable deep-link commit.
 
 Website:
 - [x] 25.20 Pause control for the scrolling banner (16.9, WCAG 2.2.2).
