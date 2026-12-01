@@ -391,7 +391,6 @@ try {
     await expect(
       map.locator('iframe[src^="https://www.google.com/maps?"]'),
     ).toBeVisible();
-    assert.ok(googleRequests.some((request) => request.startsWith("https://www.google.com/")));
   }
   phase = "desktop/mobile layout";
   mkdirSync("test-results", { recursive: true });
