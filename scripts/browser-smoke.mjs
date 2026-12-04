@@ -204,6 +204,19 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(portal).toContainText(/Synthetic QA type/);
   await checkMembershipForms({ page, portal, form, save });
+  await tab("Management");
+  const availability = portal.getByRole("article", { name: "Table booking availability" });
+  await availability.getByRole("button", { name: "Pause table bookings", exact: true }).click();
+  await expect(availability).toContainText("Paused");
+  await role("demo-player");
+  await tab("Table bookings");
+  await expect(portal).toContainText("Table bookings are temporarily paused");
+  await expect(portal.getByRole("button", { name: /^Book table / })).toHaveCount(0);
+  await expect(portal.getByRole("button", { name: "Pause table bookings", exact: true })).toHaveCount(0);
+  await role("demo-admin");
+  await tab("Management");
+  await availability.getByRole("button", { name: "Enable table bookings", exact: true }).click();
+  await expect(availability).toContainText("Enabled");
   await tab("Sessions & hall");
   f = await form("Block the whole hall");
   const closureDay = isoDay(BASE + 46 * DAY);
@@ -229,7 +242,7 @@ try {
     .click();
   await expect(askDialog).toBeHidden();
   await role("demo-player");
-  await tab("Table booking");
+  await tab("Table bookings");
   const sessionChoices = portal.getByRole("navigation", {
     name: "Choose a session",
   });
@@ -278,7 +291,7 @@ try {
     name: "Club workspace",
   });
   const workspaceMenu = portal.getByRole("button", {
-    name: "Menu · Table booking",
+    name: "Menu · Table bookings",
     exact: true,
   });
   await expect(workspaceMenu).toHaveAttribute("aria-expanded", "false");
@@ -287,7 +300,7 @@ try {
   await expect(workspaceMenu).toHaveAttribute("aria-expanded", "true");
   await expect(workspaceNavigation).toBeVisible();
   await workspaceNavigation
-    .getByRole("button", { name: "Table booking", exact: true })
+    .getByRole("button", { name: "Table bookings", exact: true })
     .click();
   await expect(workspaceMenu).toHaveAttribute("aria-expanded", "false");
   await expect(workspaceNavigation).toBeHidden();
@@ -556,7 +569,7 @@ try {
   const reviewTabs = [
     ["overview", "Overview"],
     ["people", "People & memberships"],
-    ["booking", "Table booking"],
+    ["booking", "Table bookings"],
     ["attendance", "Attendance"],
     ["sessions", "Sessions & hall"],
     ["timetable", "Timetable"],

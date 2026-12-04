@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, PropsWithChildren, ReactNode } from "react";
 export { SessionBookingDemo } from './SessionBookingDemo';
 export { ClubPortal } from './ClubPortal';
-export { ClubPublished, ClosureNotice, usePublishedClosures } from './ClubPublished';
+export { ClubPublished, ClosureNotice, usePublishedClosures, usePublishedClubStatus } from './ClubPublished';
 export { liveMode as clubServicesEnabled } from './club-client';
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {

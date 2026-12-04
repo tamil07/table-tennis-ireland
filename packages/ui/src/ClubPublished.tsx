@@ -120,8 +120,9 @@ export function ClubPublished() {
 export type ClosureItem = { id: string; start: number; end: number; reason: string };
 const dublinDay = (ms: number) =>
   new Date(ms).toLocaleDateString("en-IE", { timeZone: "Europe/Dublin", day: "numeric", month: "long" });
-export function usePublishedClosures() {
+export function usePublishedClubStatus() {
   const [items, setItems] = useState<ClosureItem[]>([]);
+  const [tableBookingsEnabled, setTableBookingsEnabled] = useState<boolean | null>(null);
   const env = (import.meta as ImportMeta & { env: Record<string, string> }).env;
   const url = `${env.VITE_SUPABASE_URL}/functions/v1/club-public?club=${pilotClubId}`;
   useEffect(() => {
@@ -129,10 +130,13 @@ export function usePublishedClosures() {
     let active = true;
     const load = async () => {
       try {
-        const response = await fetch(url);
+        const response = await fetch(url, { cache: "no-store" });
         if (!response.ok) return;
         const data = await response.json();
-        if (active) setItems(data.closures ?? []);
+        if (active) {
+          setItems(data.closures ?? []);
+          setTableBookingsEnabled(typeof data.tableBookingsEnabled === "boolean" ? data.tableBookingsEnabled : null);
+        }
       } catch {
         /* closures are optional on the home page */
       }
@@ -144,7 +148,10 @@ export function usePublishedClosures() {
       clearInterval(timer);
     };
   }, []);
-  return items;
+  return { closures: items, tableBookingsEnabled };
+}
+export function usePublishedClosures() {
+  return usePublishedClubStatus().closures;
 }
 /** Upcoming closures from the public feed, shown on the home page. Renders nothing when there are none. */
 export function ClosureNotice({ items }: { items: ClosureItem[] }) {

@@ -8,7 +8,7 @@ import {
   ClubPortal,
   ClubPublished,
   ClosureNotice,
-  usePublishedClosures,
+  usePublishedClubStatus,
   clubServicesEnabled,
 } from "@tti/ui";
 import { CALENDAR_FEED, upcomingEvents } from "./content/calendar";
@@ -86,7 +86,7 @@ export function App() {
   const [menu, setMenu] = useState(false);
   const [tickerPaused, setTickerPaused] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const closures = usePublishedClosures();
+  const { closures, tableBookingsEnabled } = usePublishedClubStatus();
   const structuredDataHadClosures = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -398,6 +398,7 @@ export function App() {
         </section>
 
         <div className="surface">
+          {tableBookingsEnabled === false && <aside className="closure-notice" role="status">Table bookings are temporarily paused. Published opening hours still apply; contact Leeside about existing bookings.</aside>}
           <ClubPublished />
           <ClubPortal />
         </div>

@@ -134,6 +134,7 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
       {
         name: state.name,
         appUrl: base,
+        tableBookingsEnabled: state.settings.tableBookingsEnabled !== false,
         plans: state.plans.filter((p) => p.active),
         closures: state.closures
           .filter(
@@ -150,7 +151,7 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
         safeguarding: state.settings.safeguarding,
         policy: state.settings.policy,
       },
-      { headers },
+      { headers: { ...headers, "cache-control": "no-store" } },
     );
   } catch {
     return Response.json(

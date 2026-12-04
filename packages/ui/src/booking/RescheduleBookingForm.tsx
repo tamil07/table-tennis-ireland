@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { occupiesPlace, sessionSeats } from "@tti/domain";
+import { occupiesPlace, sessionSeats, tableBookingsAvailable } from "@tti/domain";
 import type { ClubState } from "@tti/domain";
 
 export function RescheduleBookingForm({
@@ -22,7 +22,7 @@ export function RescheduleBookingForm({
   const original = bookings.find((request) => request.id === booking);
   const sessions = state.sessions.filter(
     (session) =>
-      !session.cancelled &&
+      tableBookingsAvailable(state, session) &&
       session.end > now &&
       session.id !== original?.sessionId,
   );
@@ -127,7 +127,8 @@ export function RescheduleBookingForm({
         />
       </label>
       {places.length === 0 && <p>No free places in that session</p>}
-      <button disabled={busy || !booking || !session || !selectedPlace}>
+      {state.settings.tableBookingsEnabled === false && <p>Table bookings are temporarily paused. Rescheduling is unavailable.</p>}
+      <button disabled={busy || !booking || !session || !selectedPlace || state.settings.tableBookingsEnabled === false}>
         {busy ? "Saving…" : "Save"}
       </button>
     </form>

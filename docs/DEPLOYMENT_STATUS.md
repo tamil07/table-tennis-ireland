@@ -1,5 +1,13 @@
 # Deployment status and owner follow-up
 
+## Club-wide table booking switch — 4 December 2026
+
+Source now provides **Management → Table booking availability → Enable table bookings / Pause table bookings**. Enable refreshes dated slots from opening hours; confirmed holidays and club closures still block affected dates. Existing reservations remain available for permitted management during a pause. The server blocks new requests/walk-ins/wait joins/offer acceptance/rescheduling and suppresses new queue offers; the public website shares status through its existing sixty-second closure poll. See [TABLE_BOOKING_SETUP.md](TABLE_BOOKING_SETUP.md) for precise operation, holiday setup, deployment and owner acceptance.
+
+Local verification passed 171 unit tests, 20 setup/helper tests, types/both builds, nine backend cases and both complete synthetic browser/accessibility workflows. Focused website/app tests verified booking preservation and member cancellation while paused. The browser workflow now uses current booking labels; approved guardian attendance UI is restored with unchanged server filtering, and compact phone quick links avoid measured text overlap. The PostgreSQL suite adds an availability-persistence/cross-client step; CI/provider release outcomes will be recorded after push.
+
+**Still owner work:** update `club-api`, `club-jobs`, `club-public` and the separate app Worker, review/apply the previously pending booking-v2 guard migration if outstanding, configure/verify the scheduler, and perform live cross-device/holiday/calendar acceptance. The switch itself introduces no new SQL migration, project, secret or bootstrap requirement. No hosted database/account change or private acceptance was performed by this agent; a website UI build alone does not enforce the new server setting.
+
 ## Cork footer release — 4 December 2026
 
 Implementation **e961fe4** is pushed to main. Its [Cloudflare website build](https://dash.cloudflare.com/6502a73494f4ee7107b36c620ee76471/workers/services/view/table-tennis-ireland/production/builds/c81bba9b-b79e-469c-9a1c-174dc3cf8455) succeeded. Anonymous phone-width browser checks returned HTTP 200 on `/` and `/news`; served asset `index-wjTFoCqB.js` renders the Cork strip at the footer's bottom edge and the "Cork, Ireland" label, with no Cork strip under the header. No backend/account/migration change was made. This does not resolve booking backend and migration tasks 23.15/24.9.

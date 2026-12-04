@@ -603,7 +603,7 @@ function ClubPortalContent({
     ["Start", [["overview", "Overview", true], ["communications", "Messages", true]]],
     ["Play", [
       ["booking", "Table bookings", true],
-      ["attendance", "Attendance", can("attendance") || can("coach")],
+      ["attendance", "Attendance", can("attendance") || can("coach") || family.length > 0],
       ["sessions", "Sessions & hall", true],
       ["timetable", "Timetable", can("events") || can("coach")],
     ]],
@@ -624,10 +624,10 @@ function ClubPortalContent({
   });
   // Phone bottom bar: four destinations and More (the full menu).
   const quick: [string, string][] = [
-    ["overview", "Overview"],
-    ["booking", "Table bookings"],
-    ...(can("attendance") || can("coach") ? [["attendance", "Attendance"] as [string, string]] : []),
-    ["communications", "Messages"],
+    ["overview", "Home"],
+    ["booking", "Tables"],
+    ...(can("attendance") || can("coach") || family.length > 0 ? [["attendance", "Check in"] as [string, string]] : []),
+    ["communications", "Inbox"],
   ].slice(0, 4) as [string, string][];
   const overview = state && actor ? clubOverview(state, actor, now) : null;
   const report = state ? attendanceReport(state, dateFrom, dateTo) : null;
@@ -1384,7 +1384,7 @@ function ClubPortalContent({
               setSessionId={setSessionId}
             />
           )}
-          {tab === "attendance" && can("attendance") && (
+          {tab === "attendance" && (can("attendance") || family.length > 0) && (
             <>
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
@@ -3268,6 +3268,15 @@ function ClubPortalContent({
               ))}
           {tab === "management" && (
             <>
+              {can("access") && <article className="rounded-[14px] border border-ops-line bg-white p-5.5" aria-label="Table booking availability">
+                <h3>Table booking availability</h3>
+                <p>New table bookings: <strong>{state.settings.tableBookingsEnabled === false ? "Paused" : "Enabled"}</strong></p>
+                <p>Published opening sessions provide the slots. Holidays and club closures still apply. Pausing keeps existing bookings; enabling refreshes the dated sessions from the timetable.</p>
+                <div role="group" aria-label="Table booking controls">
+                  <button disabled={busy || state.settings.tableBookingsEnabled === false} onClick={() => void act("booking_settings", { enabled: false })}>Pause table bookings</button>
+                  <button className="btn-primary" disabled={busy} onClick={() => void act("booking_settings", { enabled: true })}>Enable table bookings</button>
+                </div>
+              </article>}
               <div className="ops-management-grid">
                 {can("access") && (
                   <article className="ops-management-card--access min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">

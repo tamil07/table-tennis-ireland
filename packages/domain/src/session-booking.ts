@@ -69,16 +69,21 @@ export function bookingUpdate(
   actor: BookingActor,
   action: BookingAction,
   now: number,
-  policy = { holdMinutes: OFFER_MINUTES, cancelHours: CANCEL_HOURS },
+  policy: { holdMinutes: number; cancelHours: number; tableBookingsEnabled?: boolean } = { holdMinutes: OFFER_MINUTES, cancelHours: CANCEL_HOURS },
 ): BookingBoard {
+  if (policy.tableBookingsEnabled === false && ['request', 'wait', 'accept'].includes(action.type))
+    throw new Error('Table bookings are temporarily paused.');
   const tables = board.tables[session.id] ?? initialTables();
+  const offer = (entries: PlaceRequest[]) => policy.tableBookingsEnabled === false
+    ? entries
+    : offerFreedSeats(entries, tables, session, now, policy.holdMinutes);
   // Offers that ran out pass to the next waiting player, and waiting players for a session that has started expire.
   // Offers past their hold expire; the seat then passes to the next waiting player. Seats are offered only when
   // they are freed (cancel, release, decline or expiry), never merely because they are empty.
   let requests = board.requests.map((r) => (r.sessionId === session.id && r.status === 'offered' && r.holdUntil <= now ? { ...r, status: 'expired' as const, holdUntil: 0 } : r));
   const someOfferExpired = requests.some((r, i) => r !== board.requests[i]);
   if (now >= session.start) requests = requests.map((r) => (r.sessionId === session.id && r.status === 'waiting' ? { ...r, status: 'expired' as const } : r));
-  if (someOfferExpired) requests = offerFreedSeats(requests, tables, session, now, policy.holdMinutes);
+  if (someOfferExpired) requests = offer(requests);
   const current = { ...board, requests };
   if (action.type === 'expire') return current;
 
@@ -145,7 +150,7 @@ export function bookingUpdate(
   if (action.type === 'accept' || action.type === 'decline') {
     if (request.status !== 'offered' || request.holdUntil <= now) throw new Error('This offer is no longer open.');
     if (!actor.players.includes(request.playerId) && request.requesterId !== actor.id) throw new Error('Only the player offered the place can answer.');
-    if (action.type === 'decline') return { ...current, requests: offerFreedSeats(requests.map((r) => (r.id === request.id ? { ...r, status: 'declined' as const, holdUntil: 0 } : r)), tables, session, now, policy.holdMinutes) };
+    if (action.type === 'decline') return { ...current, requests: offer(requests.map((r) => (r.id === request.id ? { ...r, status: 'declined' as const, holdUntil: 0 } : r))) };
     if (now >= session.start) throw new Error('This offer has expired.');
     return withChanges([request.id], { status: 'confirmed', holdUntil: 0 });
   }
@@ -163,7 +168,7 @@ export function bookingUpdate(
     if (now < session.start + CHECK_IN_GRACE_MINUTES * MINUTE) throw new Error(`Places can be released ${CHECK_IN_GRACE_MINUTES} minutes after the session starts.`);
     if (request.checkedInAt) throw new Error('This player has checked in.');
     const released = requests.map((r) => (members.some((m) => m.id === r.id) ? { ...r, status: 'released' as const } : r));
-    return { ...current, requests: offerFreedSeats(released, tables, session, now, policy.holdMinutes) };
+    return { ...current, requests: offer(released) };
   }
 
   if (action.type === 'cancel') {
@@ -174,7 +179,7 @@ export function bookingUpdate(
     }
     const ids = members.filter((m) => isActive(m, now)).map((m) => m.id);
     const changed = requests.map((r) => (ids.includes(r.id) ? { ...r, status: 'cancelled' as const, holdUntil: 0 } : r));
-    return { ...current, requests: offerFreedSeats(changed, tables, session, now, policy.holdMinutes) };
+    return { ...current, requests: offer(changed) };
   }
 
   if (action.type === 'move') {

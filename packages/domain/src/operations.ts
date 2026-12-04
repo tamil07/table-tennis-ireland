@@ -232,6 +232,7 @@ export interface ClubState {
     event: string;
   }[];
   settings: {
+    tableBookingsEnabled?: boolean;
     trialMonths: number;
     holdMinutes: number;
     cancelHours: number;
@@ -957,6 +958,11 @@ export function notificationEligible(s: ClubState, n: Notice, now: number) {
   )
     return false;
   if (n.kind === "event_invitation" && !p.marketing) return false;
+  if (n.kind === "booking_offered") {
+    const r = s.board.requests.find((r) => r.id === n.entity);
+    const session = s.sessions.find((x) => x.id === r?.sessionId);
+    if (!r || r.status !== "offered" || r.holdUntil <= now || !session || !bookingPolicy(s, session).tableBookingsEnabled) return false;
+  }
   if (
     [
       "payment_acknowledgement",
@@ -1316,6 +1322,25 @@ function reconcileTimetable(s: ClubState, now: number, actorId: string) {
   }
 }
 
+export function tableBookingsAvailable(s: ClubState, session: ClubSession) {
+  return s.settings.tableBookingsEnabled !== false &&
+      !session.cancelled &&
+      !s.publicHolidays.some((h) => h.date === session.date && h.decision !== "open") &&
+      !s.closures.some((c) => c.active && c.start < session.end && c.end > session.start);
+}
+
+function bookingPolicy(s: ClubState, session: ClubSession) {
+  return { ...s.settings, tableBookingsEnabled: tableBookingsAvailable(s, session) };
+}
+
+function requireBookingOpen(s: ClubState, session: ClubSession) {
+  requireValue(s.settings.tableBookingsEnabled !== false, "Table bookings are temporarily paused.");
+  requireValue(!session.cancelled, "Session unavailable.");
+  requireValue(!s.publicHolidays.some((h) => h.date === session.date && h.decision !== "open"), "The club is closed on this public holiday.");
+  const closure = s.closures.find((c) => c.active && c.start < session.end && c.end > session.start);
+  requireValue(!closure, `Table booking is paused: ${closure?.reason ?? ""}.`);
+}
+
 function runJobs(s: ClubState, now: number) {
   const today = localDay(now);
   reconcileTimetable(s, now, "scheduler");
@@ -1329,6 +1354,7 @@ function runJobs(s: ClubState, now: number) {
       { id: "scheduler", players: [], maintainer: false },
       { type: "expire" },
       now,
+      bookingPolicy(s, session),
     );
   for (const r of expiring)
     notify(s, r.playerId, "booking_expired", r.id, now, `hold-expired:${r.id}`);
@@ -2415,19 +2441,9 @@ export function applyClubCommand(
           ].includes(action.type),
         "Invalid booking action.",
       );
-      if (action.type === "request" || action.type === "wait") {
-        // Public holidays and any closure the club adds (maintenance, a private event) stop table booking.
-        const holiday = s.publicHolidays.find(
-          (h) => h.date === session.date && h.decision !== "open",
-        );
-        requireValue(!holiday, "The club is closed on this public holiday.");
-        const closure = s.closures.find(
-          (c) => c.active && c.start < session.end && c.end > session.start,
-        );
-        requireValue(
-          !closure,
-          `Table booking is paused: ${closure ? closure.reason : ""}.`,
-        );
+      if (action.type === "request" || action.type === "wait" || action.type === "accept") {
+        requireBookingOpen(s, session);
+
       }
       if (action.type === "request") {
         action.id = id;
@@ -2455,7 +2471,7 @@ export function applyClubCommand(
         },
         action,
         now,
-        s.settings,
+        bookingPolicy(s, session),
       );
       // Notify each player whose place changed status, including the offer sent to the next waiting player.
       for (const r of s.board.requests) {
@@ -2476,6 +2492,7 @@ export function applyClubCommand(
       );
       const target = s.sessions.find((x) => x.id === d.session && !x.cancelled);
       requireValue(target, "New session unavailable.");
+      requireBookingOpen(s, target);
       requireValue(
         target.id !== original.sessionId,
         "Use Move for another place in the same session.",
@@ -2499,7 +2516,7 @@ export function applyClubCommand(
           place: number(d, "place", 1, 2) - 1,
         },
         now,
-        s.settings,
+        bookingPolicy(s, target),
       );
       s.board.requests.find((r) => r.id === original.id)!.status = "cancelled";
       notify(
@@ -3162,6 +3179,13 @@ export function applyClubCommand(
           now,
           `event:${event.id}:${p.id}`,
         );
+      break;
+    }
+    case "booking_settings": {
+      permit("access");
+      requireValue(typeof d.enabled === "boolean", "Choose whether table bookings are enabled.");
+      s.settings.tableBookingsEnabled = d.enabled;
+      if (d.enabled) reconcileTimetable(s, now, actor.id);
       break;
     }
     case "settings": {

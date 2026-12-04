@@ -1,5 +1,11 @@
 # Operational implementation decision
 
+## Club-wide booking availability — 4 December 2026
+
+The optional `settings.tableBookingsEnabled` flag defaults to true for existing JSON stores. `booking_settings` requires current access permission, uses CAS/idempotency/audit and refreshes dated sessions from stored/confirmed-default opening hours on enable. The shared `tableBookingsAvailable` policy includes the global flag, session status, holiday decisions and hall closures. Both new-booking commands and rescheduling revalidate it; pure booking rules also refuse requests/wait joins/offer acceptance and suppress new queue offers while false. Jobs use the same policy and offer delivery revalidates the current state. Existing bookings and permitted cancellation/check-in/decline/staff release/within-session moves remain intact. Global pause does not close the hall or change calendars/hours.
+
+The public JSON projection includes only the boolean and uses no-store caching. The website's existing sixty-second closure poll also reads availability, avoiding another polling request. Signed-in website/app UIs share the same Management card and booking-control guards. These controls need updated `club-api`, `club-jobs`, `club-public` and client releases; no new SQL migration is required for the switch. Previously pending booking-v2 guards and hosted acceptance remain separate. Owner instructions: docs/TABLE_BOOKING_SETUP.md; source ledger: tasks section 28. No blocking product questions remain after the opening-hours clarification.
+
 Updated 7 November 2026. This supplements `design.md` and supersedes its assumption that the original normalized schema already supplies operational workflows.
 
 ## Shared rules and authoritative service

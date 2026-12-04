@@ -10,6 +10,7 @@ import {
   bookingWindow,
   myBookings,
   sessionSeats,
+  tableBookingsAvailable,
   waitingPosition,
 } from "@tti/domain";
 import type {
@@ -99,6 +100,7 @@ export function BookingBoard({
   const sessions = state.sessions
     .filter((session) => session.end > now)
     .sort((left, right) => left.start - right.start);
+  const bookingsEnabled = state.settings.tableBookingsEnabled !== false;
   const session =
     sessions.find((candidate) => candidate.id === sessionId) ?? sessions[0];
   const familyIds = family.map((person) => person.id);
@@ -140,11 +142,12 @@ export function BookingBoard({
     return (
       <section className="booking-board">
         <h3>Book a table</h3>
-        <p className="ops-empty">No upcoming sessions are available. Check again after the timetable is updated.</p>
+        <p className="ops-empty">{bookingsEnabled ? "No upcoming sessions are available. Check again after the timetable is updated." : "Table bookings are temporarily paused."}</p>
       </section>
     );
 
   const selectedWindow = bookingWindow(session, now);
+  const sessionAvailable = tableBookingsAvailable(state, session);
   const plan = sessionSeats(state.board, session, now);
   const mine = (request: PlaceRequest) =>
     familySet.has(request.playerId) || familySet.has(request.requesterId);
@@ -233,6 +236,7 @@ export function BookingBoard({
   return (
     <section className="booking-board" aria-labelledby="booking-board-title">
       <div className="booking-board__heading">
+        {!bookingsEnabled && <p role="status" className="ops-notice">Table bookings are temporarily paused. Existing bookings remain available below for permitted cancellation, decline and check-in.</p>}
         <div>
           <p className="booking-board__eyebrow">Table practice</p>
           <h3 id="booking-board-title">Book a table</h3>
@@ -352,7 +356,7 @@ export function BookingBoard({
                   {table.seats.map((seat) => {
                     const request = seat.request;
                     const yours = request ? mine(request) : false;
-                    const canBook =
+                    const canBook = sessionAvailable &&
                       table.use === "reservable" &&
                       !request &&
                       (selectedWindow.state === "open" ||
@@ -393,6 +397,7 @@ export function BookingBoard({
                       table.use === "reservable"
                         ? selectedWindow.state === "not_open"
                           ? "Not open"
+                          : !bookingsEnabled ? "Paused"
                           : selectedWindow.state === "walk_in" && !staff
                             ? "Ask desk"
                             : "Open place"
@@ -430,7 +435,7 @@ export function BookingBoard({
         </div>
       )}
 
-      {selectedWindow.state === "open" && plan.free === 0 && (
+      {sessionAvailable && selectedWindow.state === "open" && plan.free === 0 && (
         <article className="booking-board__full">
           <h4>Session full</h4>
           {waiting ? (
@@ -586,7 +591,7 @@ export function BookingBoard({
                         </small>
                       )
                     )}
-                    {actions.accept && (
+                    {tableBookingsAvailable(state, bookedSession) && actions.accept && (
                       <button
                         type="button"
                         className="btn-primary"
@@ -668,7 +673,7 @@ export function BookingBoard({
               Booked {confirmed.length} · Checked in {checkedIn} · Not checked in{" "}
               {confirmed.length - checkedIn} · Free {plan.free}
             </p>
-            {selectedWindow.state === "walk_in" &&
+            {sessionAvailable && selectedWindow.state === "walk_in" &&
               (firstFreeSeat ? (
                 <button
                   type="button"
@@ -945,6 +950,7 @@ export function BookingBoard({
       >
         {selection && (
           <>
+            {!bookingsEnabled && <p role="status">Table bookings are temporarily paused. Close this dialog to view existing bookings.</p>}
             <header>
               <h4 id="booking-dialog-title">
                 {confirmation ? "Booking confirmed" : "Book a table"}
@@ -1046,7 +1052,7 @@ export function BookingBoard({
                   </button>
                   <button
                     className="booking-board__button--primary"
-                    disabled={busy || !player}
+                    disabled={busy || !player || !sessionAvailable}
                   >
                     {selectedWindow.state === "walk_in"
                       ? "Book as walk-in"

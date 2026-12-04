@@ -415,9 +415,9 @@ Status: set up and tested on the current website (Google Cloud project, OAuth we
 
 Owner decision: a club can turn features on and off without a code change. Specification to write before building.
 
-- [ ] 26.1 Feature switches stored with the club settings and changed by the owner in Management (audited, like the timetable history). Default: all on.
-- [ ] 26.2 Switches to cover at least: table bookings (hides the tab and the public booking section; the server refuses booking commands, existing bookings stay on record), sessions and hall (member view), public calendar, event archive, news, membership applications, Google sign-in (website setting).
-- [ ] 26.3 Public projection (`club-public`) carries the switches, so the website hides what is off. Needs a backend deploy once when the switches are added.
+- [ ] 26.1 Feature switches stored with the club settings and changed by the owner in Management (audited, like the timetable history). Default: all on. The booking-specific switch is supplied in section 28; the generic feature-switch system remains open.
+- [ ] 26.2 Switches to cover at least: table bookings, sessions and hall (member view), public calendar, event archive, news, membership applications, Google sign-in (website setting). Booking is implemented separately in section 28: the later owner decision retains its tab for existing-booking management and shows a pause notice, rather than hiding that history.
+- [ ] 26.3 Public projection (`club-public`) carries the switches, so the website hides what is off. The booking boolean/pause notice is supplied in section 28; other switches remain future work. Backend deployment remains required.
 - [ ] 26.4 Turning a feature off never deletes data or bookings.
 - [ ] 26.5 Colour and contrast: every text and background pair meets WCAG AA contrast in light and dark mode. Cards, panels and text use theme tokens (`--surface`, `--text`, `--muted`, `--line`), never fixed colours on a themed page. Fixed in news and calendar styles on 1 December 2026 (news titles were invisible in dark mode).
 - [x] 26.6 Club colours (applied 1 December 2026, see visual-design spec): recommended palette for Cork and Ireland is deep Irish green (primary), a Cork red used sparingly for emphasis, cream background and dark ink. Confirm with the club before applying site-wide.
@@ -429,8 +429,21 @@ Owner decision: a club can turn features on and off without a code change. Speci
 - [x] 27.3 Review phone/desktop screenshots, wrapping and decorative strip semantics; 30 synthetic Playwright combinations across home/news/about/policies/events, light/dark mode and 1440/390/360 px passed, with existing navigation/anchors preserved
 - [x] 27.4 Verify the website build and served assets: e961fe4 Cloudflare build succeeded; anonymous `/` and `/news` phone checks return HTTP 200 and show the strip at the footer bottom with the Cork label (asset `index-wjTFoCqB.js`); this does not complete pending booking backend/migration work
 - [x] 27.5 Correct the pre-existing CI dark-mode navigation contrast failure by using the existing on-primary foreground token for selected sidebar/mobile navigation, rather than fixed white; local home light/dark accessibility rerun passed
-- [ ] 27.6 Reconcile the pre-existing browser workflow with the current navigation labels/role visibility: the rerun stops at the old exact "Table booking" label while the interface says "Table bookings"; full browser suite remains unverified beyond that point
+- [x] 27.6 Reconcile current navigation labels, restore the approved family attendance UI with current server-side privacy checks and fix measured phone label overlap without weakening accessibility assertions; both complete website/app browser workflows passed during section 28 implementation
 
 ## Onboarding usability follow-up — 4 December 2026
 
 - [ ] 25.27 A newly signed-in account currently sees the same club application form on every workspace tab, because it sits outside tab panels. Consolidate this into a clear join-first experience with a single application entry, explain subsequent management assignment of membership and retain all server-side permission/privacy checks. The current repeated form is not multiple applications; no onboarding behavior change was included with the footer fix.
+
+## 28. Opening-hours-based bookings and club-wide pause (4 December 2026)
+
+- [x] 28.1 Record the owner's clarification: opening timetable generates dated practice slots, holiday/club closures block dates, and a club-wide pause overrides new bookings while preserving existing records; no blocking product questions remain
+- [x] 28.2 Add the optional backwards-compatible setting and audited, revision/idempotency-protected `booking_settings` command requiring current access permission
+- [x] 28.3 Enforce pause for requests/walk-ins/wait joins/offer acceptance/rescheduling, suppress new automatic offers and queued offer delivery, and retain permitted existing-booking operations
+- [x] 28.4 Add Management enable/pause controls, shared member notice/control gating, and non-private public status using the existing sixty-second website polling without extra provider requests
+- [x] 28.5 Enabling refreshes dated sessions from stored/default approved opening hours; it never invents weekly hours, lifts closures or revives expired offers
+- [x] 28.6 Add domain/HTTP/browser regressions and docs/TABLE_BOOKING_SETUP.md; verify final results below before claiming production completion
+- [ ] 28.7 Local check/edge/both browser workflows passed (171 unit, 20 setup/helper, 9 backend cases); record GitHub Quality, including the additional stored-switch PostgreSQL test, after pushing
+- [ ] 28.8 Verify website publication; owner deploys backend/app, reviews previously pending booking-v2 migration and performs live pause/resume, holiday/calendar and cross-device acceptance
+
+Task 26's broader feature-switch plan remains open. This implemented booking switch deliberately retains the booking tab for viewing/cancelling existing reservations rather than hiding that history.

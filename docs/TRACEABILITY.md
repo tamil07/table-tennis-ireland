@@ -1,5 +1,7 @@
 # OpenSpec traceability
 
+4 December booking availability: `operations.ts` (`booking_settings`, shared session/closure policy and offer eligibility), `session-booking.ts` (pause enforcement and queue suppression), `ClubPortal.tsx`, `booking/BookingBoard.tsx`, `booking/RescheduleBookingForm.tsx`, `ClubPublished.tsx` and `club-public` implement the stored club-wide control. `booking-availability.test.ts`, existing API/public HTTP suites and the shared browser workflow cover the source. Owner operation/deployment instructions: [TABLE_BOOKING_SETUP.md](TABLE_BOOKING_SETUP.md). No new SQL migration is introduced by this optional JSON field; existing migration and hosted acceptance gates remain open.
+
 The source of truth is `openspec/changes/launch-cork-club-platform`. This map prevents the demonstration UI or implementation details from silently redefining approved behavior.
 
 The active architecture is the private `club_runtime` aggregate and command service, described in [runtime design](../openspec/changes/launch-cork-club-platform/runtime-design.md). Earlier normalized tables/QR RPCs remain legacy foundations and are not dual-written by the portal. Every row below means supplied source and local verification, not hosted acceptance.

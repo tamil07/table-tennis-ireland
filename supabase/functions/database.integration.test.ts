@@ -373,6 +373,22 @@ Deno.test(
           );
         },
       );
+      await t.step("club-wide availability persists across clients without changing reservations", async () => {
+        const before = await stored();
+        const revision = Number(before.revision);
+        const pause = { id: "database-pause", type: "booking_settings", expectedVersion: revision, data: { enabled: false } };
+        assert((await call("demo-player", pause)).status !== 200, "Member changed availability.");
+        assert((await call("demo-admin", pause)).status === 200, "Owner pause did not commit.");
+        const paused = await stored();
+        assert(Number(paused.revision) === revision + 1 && paused.state.settings.tableBookingsEnabled === false, "Pause not stored in PostgreSQL.");
+        assert(JSON.stringify(paused.state.board.requests) === JSON.stringify(before.state.board.requests), "Pause changed reservations.");
+        assert((await call("demo-player")).body.state.settings.tableBookingsEnabled === false, "Other client did not receive stored pause.");
+        const denied = await call("demo-opponent", { id: "database-paused-booking", type: "booking", expectedVersion: revision + 1, data: { session: future.id, action: { type: "request", playerId: "demo-opponent", tableId: 9, place: 0 } } });
+        assert(denied.status !== 200 && Number((await stored()).revision) === revision + 1, "Paused reservation modified the database.");
+        assert((await call("demo-admin", { id: "database-enable", type: "booking_settings", expectedVersion: revision + 1, data: { enabled: true } })).status === 200, "Owner enable did not commit.");
+        const enabled = await stored();
+        assert(enabled.state.settings.tableBookingsEnabled === true && JSON.stringify(enabled.state.board.requests) === JSON.stringify(before.state.board.requests), "Re-enable changed reservations.");
+      });
     } finally {
       await api?.shutdown();
       await fake?.shutdown();

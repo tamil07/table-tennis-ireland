@@ -1,5 +1,32 @@
 ## ADDED Requirements
 
+### Requirement: Club-wide table booking availability
+The club owner and currently authorized access managers SHALL be able to pause or enable table bookings at runtime through Management. Existing clubs without a saved value SHALL default to enabled. Every change SHALL be attributed in audit history. Both website and app SHALL read the same stored setting; the server SHALL enforce it independently of cached or hidden controls.
+
+#### Scenario: Management pauses new bookings
+- **WHEN** an authorized manager pauses table bookings
+- **THEN** new reservations, walk-ins, waiting-list joins, offer acceptance and cross-session rescheduling are refused for everyone, while existing bookings remain visible and permitted cancellation, decline, check-in, staff release and within-session moves remain available
+
+#### Scenario: Waiting list during a pause
+- **WHEN** cancellation, release, decline or scheduled expiry frees a place while bookings are paused
+- **THEN** no new waiting-list offer is created, existing offers retain their original deadlines and may expire, and queued offer emails are suppressed while paused
+
+#### Scenario: Management enables bookings again
+- **WHEN** the setting is enabled
+- **THEN** eligible dated sessions become bookable under their normal window and table allocation rules; the action refreshes dated sessions from the existing opening timetable without inventing weekly hours, lifting holidays or closures, reviving expired offers or cancelling existing bookings
+
+#### Scenario: Unauthorized or stale client
+- **WHEN** a member or revoked manager attempts to change the setting, or a stale client attempts to book during a pause
+- **THEN** the server refuses the action without modifying bookings
+
+#### Scenario: Consistent public and signed-in status
+- **WHEN** bookings are paused
+- **THEN** both client workspaces retain a booking area with a clear pause message and access to existing bookings; the public club projection exposes only the boolean availability, and the website displays the pause notice on its next refresh (up to sixty seconds)
+
+#### Scenario: Published hours and closures
+- **WHEN** weekly open hours generate dated sessions, or management records a holiday closure or additional hall closure
+- **THEN** booking and calendar consumers use the same session/closure records; switching booking on does not override closed dates, including through offer acceptance or cross-session rescheduling
+
 ### Requirement: Open table practice, separate from training and coaching
 Table booking is for open tables: members who want to play, practise or drill outside the regular training sessions and the coached group. Tables 1–6 are held for the coached group (coaching and the regular sessions). Tables 7–12 are open for members to book for practice and drills. Table booking SHALL NOT replace, change or reserve a place in regular training or coaching, and regular training SHALL NOT appear as a bookable table place.
 
@@ -105,7 +132,7 @@ Irish public holidays with a substitute day follow the statutory rule: a Christm
 - **THEN** booking reopens for that session
 
 ### Requirement: Scope boundaries
-An assistant coach rota is out of scope for this version. Booking remains separate from attendance: check-in marks that a booked player arrived, but it does not create a visit record by itself.
+An assistant coach rota SHALL remain out of scope for this version. Booking SHALL remain separate from attendance: booking check-in SHALL NOT create an attendance visit record by itself.
 
 #### Scenario: Attendance is not created by booking
 - **WHEN** a booked player checks in

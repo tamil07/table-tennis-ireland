@@ -222,6 +222,23 @@ Deno.test(
         (await call("demo-admin", claim("claim-valid"))).status === 200,
         "Retry of a completed profile claim was not idempotent.",
       );
+      const availability = (enabled: boolean) => ({
+        id: `availability-${enabled}-${state.version}`, type: "booking_settings",
+        expectedVersion: state.version, data: { enabled },
+      });
+      assert((await call("demo-player", availability(false))).status === 400, "Member changed club booking availability.");
+      const staleVersion = state.version;
+      assert((await call("demo-admin", availability(false))).status === 200, "Owner could not pause bookings.");
+      const refreshed = await call("demo-player");
+      assert(refreshed.body.state.settings.tableBookingsEnabled === false, "Pause did not reach the other client projection.");
+      const future = state.sessions.find((x) => x.start > Date.now())!;
+      const reserve = (expectedVersion: number) => ({ id: `paused-request-${expectedVersion}`, type: "booking", expectedVersion,
+        data: { session: future.id, action: { type: "request", playerId: "demo-player", tableId: 7, place: 0 } } });
+      assert((await call("demo-player", reserve(staleVersion))).status !== 200, "Stale pre-pause write succeeded.");
+      const pausedWrite = await call("demo-player", reserve(state.version));
+      assert(pausedWrite.status === 400 && pausedWrite.body.error.includes("paused"), "API did not enforce pause.");
+      assert((await call("demo-admin", availability(true))).status === 200, "Owner could not enable bookings.");
+      assert((await call("demo-player", reserve(state.version))).status === 200, "Eligible booking did not resume.");
     } finally {
       await server.shutdown();
       await fake.shutdown();
