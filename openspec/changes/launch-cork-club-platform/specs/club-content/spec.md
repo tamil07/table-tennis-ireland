@@ -7,6 +7,10 @@ The public website SHALL explain open-table practice and link to booking separat
 - **WHEN** management has not confirmed the configured app is ready
 - **THEN** the website retains its working embedded workspace and booking entry point
 
+#### Scenario: Phone member entry controls
+- **WHEN** a visitor opens a public page at a narrow viewport
+- **THEN** Member sign-in and the menu button remain completely inside the viewport, Join remains reachable through the phone menu, and secondary-page menus support keyboard expansion and Escape
+
 ### Requirement: Independent club websites
 The platform's long-term hosting scope SHALL be the national app and shared backend, not a generic club website service. During the pilot the existing Leeside website SHALL remain in this repository with its build target for at least one year of live operation. Separate website repositories SHALL be reviewed only after that period and when more than two clubs participate (three or more), with migration requiring a separate implementation decision. Future clubs MAY maintain their own website repositories/domains/hosting; onboarding SHALL NOT require a per-club app/backend copy or website folder here.
 

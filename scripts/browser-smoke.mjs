@@ -622,6 +622,13 @@ try {
       ),
       false,
     );
+    if (await page.locator(".club-header").count()) {
+      for (const control of await page.locator(".club-header").locator("a, button").all()) {
+        if (!(await control.isVisible())) continue;
+        const bounds = await control.boundingBox();
+        assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width, `Header control clipped at ${width}px`);
+      }
+    }
     if (width === 390) {
       await page.screenshot({ path: `test-results/${label}-mobile.png` });
       if (await page.locator(".club-header").count()) {

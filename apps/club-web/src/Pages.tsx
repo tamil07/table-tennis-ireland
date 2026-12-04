@@ -1,15 +1,17 @@
 import { NEWS, ABOUT_TEXT, ABOUT_SOURCE, POLICIES_TEXT, POLICIES_SOURCE } from "./content/wix-content";
 import { usePublishedClubStatus } from "@tti/ui";
 import { memberWorkspaceLink, pilotClubId } from "@tti/domain";
+import { useState } from "react";
 
 const dateLabel = (iso: string | null) =>
   iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("en-IE", { timeZone: "Europe/Dublin", day: "numeric", month: "long", year: "numeric" }) : "";
 
 export function PageShell({ title, children }: { title: string; children: React.ReactNode }) {
   const { features, memberAppUrl } = usePublishedClubStatus();
+  const [menu, setMenu] = useState(false);
   return (
     <div className="club-site">
-      <header className="club-header">
+      <header className="club-header" onKeyDown={(event) => { if (event.key === "Escape") setMenu(false); }}>
         <a
           className="club-brand"
           href="/"
@@ -18,14 +20,15 @@ export function PageShell({ title, children }: { title: string; children: React.
           <img className="club-logo" src="/icon-180.png" alt="" width={64} height={64} />
           <span className="sr-only">Leeside Table Tennis Club</span>
         </a>
-        <nav aria-label="Site pages">
+        <nav id="page-menu" aria-label="Site pages" className={menu ? "is-open" : undefined}>
           {features.news !== false && <a href="/news">News</a>}
           {features.eventArchive !== false && <a href="/events">Event archive</a>}
           <a href="/about">About</a>
           <a href="/policies">Policies</a>
           <a href="/#sessions">Sessions</a>
-          <a href={memberAppUrl ? memberWorkspaceLink(memberAppUrl, pilotClubId) : "/#club-portal"}>Member sign-in</a>
         </nav>
+        <a className="text-link member-sign-in" href={memberAppUrl ? memberWorkspaceLink(memberAppUrl, pilotClubId) : "/#club-portal"}>Member sign-in</a>
+        <button className="menu-toggle" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="page-menu" onClick={() => setMenu((open) => !open)}><span aria-hidden="true" className="menu-icon" /></button>
       </header>
       <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
       <main id="main" className="section">

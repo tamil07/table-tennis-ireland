@@ -165,8 +165,9 @@ export function App() {
               {label}
             </a>
           ))}
+          <a className="mobile-join" href={memberAppUrl && features.applications !== false ? memberLink : "#join"} onClick={() => setMenu(false)}>Join the club</a>
         </nav>
-        <a className="text-link" href={memberLink}>Member sign-in</a>
+        <a className="text-link member-sign-in" href={memberLink}>Member sign-in</a>
         <a className="header-action" href={memberAppUrl && features.applications !== false ? memberLink : "#join"}>
           Join the club <span aria-hidden="true">↗</span>
         </a>

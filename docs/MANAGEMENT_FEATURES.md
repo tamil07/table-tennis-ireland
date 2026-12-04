@@ -5,6 +5,7 @@ Source implementation, 4 December 2026. Both frontends share these screens and t
 ## Member journey
 
 1. Use **Member sign-in** on the website, or open the app. Register/verify an individual account. A sign-in account is not a paid membership.
+   On a phone, **Join the club** is in the menu beside Member sign-in; both stay reachable at narrow widths.
 2. A new account applies once from **Overview**. A booking deep link offers **Open club application** rather than repeating the form across tabs.
 3. Overview confirms the application and explains that management assigns membership dates manually. An adult can add their child, register an eligible trial, edit their own profile and maintain family contact preferences here.
 4. Membership managers use **People & memberships → Player records** to review/edit the person, **Membership types** to maintain products, **Membership periods** to create/correct/renew periods, and **Payments & trials** for additional receipts/extensions. Renewal keeps prior history. The period list can be searched by player, type or dates. Lists and editors are separate; switching membership areas preserves unsaved drafts within that workspace tab.
