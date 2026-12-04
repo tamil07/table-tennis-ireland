@@ -57,6 +57,8 @@ npm run deploy:backend
 npm run deploy:platform
 ```
 
+Deploy the current backend before saving alternate contacts or invitations. Keep that backend release (or a corrected newer one) when reverting frontend presentation: older API projections do not redact these new private fields. The readiness rollback above only changes website navigation.
+
 These optional JSON-store additions need **no new SQL migration**. Any previously pending booking-v2 migration remains separate: review/apply it using the launch guide before real booking tests. Cloudflare Git builds normally update the website; verify their result and use `npm run deploy:club` only if needed. No extra paid service is introduced.
 
 With separate browsers/accounts, test one adult application, guardian/junior, membership renewal, expiry settings, booking, invite acceptance/revocation, alternate-contact privacy and each public switch. Use your own plus-alias inbox for synthetic test accounts, retain explicit email verification, and confirm actual email delivery only after the existing sender/jobs setup is accepted. Keep app readiness unchecked until these checks pass. Record the date, release versions and outcomes in DEPLOYMENT_STATUS.md. Source checks alone do not prove live synchronization or email.

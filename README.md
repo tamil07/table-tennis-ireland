@@ -77,6 +77,8 @@ The feature list below describes approved scope. The [implementation map](docs/T
 - Junior profiles can be linked to one or more responsible adults.
 - Juniors and offline members can have complete player profiles without personal login credentials.
 - Adult-facing actions and sensitive messages for juniors go to the appropriate guardian.
+- Seven-day management invitations require a matching verified email and explicit acceptance; permissions remain club-scoped and revocable.
+- Private alternate contacts and a primary manual-follow-up preference do not change verified sign-in or automatic email delivery.
 
 ```mermaid
 sequenceDiagram
@@ -102,6 +104,8 @@ sequenceDiagram
 - The correct portfolio is resolved from a verified hostname.
 - Authorized admins update the same content from the branded website or the app.
 - Accessible responsive pages, keyboard operation, semantic structure, focus states, and reduced-motion support.
+- Runtime availability switches retain data; membership applications are enforced server-side.
+- A configured, explicitly confirmed ready app address switches Member sign-in/Join/booking links from the embedded website workspace to the app.
 
 ### Membership and manual payments
 
@@ -113,7 +117,7 @@ sequenceDiagram
 - Manual recording of money received outside the platform; no card or bank credentials are stored.
 - Payment state remains separate from membership validity and attendance.
 - Optional non-formal email acknowledgement when an admin records or corrects a payment; the admin explicitly chooses whether to send it.
-- Club-configurable 10-day, 3-day, or both renewal reminders; Leeside starts with one 10-day reminder.
+- Default expiry email at the end of the inclusive expiry day in Europe/Dublin to player/guardian and management; optional 10-day/3-day advance reminders start disabled.
 
 ```mermaid
 stateDiagram-v2
@@ -130,7 +134,7 @@ stateDiagram-v2
 
 ### Sessions and bookings
 
-Try the **Book a place** section (`#booking`) in the Leeside website or Leeside platform demo. Choose a synthetic player/linked child, request a free place, then switch “Preview as” to “Club maintainer” to approve, move or release it. Four player places share a table for the whole session; each player can hold one active place. Maintainers can switch unoccupied tables between reservable, coaching, walk-in and closed. Changes stay in this browser; this is not real sign-in, shared inventory, attendance or email delivery.
+Use **Open tables → Sign in to book a table**, then **Table bookings** in the shared workspace. In synthetic mode, select a player/parent with Preview role and book a free place: confirmation is instant. Two player places share a table; one booking may include a partner, and a player has one active place per session. Staff can move/cancel/release places and configure table uses. The waiting list offers released places for sixty minutes. Synthetic changes stay in this browser; live booking needs the deployed backend and owner acceptance in [the booking checklist](docs/TABLE_BOOKING_SETUP.md).
 
 - Supplied live-service source: whole-session player-place requests from website/app, guardian-led children, instant confirmation, waiting-list offers, current-permission staff tools and revision/uniqueness guards and queued email/in-app notices. Hosted concurrency and delivery acceptance remain required. This replaces the earlier hourly whole-table model. See [booking requirements](openspec/changes/launch-cork-club-platform/specs/booking-management/spec.md).
 - Recurring timetable definitions generate dated session occurrences.
@@ -145,30 +149,22 @@ Try the **Book a place** section (`#booking`) in the Leeside website or Leeside 
 ### Attendance and the club scanner
 
 - Phone users scan a rotating QR displayed at the venue, sign in, select self or a linked child, and explicitly confirm attendance. See [venue QR setup and limits](docs/VENUE_QR_CHECK_IN.md).
-- Recommended member card combines an inexpensive NDEF NFC tag with a printed QR fallback.
-- A club-controlled NFC-capable Android phone or tablet runs the kiosk PWA.
-- An authenticated member or guardian can display a short-lived digital QR.
-- Children and members without phones use the physical card.
-- Admin or coach can check in someone who forgot their card.
+- Direct-app check-in is also available during a session, with explicit confirmation of physical presence. A guardian selects themselves or their linked child.
+- Staff can record attendance manually. Children can use a responsible guardian's phone; personal child login/phone is not required.
+- **Not attending** from home is separate and never counts as attendance. NFC cards, kiosks and offline hardware queues are parked.
 - Expired or missing membership **does not discard attendance**. The visit is recorded, classified, and creates a deduplicated admin follow-up alert.
-- Bounded offline scanning queues idempotent events and visibly synchronizes later.
 - Reports cover daily, weekly, monthly, custom range, utilization, membership segments, and staff-only top attendance.
 - Configurable daily admin digest summarizes activity without putting sensitive member detail in email; it is disabled for the initial Leeside pilot to reduce noise.
 
 ```mermaid
 flowchart TD
   Arrive[Player arrives] --> Method{Check-in method}
-  Method -->|NFC card| Kiosk
-  Method -->|Printed QR| Kiosk[Club kiosk]
-  Method -->|Digital QR| Kiosk
-  Method -->|No card| Manual[Coach or admin check-in]
-  Kiosk --> Online{Online?}
-  Online -->|No| Queue[Encrypted or minimal offline queue]
-  Queue --> Sync[Idempotent synchronization]
-  Online -->|Yes| Validate[Resolve opaque credential]
-  Sync --> Validate
-  Manual --> Validate
-  Validate --> Record[Record physical attendance]
+  Method -->|Venue QR or direct app| Auth[Verified sign-in]
+  Auth --> Family[Select self or linked child]
+  Family --> ConfirmPresence[Confirm physical presence during session]
+  Method -->|Staff records arrival| Manual[Authorized manual check-in]
+  ConfirmPresence --> Record[Record physical attendance]
+  Manual --> Record
   Record --> Membership{Membership state}
   Membership -->|Active or trial| Confirm[Normal classification]
   Membership -->|Expired or missing| Alert[Keep attendance and alert admins]
