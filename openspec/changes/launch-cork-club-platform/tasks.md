@@ -43,7 +43,7 @@ Updated 12 November 2026. Checked tasks mean source implementation/local verific
 
 - [x] 5.1 Build provider-independent email sign-up, sign-in, verification, password recovery, and account session flows
 - [x] 5.2 Add Google OAuth with exact redirect allowlists, safe fallback, and provider secrets held outside frontend bundles
-- [ ] 5.3 PARTIAL: verified Auth email/optional phone, mobile contact and optional-event preferences exist; multiple alternate contacts/primary-contact editor remain
+- [x] 5.3 Private alternate contacts and primary manual-contact editor implemented; verified Auth email/phone remain distinct, and alternate-address verification/delivery is not implied. See section 30.
 - [x] 5.4 Build audited identity linking and secure claim/recovery flows that attach authentication to an existing player profile without losing history
 - [x] 5.5 Implement optional phone OTP/linking behind disabled-by-default flag; provider rate/abuse settings and live acceptance are owner setup gates
 - [x] 5.6 Build My Clubs with per-club relationship and membership status
@@ -114,7 +114,7 @@ Updated 12 November 2026. Checked tasks mean source implementation/local verific
 - [x] 9.4 Build unified club administration with least-privilege role management
 - [x] 9.5 Build claimable, assignable, commentable, and resolvable shared admin work items
 - [x] 9.6 Build personal-data export and correction support with audit history
-- [ ] 9.7 PARTIAL: runtime registered-user grants/revocation and scoped management are implemented; outbound invitations for unregistered managers remain (manual signup/link works for pilot)
+- [x] 9.7 Email-bound, seven-day unregistered management invitations, explicit verified-email acceptance, revocation and bounded outbox implemented; hosted provider/acceptance remains section 30.
 - [x] 9.8 Build participant-owned strengths/improvement tags, bounded notes, guardian editing and attributed revision/removal history
 - [x] 9.9 Build coach-managed tag taxonomy with stable historical identifiers and retirement
 - [x] 9.10 Implement club/event/date/player and selected training-group/tournament-team summaries, denominators and matching contributing observations; saved named group catalogues remain optional refinement
@@ -202,10 +202,10 @@ Live backend, owner login, club record, both Workers and live builds are done (s
 - [ ] 14.17 Lint and format enforcement across the repository (task 1.2).
 - [x] 14.18 Public event-detail routes and Atom feed (task 4.5); done in commits 699e63c and the Atom feed commit.
 - [ ] 14.19 Wix content parity, enquiry path and website links to the app (tasks 4.7–4.10).
-- [ ] 14.20 Multiple alternate contacts and primary-contact editor (task 5.3).
+- [x] 14.20 Multiple alternate contacts and primary-contact editor (task 5.3 / section 30).
 - [ ] 14.21 Persistent recurrence-definition editing (task 7.1).
 - [ ] 14.22 Extended concurrency and load tests, and hosted cross-channel acceptance (tasks 7.19, 9.14).
-- [ ] 14.23 Invitations for unregistered managers (task 9.7).
+- [x] 14.23 Invitations for unregistered managers (task 9.7 / section 30).
 - [ ] 14.24 Preview isolation and rollback acceptance (tasks 10.13, 10.2).
 - [ ] 14.25 Monitoring, free-tier thresholds, rollback and support ownership documentation (task 10.7).
 - [x] 14.26 Player name parts: first name, second name (required together) and optional nickname stored separately, with the full name derived, on every form that records a person (join, subscribe, guest, child, own profile, player editor). Verified locally on 16 November 2026 (94 domain tests, UI type check, full check). Not yet deployed: the backend and the member app must be redeployed before the form appears live.
@@ -314,9 +314,9 @@ Method: management portal classes are replaced by Tailwind utilities in the JSX;
 
 ## 22. Domain layout: public site and app on subdomains (decided 21 November 2026)
 
-- [ ] 22.1 Add a configured app address (one setting) used by all links to the app; default to the current app address until the domain exists.
-- [ ] 22.2 Header: "Member sign-in" button linking to the app address, in the same tab.
-- [ ] 22.3 Replace the embedded member workspace on the public page with a "Members & bookings" section that links to the app; move "Join the club" to link to the app's join screen.
+- [x] 22.1 Management configures a safe HTTPS app origin, with the current app address as the form default and a separate explicit release-readiness gate; old stores keep the embedded workspace.
+- [x] 22.2 Header Member sign-in links in the same tab to the configured ready app, or the embedded workspace until readiness; club/view survive Auth.
+- [x] 22.3 Gated Members & bookings replacement and Join/booking links implemented; owner first updates/tests the separate app and confirms readiness (25.25 / 30.8).
 - [ ] 22.4 When the domain is bought: point `leeside.ie` at the public site Worker and `app.leeside.ie` at the app Worker; add both to Supabase Auth redirect addresses and allowed origins; update share links and structured data.
 - [ ] 22.5 Test: sign-in from the public site, password recovery email link, and the join link, on both the workers.dev and the final addresses.
 - [x] 21.6 Rally fix (21 November 2026): one serve and return per shot, one bounce on the far half of the table, paddles drawn outside the table on each side. Horizontal and vertical motion are separate keyframes, with a parabolic arc. Checked by pausing the animation at four moments. Deployed in website version 2c4a1c76.
@@ -381,7 +381,7 @@ Booking (staff):
 Management screens:
 - [x] 25.12 Browser prompts and confirms are replaced by one accessible native AskDialog with labelled fields, validation and focus return; done in the AskDialog commit.
 - [x] 25.13 Shared primary, secondary, destructive and ghost button hierarchy, including booking actions; done in the workspace visual-system commit.
-- [~] 25.14 PARTIAL: operation forms are APG-style disclosures closed by default, while selected-record editors and joining open automatically. The full people/type/period master-detail restructuring remains.
+- [x] 25.14 Focused Player records / Membership periods / Membership types / Payments & trials areas, list/editor layouts, period search and independent preserved editors implemented. Self-service family/profile/trial controls are on Overview.
 - [x] 25.15 Save feedback is a dismissible polite status toast with timed success and persistent alert errors; shared helpful empty states are in place; done in the workspace visual-system commit.
 - [x] 25.16 Coarse-pointer controls and navigation have 44 px targets and row actions use readable text sizing; done in the workspace visual-system commit.
 - [x] 25.17 Phone navigation collapses below 900 px into a current-area menu button and full-width list; done in the visual polish commit.
@@ -398,7 +398,7 @@ Engineering:
 - [ ] 25.24 The live website serves the v2 booking and timetable UI, while the backend deploy for them (23.15, 24.9) is still pending. Owner: deploy `club-api` and `club-public` before members use booking.
 - [ ] 25.25 The platform app Worker (`ttclubs-app`) is not built from Git; it still serves an older bundle. When 22.3 moves members from the website to the app, gate the change on a configured app address so the website keeps the embedded workspace until the app is redeployed.
 - [x] 25.26 Booking projection redacts a partner's name from unrelated members while retaining staff and family access (commit ed51e5c); requires a `club-api` deploy before it protects live responses.
-- [ ] 23.16 Entry point: a home page section "Open tables" that explains open-table practice (separate from training and coaching) and links to Table booking after sign-in; the current booking tab sits inside Members & bookings and is not discoverable from the home page.
+- [x] 23.16 Public Open tables section explains practice versus coaching, rules, pause and sign-in booking destination.
 
 ## 25. Parked: Google sign-in (test now, repeat on the new website)
 
@@ -411,14 +411,14 @@ Status: set up and tested on the current website (Google Cloud project, OAuth we
 - [ ] 25.5 Re-test Google sign-in and email sign-in on the new domain. Keep the client secret out of repository, chat and documents; reset it in Google Cloud if it is ever exposed.
 - [ ] 25.6 Hide the Google button on any site where Google is not configured, rather than showing an error.
 
-## 26. Future: feature switches and colour contrast (recorded 1 December 2026)
+## 26. Feature switches and colour contrast (recorded 1 December; switches implemented 4 December 2026)
 
-Owner decision: a club can turn features on and off without a code change. Specification to write before building.
+Owner decision: a club can turn features on and off without a code change. Requirements were added to club-administration, club-content, membership-management and member-communications before implementation; see section 30.
 
-- [ ] 26.1 Feature switches stored with the club settings and changed by the owner in Management (audited, like the timetable history). Default: all on. The booking-specific switch is supplied in section 28; the generic feature-switch system remains open.
-- [ ] 26.2 Switches to cover at least: table bookings, sessions and hall (member view), public calendar, event archive, news, membership applications, Google sign-in (website setting). Booking is implemented separately in section 28: the later owner decision retains its tab for existing-booking management and shows a pause notice, rather than hiding that history.
-- [ ] 26.3 Public projection (`club-public`) carries the switches, so the website hides what is off. The booking boolean/pause notice is supplied in section 28; other switches remain future work. Backend deployment remains required.
-- [ ] 26.4 Turning a feature off never deletes data or bookings.
+- [x] 26.1 Audited access-manager feature switches stored in club settings, missing defaults on; existing booking-specific switch retained.
+- [x] 26.2 News/calendar/archive/member sessions/applications/Google-button controls implemented alongside booking pause. Applications enforce the server gate; Google visibility is not provider configuration. Booking history remains visible.
+- [x] 26.3 Public JSON carries switches and ready app URL; website navigation/routes hide paused sections and feeds refuse disabled content. Backend deployment remains required.
+- [x] 26.4 Toggles retain data, staff editors and existing-booking management; public feeds suppress output rather than delete stored records.
 - [ ] 26.5 Colour and contrast: every text and background pair meets WCAG AA contrast in light and dark mode. Cards, panels and text use theme tokens (`--surface`, `--text`, `--muted`, `--line`), never fixed colours on a themed page. Fixed in news and calendar styles on 1 December 2026 (news titles were invisible in dark mode).
 - [x] 26.6 Club colours (applied 1 December 2026, see visual-design spec): recommended palette for Cork and Ireland is deep Irish green (primary), a Cork red used sparingly for emphasis, cream background and dark ink. Confirm with the club before applying site-wide.
 
@@ -433,7 +433,7 @@ Owner decision: a club can turn features on and off without a code change. Speci
 
 ## Onboarding usability follow-up — 4 December 2026
 
-- [ ] 25.27 A newly signed-in account currently sees the same club application form on every workspace tab, because it sits outside tab panels. Consolidate this into a clear join-first experience with a single application entry, explain subsequent management assignment of membership and retain all server-side permission/privacy checks. The current repeated form is not multiple applications; no onboarding behavior change was included with the footer fix.
+- [x] 25.27 Overview has one application entry, other areas link back, submitted profiles see management-assignment guidance, and family/profile/trial controls are reachable without staff access. Server privacy/permission checks retained. See section 30.
 
 ## 28. Opening-hours-based bookings and club-wide pause (4 December 2026)
 
@@ -448,7 +448,7 @@ Owner decision: a club can turn features on and off without a code change. Speci
 - [ ] 28.9 Owner deploys backend/app, reviews previously pending booking-v2 migration, verifies the scheduler and performs live pause/resume, holiday/calendar and cross-device acceptance; no new migration/secret/bootstrap for this switch
 - [ ] 28.10 **Next owner action:** execute docs/TABLE_BOOKING_SETUP.md, "Next action: admin and member booking test", after its deployment prerequisites; complete the admin/member first-test sequence, record follow-up cases and non-secret live outcomes in DEPLOYMENT_STATUS.md. Checklist supplied; owner execution remains pending.
 
-Task 26's broader feature-switch plan remains open. This implemented booking switch deliberately retains the booking tab for viewing/cancelling existing reservations rather than hiding that history.
+The broader task 26 switches were subsequently implemented in section 30. This implemented booking switch deliberately retains the booking tab for viewing/cancelling existing reservations rather than hiding that history.
 
 ## 29. Legacy saved-state undefined-find error (4 December 2026)
 
@@ -459,3 +459,16 @@ Task 26's broader feature-switch plan remains open. This implemented booking swi
 - [ ] 29.5 Owner deploys the corrected backend/app and retries the original action; record the exact section/button and sanitized error/log if it persists. Triggering action requested but not yet supplied; synthetic reproduction is not private live diagnosis.
 
 Booking checklist 28.10 remains the next owner workflow after deploying the compatibility fix. This error does not authorize resetting hosted data, recreating the club or repeating bootstrap.
+
+
+## 30. Six authorized management and onboarding improvements — 4 December 2026
+
+- [x] 30.1 Single Overview application entry, submitted status/next steps, reachable family/contact/trial controls (25.27).
+- [x] 30.2 Public Open tables explanation and booking entry (23.16).
+- [x] 30.3 Safe configured HTTPS app origin and explicit readiness gate; Member sign-in / Join / booking links and embedded fallback (22.1–22.3).
+- [x] 30.4 Focused membership areas and separate people/type/period lists/editors, period search, preserved independent editor behavior (25.14).
+- [x] 30.5 Audited generic feature switches, server-side application pause, public route/feed suppression, retained staff data and booking history (26.1–26.4).
+- [x] 30.6 Verified-email-bound unregistered management invitations, explicit adult acceptance, expiry/revocation/current issuer checks, private projection and provider-budget queue exception (9.7); private alternate-contact/manual preference editor without unverified mail redirection (5.3).
+- [~] 30.7 Local verification passed: 210 unit, 20 setup/helper, nine edge cases, both complete browser/accessibility workflows, types/builds, database-suite type checking and OpenSpec/whitespace. CI SQL and automatic website build/asset evidence pending after push.
+- [ ] 30.8 Owner updates backend and app from the personal connection, completes authenticated cross-client/invite/mail/contact/feature acceptance, then opts into app links. No new SQL migration for these optional JSON fields; earlier booking-v2 guard and original-action retry remain separate.
+- [x] 30.9 Supply docs/MANAGEMENT_FEATURES.md, update owner/agent entry points, traceability, design, requirements and test plan; do not conflate source implementation with production acceptance.

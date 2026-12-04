@@ -169,3 +169,7 @@
 @media (prefers-color-scheme: dark) {
   .club-ops { --primary: #d7ff55; --color-ops-primary: #d7ff55; }
 }
+
+.club-ops .membership-detail-layout { display: grid; gap: 1.5rem; }
+.club-ops .membership-detail-layout > section { min-width: 0; }
+@media (min-width: 1000px) { .club-ops .membership-detail-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }

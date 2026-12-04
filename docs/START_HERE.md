@@ -1,5 +1,7 @@
 # Resume on an old or new laptop
 
+Latest management/onboarding source: [MANAGEMENT_FEATURES.md](MANAGEMENT_FEATURES.md). Update backend and app before enabling app redirection; optional JSON additions require no new SQL migration or owner bootstrap. Hosted acceptance remains pending (OpenSpec section 30).
+
 **Reported undefined `.find` error:** the latest compatibility fix supports older club snapshots without the newer holiday list. Deploy the corrected backend/app and reload before resuming [the booking checklist](TABLE_BOOKING_SETUP.md#next-action-admin-and-member-booking-test). Do not reset the database or re-bootstrap the club. See OpenSpec task 29 and DEPLOYMENT_STATUS for verified outcomes and owner-only retry status.
 
 **Your next action:** follow the [admin-and-member booking test checklist](TABLE_BOOKING_SETUP.md#next-action-admin-and-member-booking-test). It covers personal-laptop deployment checks, what the admin configures, what the member does, expected results and a results log. Owner execution is pending (OpenSpec 28.9/28.10).

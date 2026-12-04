@@ -1,5 +1,13 @@
 # Deployment status and owner follow-up
 
+Latest management/onboarding source: [MANAGEMENT_FEATURES.md](MANAGEMENT_FEATURES.md). Update backend and app before enabling app redirection; optional JSON additions require no new SQL migration or owner bootstrap. Hosted acceptance remains pending (OpenSpec section 30).
+
+## Six management/onboarding improvements — source verification, 4 December 2026
+
+The new guide covers Overview-only applications, Open tables, release-gated member-app navigation, focused membership administration, runtime switches and management invitations/private alternate contacts. Node 22 checks passed 210 unit tests, 20 setup/helper regressions, types/both builds and nine backend cases; the isolated PostgreSQL integration file type-checks. Both full synthetic browser clients and verify:local passed; final saved-field validation additionally passed the 210-unit/edge checks. CI/provider evidence is recorded here when complete. The new SQL integration step checks invite acceptance/directory indexing, revocation, flag persistence and private contacts; actual isolated execution is a CI gate.
+
+No hosted functions, database migrations, account settings, private sign-ins or emails were changed. The separate app Worker and backend must be updated by the owner. App readiness defaults off, retaining the embedded website workspace until the updated app/backend are tested. No new SQL migration or repeat owner bootstrap is introduced; earlier booking-v2 guard acceptance remains separate. Current retention/backup/privacy review remains open and includes the new contact/invitation history.
+
 ## Reported undefined-find error — 4 December 2026
 
 The owner's exact triggering action is pending clarification. Source tests reproduced the error when enabling bookings against the original pilot JSON without `publicHolidays`. The new non-destructive compatibility layer supports that older shape across backend reads, domain rules and client responses; it preserves existing records/revision and never writes during reads. Malformed configured data is rejected rather than reset. Local checks passed 191 unit tests, 20 setup/helper tests, types/both builds and both complete synthetic browser/accessibility workflows; final backend/CI/publication evidence is recorded below after verification.

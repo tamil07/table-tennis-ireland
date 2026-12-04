@@ -247,6 +247,18 @@ Deno.test(
       assert(state.publicHolidays === undefined && state.version === legacyVersion, "A read changed stored legacy data.");
       assert((await call("demo-admin", availability(true))).status === 200, "Legacy-state enable still failed with undefined.find.");
       assert(Array.isArray(state.publicHolidays) && state.version === legacyVersion + 1 && JSON.stringify(state.board.requests) === savedBookings, "Authorized legacy upgrade lost reservations or revision integrity.");
+      const mutate = (type: string, data: Record<string, unknown>) => ({ id: `workflow-${state.version}`, type, data, expectedVersion: state.version });
+      assert((await call("demo-admin", mutate("feature_settings", { feature: "applications", enabled: false }))).status === 200, "Feature switch not saved through API");
+      const application = await call("outsider", mutate("join", { firstName: "New", lastName: "Player", adult: true, consent: true }));
+      assert(application.status === 400 && application.body.error.includes("paused"), "Paused application bypassed through API");
+      assert((await call("demo-admin", mutate("invite_manager", { email: "outsider@example.invalid", permissions: ["membership"] }))).status === 200, "Unregistered manager invitation failed");
+      const invitation = state.invitations!.at(-1)!;
+      const accept = () => mutate("accept_invitation", { invitation: invitation.id, firstName: "New", lastName: "Manager", adult: true, consent: true, email: "outsider@example.invalid" });
+      assert((await call("demo-player", accept())).status === 400, "Forwarded invitation or spoofed payload email granted access");
+      assert((await call("outsider", accept())).status === 200, "Verified matching invitee could not accept");
+      assert(state.grants.outsider.join() === "membership", "Wrong permissions after acceptance");
+      assert((await call("demo-admin", mutate("grant", { player: "outsider", permissions: [] }))).status === 200, "Accepted manager could not be revoked");
+      assert((await call("outsider", mutate("plan", { name: "Forbidden", months: 1, price: 0, entitlement: "" }))).status === 400, "Revoked manager retained authority");
       (state as unknown as { publicHolidays: unknown }).publicHolidays = null;
       const invalid = await call("demo-admin");
       assert(invalid.status === 400 && invalid.body.error.includes("holiday") && state.publicHolidays === null, "Malformed holiday data was silently erased.");

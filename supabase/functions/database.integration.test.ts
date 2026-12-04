@@ -398,6 +398,28 @@ Deno.test(
         const enabled = await stored();
         assert(enabled.state.settings.tableBookingsEnabled === true && JSON.stringify(enabled.state.board.requests) === JSON.stringify(before.state.board.requests), "Re-enable changed reservations.");
       });
+      await t.step("management invitations, flags and private contacts commit through the same SQL store", async () => {
+        const command = async (type: string, data: Record<string, unknown>) => {
+          const row = await stored();
+          return { id: `management-${row.revision}`, type, data, expectedVersion: Number(row.revision) };
+        };
+        const before = await stored();
+        assert((await call("demo-admin", await command("feature_settings", { feature: "applications", enabled: false }))).status === 200, "Feature switch SQL commit failed");
+        assert((await call("demo-admin", await command("invite_manager", { email: "outsider@example.invalid", permissions: ["membership"] }))).status === 200, "Invitation SQL commit failed");
+        const invitation = (await stored()).state.invitations[0];
+        const acceptance = () => command("accept_invitation", { invitation: invitation.id, firstName: "New", lastName: "Manager", adult: true, consent: true });
+        assert((await call("demo-player", await acceptance())).status !== 200, "Forwarded invitation committed");
+        assert((await call("outsider", await acceptance(), origins[1])).status === 200, "Verified invitation could not be accepted from app");
+        const directory = await sql`select user_id from public.club_runtime_members where club_id=${state.club} and user_id='outsider'`;
+        assert(directory.length === 1 && (await stored()).state.grants.outsider.join() === "membership", "New manager was not indexed with correct club grants");
+        assert((await call("demo-admin", await command("grant", { player: "outsider", permissions: [] }))).status === 200, "Accepted grant revocation failed");
+        assert((await call("outsider", await command("plan", { name: "Forbidden" }))).status !== 200, "Revoked manager changed SQL store");
+        assert((await call("outsider", await command("contacts", { player: "outsider", contacts: [{ id: "other", kind: "email", label: "Other", value: "private-alternate@example.invalid" }], primary: "other" }))).status === 200, "Private contact preference did not commit");
+        assert(!JSON.stringify((await call("demo-player")).body.state).includes("private-alternate@example.invalid"), "Unrelated client saw alternate contact");
+        const after = await stored();
+        assert(after.state.settings.features.applications === false && after.state.people.find((p: { id: string }) => p.id === "outsider").primaryContact === "other", "Optional JSON fields were lost in SQL commit");
+        assert(JSON.stringify(after.state.board.requests) === JSON.stringify(before.state.board.requests), "Management workflow changed booking inventory");
+      });
     } finally {
       await api?.shutdown();
       await fake?.shutdown();

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { nextWeeklySession } from "@tti/domain";
+import { nextWeeklySession, memberWorkspaceLink, pilotClubId } from "@tti/domain";
 import {
   BrandMark,
   Card,
@@ -86,7 +86,9 @@ export function App() {
   const [menu, setMenu] = useState(false);
   const [tickerPaused, setTickerPaused] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const { closures, tableBookingsEnabled } = usePublishedClubStatus();
+  const { closures, tableBookingsEnabled, features, memberAppUrl } = usePublishedClubStatus();
+  const memberLink = memberWorkspaceLink(memberAppUrl, pilotClubId);
+  const bookingLink = memberWorkspaceLink(memberAppUrl, pilotClubId, "booking");
   const structuredDataHadClosures = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -158,13 +160,14 @@ export function App() {
           aria-label="Main navigation"
           className={menu ? "is-open" : undefined}
         >
-          {nav.map(([href, label]) => (
-            <a key={href} href={href} onClick={() => setMenu(false)}>
+          {nav.filter(([href]) => !(href === "/news" && features.news === false) && !(href === "/calendar" && features.calendar === false) && !(href === "/events" && features.eventArchive === false)).map(([href, label]) => (
+            <a key={href} href={href === "#club-portal" && memberAppUrl ? bookingLink : href} onClick={() => setMenu(false)}>
               {label}
             </a>
           ))}
         </nav>
-        <a className="header-action" href="#join">
+        <a className="text-link" href={memberLink}>Member sign-in</a>
+        <a className="header-action" href={memberAppUrl && features.applications !== false ? memberLink : "#join"}>
           Join the club <span aria-hidden="true">↗</span>
         </a>
         <button
@@ -201,7 +204,7 @@ export function App() {
               around a community that keeps everyone moving.
             </p>
             <div className="hero__actions">
-              <a className="primary-link" href="#join">
+              <a className="primary-link" href={memberAppUrl && features.applications !== false ? memberLink : "#join"}>
                 Start playing
               </a>
               <a className="text-link" href="#sessions">
@@ -377,6 +380,13 @@ export function App() {
           </ol>
         </section>
 
+        <section className="section" id="open-tables">
+          <SectionHeading eyebrow="Open practice" title="Open tables" />
+          <p>Book a player place for the whole session to practise with others. This is separate from coached training. Reservable tables have two places; you can add a partner for the second place. Booking opens fourteen days before a published session. Holidays, closures and the club booking switch apply.</p>
+          {tableBookingsEnabled === false ? <p role="status">New bookings are temporarily paused. You can still manage existing bookings.</p> : <p>Sign in to see published sessions and current availability. A website visit does not reserve a place.</p>}
+          <a className="primary-link" href={bookingLink}>Sign in to book a table</a>
+        </section>
+
         <section className="section" id="about">
           <SectionHeading
             eyebrow="Your Cork club"
@@ -400,7 +410,12 @@ export function App() {
         <div className="surface">
           {tableBookingsEnabled === false && <aside className="closure-notice" role="status">Table bookings are temporarily paused. Published opening hours still apply; contact Leeside about existing bookings.</aside>}
           <ClubPublished />
-          <ClubPortal />
+          {memberAppUrl ? <section className="section" id="club-portal">
+            <h2>Members &amp; bookings</h2>
+            <p>Use your TT Clubs account for Leeside membership, table bookings, attendance and match records.</p>
+            <a className="primary-link" href={memberLink}>Member sign-in</a>{" "}
+            <a href={bookingLink}>Book a table</a>
+          </section> : <ClubPortal />}
         </div>
 
         <section className="membership section" id="membership">
@@ -459,9 +474,9 @@ export function App() {
             </p>
             <a
               className="primary-link"
-              href={clubServicesEnabled ? "#club-portal" : enquiry}
+              href={clubServicesEnabled && features.applications !== false ? memberLink : enquiry}
             >
-              {clubServicesEnabled ? "Open member workspace" : "Email the club"}
+              {clubServicesEnabled && features.applications !== false ? "Open member workspace" : "Email the club"}
             </a>
             <small>
               {clubServicesEnabled
@@ -489,7 +504,7 @@ export function App() {
             title="Latest from Leeside"
           />
           <div className="news-grid">
-            <Card className="reveal">
+            {features.news !== false && <Card className="reveal">
               <Pill>Club news</Pill>
               <h3>News from the club</h3>
               <p>
@@ -499,8 +514,8 @@ export function App() {
               <a href="/news">
                 Read the club news →
               </a>
-            </Card>
-            <Card className="reveal">
+            </Card>}
+            {features.calendar !== false && <Card className="reveal">
               <Pill>Club calendar</Pill>
               <h3>Events and competitions</h3>
               {upcomingEvents(now).length > 0 ? (
@@ -529,9 +544,9 @@ export function App() {
                 <a href={`webcal://${window.location.host}${CALENDAR_FEED}`}>
                   Subscribe on iPhone, iPad or Mac →
                 </a>
-                <a href="/events">Past events and archive →</a>
+                {features.eventArchive !== false && <a href="/events">Past events and archive →</a>}
               </div>
-            </Card>
+            </Card>}
           </div>
         </section>
 

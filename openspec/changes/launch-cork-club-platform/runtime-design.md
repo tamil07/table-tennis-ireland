@@ -1,5 +1,9 @@
 # Operational implementation decision
 
+## Management/onboarding additions — 4 December 2026
+
+See the matching design section and docs/MANAGEMENT_FEATURES.md. Optional JSON fields add private alternate contacts, seven-day email-bound management invitations, generic feature flags and readiness-gated member-app links. Existing CAS, current server permissions, Auth-derived identity and club isolation remain the authority. Invitation IDs are selectors, never bearer grants; only bounded invitation outreach may target an unregistered address. Ordinary email still uses current verified Auth. No new SQL migration, normalized-table dual write, bootstrap or cloud account is introduced. Owner release/acceptance is tasks 30.8.
+
 ## Saved-state compatibility — 4 December 2026
 
 The original pilot schema-1 aggregate (for example 3997449) has no `publicHolidays` property. A later direct `s.publicHolidays.find()` in timetable reconciliation reproduces the reported undefined-find error with that valid historical shape. Central `upgradeClubState` validates core structure and supplies only this known missing collection. It preserves all existing fields and revision and never reconstructs critical records from a new empty club. Malformed explicit holiday values, partial configured timetables and missing critical collections fail with diagnostic errors rather than being reset.

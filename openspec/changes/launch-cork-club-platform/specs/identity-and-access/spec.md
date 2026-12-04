@@ -1,5 +1,12 @@
 ## ADDED Requirements
 
+### Requirement: Private alternate contact preferences
+Adults, linked guardians and membership staff SHALL maintain up to five labelled alternate email/mobile contacts and a primary contact preference. These SHALL remain separate from verified Auth identifiers; adding or selecting a contact SHALL NOT verify it, change sign-in, or redirect automated email. Automated pilot email SHALL continue to the verified account or eligible guardian. Unrelated members SHALL receive neither alternate contacts nor the preference.
+
+#### Scenario: Staff selects an alternate email as preferred contact
+- **WHEN** staff records an alternate email and selects it for manual follow-up
+- **THEN** the preference is retained privately while automated email still uses the verified account address
+
 ### Requirement: Guardian and offline-account integrity
 Family access SHALL apply only to a junior and a currently eligible adult guardian. Adults SHALL NOT acquire guardians through an ordinary player edit. Ordinary edits SHALL NOT convert an independently linked adult, club owner or existing responsible guardian into a junior. Adult applications SHALL include an adult/guardian declaration. Account linking SHALL distinguish a club record from verified authentication, refuse independently authenticated source profiles and verify the target through Auth on the server before transferring history.
 

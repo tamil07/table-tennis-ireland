@@ -1,5 +1,12 @@
 ## ADDED Requirements
 
+### Requirement: One application entry and independent membership editors
+New signed-in visitors SHALL have a single application entry on Overview; other areas SHALL offer a return to it without duplicating the application form. Submitted applicants SHALL see pending next steps rather than another application. Guardian child registration, contact preferences and trial registration SHALL be reachable from Overview. Membership staff SHALL choose a people, period or type list and its independent editor without unrelated membership editors competing on the screen. Existing renewal, snapshot, validation and form-reset rules SHALL remain unchanged.
+
+#### Scenario: Applicant follows a booking deep link
+- **WHEN** a new account opens booking before applying
+- **THEN** the page explains registration is required and provides one action to Overview while retaining the booking destination for later navigation
+
 ### Requirement: Separate player, account, membership type and period workflows
 The interface SHALL explain that a staff-added club player is not an authentication account. It SHALL support creating an adult without guardian fields, require an eligible guardian for a junior, and distinguish adding a new record from editing an existing record. Successful saves SHALL reset only the submitted editor; failed saves SHALL preserve its input.
 

@@ -1,9 +1,12 @@
 import { NEWS, ABOUT_TEXT, ABOUT_SOURCE, POLICIES_TEXT, POLICIES_SOURCE } from "./content/wix-content";
+import { usePublishedClubStatus } from "@tti/ui";
+import { memberWorkspaceLink, pilotClubId } from "@tti/domain";
 
 const dateLabel = (iso: string | null) =>
   iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("en-IE", { timeZone: "Europe/Dublin", day: "numeric", month: "long", year: "numeric" }) : "";
 
 export function PageShell({ title, children }: { title: string; children: React.ReactNode }) {
+  const { features, memberAppUrl } = usePublishedClubStatus();
   return (
     <div className="club-site">
       <header className="club-header">
@@ -16,11 +19,12 @@ export function PageShell({ title, children }: { title: string; children: React.
           <span className="sr-only">Leeside Table Tennis Club</span>
         </a>
         <nav aria-label="Site pages">
-          <a href="/news">News</a>
-          <a href="/events">Event archive</a>
+          {features.news !== false && <a href="/news">News</a>}
+          {features.eventArchive !== false && <a href="/events">Event archive</a>}
           <a href="/about">About</a>
           <a href="/policies">Policies</a>
           <a href="/#sessions">Sessions</a>
+          <a href={memberAppUrl ? memberWorkspaceLink(memberAppUrl, pilotClubId) : "/#club-portal"}>Member sign-in</a>
         </nav>
       </header>
       <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>

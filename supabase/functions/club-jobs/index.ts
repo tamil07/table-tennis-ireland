@@ -75,18 +75,17 @@ async function deliver(club: string, notice: Notice) {
     });
     return;
   }
-  const recipient = current.people.find((p) => p.id === n.to)!;
-  const { data: identity, error: identityError } =
-    await service().auth.admin.getUserById(recipient.id);
-  if (
-    identityError ||
-    !identity.user?.email_confirmed_at ||
-    identity.user.email !== recipient.email
-  ) {
-    await mutate(club, (s) => {
-      s.notices.find((x) => x.id === n.id)!.email = "suppressed";
-    });
-    return;
+  // Invitation outreach is the sole unregistered-address exception: eligibility
+  // above rechecks expiry, revocation and issuer access. It carries no member data.
+  const invitation = n.kind === "management_invitation" ? current.invitations?.find((i) => i.id === n.entity) : undefined;
+  const recipient = invitation ?? current.people.find((p) => p.id === n.to)!;
+  if (!invitation) {
+    const person = current.people.find((p) => p.id === n.to)!;
+    const { data: identity, error: identityError } = await service().auth.admin.getUserById(person.id);
+    if (identityError || !identity.user?.email_confirmed_at || identity.user.email !== person.email) {
+      await mutate(club, (s) => { s.notices.find((x) => x.id === n.id)!.email = "suppressed"; });
+      return;
+    }
   }
   const limit = Number(Deno.env.get("EMAIL_DAILY_LIMIT") ?? 90);
   const { data: reserved, error: budgetError } = await service().rpc(

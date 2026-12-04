@@ -1,5 +1,23 @@
 ## ADDED Requirements
 
+### Requirement: Runtime feature availability
+Access managers SHALL change audited club switches for news, public calendar, event archive, member sessions/hall, membership applications and the Google sign-in button. Missing switches SHALL mean enabled for historical stores. Disabling SHALL retain records and permit staff administration; closed applications SHALL reject self-service adult, junior and trial applications on the server. Booking SHALL retain its separate pause/history rules. Google visibility SHALL NOT configure an OAuth provider.
+
+#### Scenario: An application is paused after a page loads
+- **WHEN** a signed-in visitor submits a self-service application after management disables applications
+- **THEN** the authoritative command refuses it without creating a player or work item
+
+### Requirement: Email-bound management invitations
+Access managers SHALL invite an adult by email with explicit permissions and a seven-day expiry, revoke pending invitations and inspect their status. Acceptance SHALL require the current verified Auth email to match, explicit adult acceptance, and the issuer to retain access permission. An invitation link SHALL identify an invitation without serving as a bearer credential. Accepted permissions SHALL replace rather than silently union with existing grants; owner grants SHALL remain immutable. Invitation messages SHALL use the existing bounded delivery queue and contain no member data.
+
+#### Scenario: Invitation is forwarded or revoked
+- **WHEN** a different email account accepts, or the invitation expires, is revoked, was used, or its issuer loses access
+- **THEN** acceptance grants no new access
+
+#### Scenario: Unregistered invitee accepts
+- **WHEN** the invitee creates and verifies their own account, opens the club invitation and explicitly accepts as an adult
+- **THEN** one club profile and the selected current club permissions are committed atomically, without creating a paid membership
+
 ### Requirement: Shared authorized command service
 The website and app SHALL use the same authoritative club command service for operational mutations. The server SHALL derive identity from verified authentication, check current permissions/guardian links, validate domain rules and atomically commit a revision. Clients SHALL NOT choose an acting identity or upload authoritative state. Direct authenticated access to private command-store rows SHALL be denied.
 

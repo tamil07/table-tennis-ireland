@@ -1,6 +1,19 @@
 import { useEffect, useState } from "react";
 import { pilotClubId } from "@tti/domain";
+import type { ClubFeature } from "@tti/domain";
 import { liveMode } from "./club-client";
+// Home, routing, auth and published content share overlapping refreshes. Collapse
+// those requests without retaining a cached feature decision across minute polls.
+let publicRequest: { url: string; at: number; value: Promise<Published & Record<string, unknown>> } | undefined;
+function fetchPublished(url: string) {
+  if (!publicRequest || publicRequest.url !== url || Date.now() - publicRequest.at > 1000) {
+    publicRequest = { url, at: Date.now(), value: fetch(url, { cache: "no-store" }).then((response) => {
+      if (!response.ok) throw new Error("Published club unavailable");
+      return response.json();
+    }) };
+  }
+  return publicRequest.value;
+}
 type Published = {
   name: string;
   appUrl: string;
@@ -38,9 +51,7 @@ export function ClubPublished() {
     let active = true;
     const load = async () => {
       try {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error();
-        const data = await response.json();
+        const data = await fetchPublished(url);
         if (active) {
           setPublished(data);
           setError("");
@@ -123,6 +134,8 @@ const dublinDay = (ms: number) =>
 export function usePublishedClubStatus() {
   const [items, setItems] = useState<ClosureItem[]>([]);
   const [tableBookingsEnabled, setTableBookingsEnabled] = useState<boolean | null>(null);
+  const [features, setFeatures] = useState<Partial<Record<ClubFeature, boolean>>>({});
+  const [memberAppUrl, setMemberAppUrl] = useState<string | null>(null);
   const env = (import.meta as ImportMeta & { env: Record<string, string> }).env;
   const url = `${env.VITE_SUPABASE_URL}/functions/v1/club-public?club=${pilotClubId}`;
   useEffect(() => {
@@ -130,12 +143,17 @@ export function usePublishedClubStatus() {
     let active = true;
     const load = async () => {
       try {
-        const response = await fetch(url, { cache: "no-store" });
-        if (!response.ok) return;
-        const data = await response.json();
+        const data = await fetchPublished(url);
         if (active) {
-          setItems(data.closures ?? []);
+          setItems((data.closures ?? []) as ClosureItem[]);
           setTableBookingsEnabled(typeof data.tableBookingsEnabled === "boolean" ? data.tableBookingsEnabled : null);
+          setFeatures((data.features ?? {}) as Partial<Record<ClubFeature, boolean>>);
+          let address: string | null = null;
+          try {
+            const parsed = new URL(String(data.memberAppUrl));
+            if (parsed.protocol === "https:" && !parsed.username && !parsed.password && parsed.pathname === "/" && !parsed.search && !parsed.hash) address = parsed.origin;
+          } catch { /* Older/unconfigured backend retains the embedded workspace. */ }
+          setMemberAppUrl(address);
         }
       } catch {
         /* closures are optional on the home page */
@@ -148,7 +166,7 @@ export function usePublishedClubStatus() {
       clearInterval(timer);
     };
   }, []);
-  return { closures: items, tableBookingsEnabled };
+  return { closures: items, tableBookingsEnabled, features, memberAppUrl };
 }
 export function usePublishedClosures() {
   return usePublishedClubStatus().closures;

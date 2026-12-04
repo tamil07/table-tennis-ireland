@@ -23,9 +23,11 @@ function restore() {
 export function ClubAuth({
   onUser,
   returnTo = "#club-portal",
+  googleEnabled = true,
 }: {
   onUser: (id: string | null) => void;
   returnTo?: string;
+  googleEnabled?: boolean;
 }) {
   const [signedIn, setSignedIn] = useState(false),
     [mode, setMode] = useState("signin"),
@@ -227,7 +229,7 @@ export function ClubAuth({
         )}
         <button disabled={busy}>Continue</button>
       </form>
-      <button
+      {googleEnabled && <button
         disabled={busy}
         onClick={() =>
           void run(async () => {
@@ -244,7 +246,7 @@ export function ClubAuth({
         }
       >
         {signedIn ? "Link Google identity" : "Continue with Google"}
-      </button>
+      </button>}
       {signedIn && (
         <button
           disabled={busy}

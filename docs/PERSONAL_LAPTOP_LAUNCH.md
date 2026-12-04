@@ -1,5 +1,7 @@
 # Personal-laptop launch — no coding agent required
 
+Latest management/onboarding source: [MANAGEMENT_FEATURES.md](MANAGEMENT_FEATURES.md). Update backend and app before enabling app redirection; optional JSON additions require no new SQL migration or owner bootstrap. Hosted acceptance remains pending (OpenSpec section 30).
+
 For an existing deployment, begin with [START_HERE.md](START_HERE.md) and [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md). On 12 November both public website/app URLs showed live-mode sign-in screens and the website's public content request returned HTTP 200. Private operations, migrations, email/jobs and backups still require owner confirmation. The initial setup steps below apply only where still outstanding; do not recreate projects or owners because you changed laptops.
 
 Office Supabase database connections remain blocked. No hosted migration, private sign-in/write test or account change was performed from the office laptop during this review. Use a permitted personal connection for the account-required work.

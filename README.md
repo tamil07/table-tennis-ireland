@@ -1,5 +1,7 @@
 # TT Clubs Ireland
 
+**New membership/management workflows:** [how to use and release all six improvements](docs/MANAGEMENT_FEATURES.md): single application flow, public practice links, gated app navigation, focused membership editors, runtime feature switches, invitations and private contact preferences. Backend/app deployment and owner acceptance remain necessary.
+
 **Next owner action:** [test table bookings as admin and member](docs/TABLE_BOOKING_SETUP.md#next-action-admin-and-member-booking-test). The checklist starts with deployment prerequisites and explains both roles, expected results and how to record failures. Live owner testing remains pending.
 
 **Hit an undefined `.find` error?** The checklist includes recovery for the reproduced older-club-data compatibility bug: update the backend/client code and reload; do not reset the database or re-bootstrap the club. The original failing action still needs owner confirmation.
@@ -27,7 +29,7 @@ This repository contains two distinct products backed by one secure, club-scoped
 - **Club websites:** individually branded public websites and administration areas. Leeside is the first portfolio.
 - **National platform app:** a neutral installable web app where one person can participate in several clubs with one account.
 
-The repository supplies a shared operational workspace, authenticated API, private versioned club store, public feeds and scheduler/email source. Live mode is explicitly disabled while hosted setup is paused; interfaces currently use labelled synthetic data. Approved scope and acceptance scenarios live in [`openspec/changes/launch-cork-club-platform`](openspec/changes/launch-cork-club-platform), with precise remaining refinements in its task ledger.
+The repository supplies a shared operational workspace, authenticated API, private versioned club store, public feeds and scheduler/email source. Local defaults and browser tests use explicitly labelled synthetic data. Both hosted frontends were observed in live mode; current backend/app release and authenticated acceptance are recorded separately in DEPLOYMENT_STATUS.md. Approved scope and acceptance scenarios live in [`openspec/changes/launch-cork-club-platform`](openspec/changes/launch-cork-club-platform), with precise remaining refinements in its task ledger.
 
 ## Product model
 
@@ -130,7 +132,7 @@ stateDiagram-v2
 
 Try the **Book a place** section (`#booking`) in the Leeside website or Leeside platform demo. Choose a synthetic player/linked child, request a free place, then switch “Preview as” to “Club maintainer” to approve, move or release it. Four player places share a table for the whole session; each player can hold one active place. Maintainers can switch unoccupied tables between reservable, coaching, walk-in and closed. Changes stay in this browser; this is not real sign-in, shared inventory, attendance or email delivery.
 
-- Supplied live-service source: whole-session player-place requests from website/app, guardian-led children, current-permission approval, revision/uniqueness guards and queued email/in-app notices. Hosted concurrency and delivery acceptance remain required. This replaces the earlier hourly whole-table model. See [booking requirements](openspec/changes/launch-cork-club-platform/specs/booking-management/spec.md).
+- Supplied live-service source: whole-session player-place requests from website/app, guardian-led children, instant confirmation, waiting-list offers, current-permission staff tools and revision/uniqueness guards and queued email/in-app notices. Hosted concurrency and delivery acceptance remain required. This replaces the earlier hourly whole-table model. See [booking requirements](openspec/changes/launch-cork-club-platform/specs/booking-management/spec.md).
 - Recurring timetable definitions generate dated session occurrences.
 - Leeside starts with five weekly sessions; admins can add one-off events and bounded programmes such as seven-day camps.
 - Sessions can change or be cancelled without rewriting historical attendance.
@@ -292,7 +294,7 @@ Implemented and locally testable:
 
 - Shared player/guardian/management workspace in both frontends, with explicit synthetic/live modes.
 - Account forms, scoped role grants, editable membership types, manual periods/payments/trials and optional acknowledgements.
-- Sessions/camps, table/hall management, full-session player-place approval and independent attendance/reports.
+- Sessions/camps, table/hall management, full-session player-place confirmation/waiting offers and independent attendance/reports.
 - Singles/doubles/guest scoring, league/knockout events, review/disputes, private reflections and coach goals/sign-off.
 - Content publishing/public feeds, shared work, audit, privacy requests and approved retention source.
 - Authenticated Edge Functions, private per-club revision store, SQL CAS/uniqueness guards and scheduled notification/email source.

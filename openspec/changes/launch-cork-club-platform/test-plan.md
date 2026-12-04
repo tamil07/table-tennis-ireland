@@ -202,3 +202,24 @@ Developer checks use synthetic historical shapes in isolated unit/HTTP/PostgreSQ
 | C3 | Return a historical snapshot from an older backend or load a stored synthetic snapshot. | Client normalizes it without resetting storage or silently switching a live client to demo records. |
 | C4 | Supply malformed explicit holiday data, missing critical collections or a partial configured timetable in isolated fixtures. | Meaningful failure; no blank-data reconstruction, erased closure decisions or overwritten opening hours. |
 | C5 | Owner updates actual functions/clients, reloads and retries the original failing action once. | Record the action, deployment revision and success/error. This owner-only result is pending and is distinct from synthetic reproduction. |
+
+
+## Management and onboarding acceptance (4 December 2026)
+
+Local sources: management-workflows.test.ts; runtime/public/jobs HTTP integration suites; management-browser-check.mjs in both frontend browser workflows. Provider/account acceptance below is owner-run after deploying functions and both clients. Use synthetic test accounts, not real junior records; do not attach private exports to GitHub.
+
+| Case | Expected result |
+| --- | --- |
+| M1 New verified account opens a booking deep link | A single action opens Overview application; other areas contain no duplicate form |
+| M2 Adult submits once; parent adds junior from Overview | Submitted status and manual-assignment guidance; no duplicate application or paid membership; child needs current guardian/policies |
+| M3 Management creates/corrects/renews from focused membership areas | Period/type/person lists have independent editors; renewal preserves old dates/snapshot and switching areas preserves unsaved drafts |
+| M4 Applications disabled after visitor loaded a page | Stale API join/child/trial refused, no player/work duplicate; staff manual administration remains possible |
+| M5 News/calendar/archive/member sessions/Google controls toggled | Both clients update appropriate visibility, supported public feeds refuse disabled content, stored records/bookings remain; email sign-in still works |
+| M6 App readiness absent/false, then true after updated release | Embedded website workspace remains until confirmed; all member/Join/booking links then use configured safe HTTPS app origin and club/view; rollback restores embed |
+| M7 Access manager invites an unregistered adult | Pending seven-day invitation and bounded queue, no immediate account/grant/membership; authorized email contains no private member data |
+| M8 Wrong email / unverified email / forwarded link / expired or revoked invite | Acceptance refused; issuer access removed also refuses; revoked/expired queued outreach suppressed |
+| M9 Matching verified adult accepts, then management revokes role | Exactly invited permissions, one profile/no paid membership; repeated same request id harmless; subsequent revoked commands fail |
+| M10 Private alternate contacts and primary manual preference | Up to five valid contacts, no Auth/email redirect; family/membership-only projection; removing guardian link removes subsequent access |
+| M11 Two browsers website/app | Application, membership, flags and accepted/revoked grants share the authoritative club revision; no synthetic fallback |
+
+Record date, source/backend/frontend versions and actual mail result in docs/DEPLOYMENT_STATUS.md. Frontend Git publication alone does not pass M4/M7–M11.

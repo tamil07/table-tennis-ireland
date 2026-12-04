@@ -1,6 +1,7 @@
 import { load, service } from "../_shared/runtime.ts";
 import { atomFeed } from "../_shared/domain/atom-feed.ts";
 import { buildFeed } from "./calendar-feed.ts";
+import { clubFeatures, featureEnabled, localDay, memberAppAddress } from "../_shared/domain/operations.ts";
 const xml = (value: string) =>
   value
     .replaceAll("&", "&amp;")
@@ -30,11 +31,15 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
     const club = url.searchParams.get("club") ?? "";
     if (!/^[a-f0-9-]{36}$/.test(club)) throw new Error("Invalid club");
     const state = await load(club);
+    const features = Object.fromEntries(clubFeatures.map((feature) => [feature, featureEnabled(state, feature)]));
+    const format = url.searchParams.get("format");
+    if ((format === "ics" && !features.calendar) || (["rss", "atom"].includes(format ?? "") && !features.news))
+      return Response.json({ error: "This club feature is temporarily unavailable." }, { status: 404, headers: { ...headers, "cache-control": "no-store" } });
     const base =
       Deno.env.get("APP_URL") ??
       "https://table-tennis-ireland.ttclubsie.workers.dev";
     const pages = state.pages
-      .filter((p) => p.published)
+      .filter((p) => p.published && features.news)
       .slice(-100)
       .map((p) => ({
         id: p.id,
@@ -58,10 +63,10 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
       };
     };
     const sessions = state.sessions
-      .filter((s) => !s.cancelled && s.end > Date.now())
+      .filter((s) => features.calendar && !s.cancelled && s.end > Date.now())
       .map((s) => ({ id: s.id, title: s.label, start: s.start, end: s.end, date: s.date, venue: s.venue ?? null }));
     const events = state.events
-      .filter((e) =>
+      .filter((e) => ((e.date < localDay(Date.now()) || e.state === "completed") ? features.eventArchive : features.calendar) &&
         ["published", "in_progress", "completed", "cancelled"].includes(
           e.state,
         ),
@@ -133,7 +138,9 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
     return Response.json(
       {
         name: state.name,
-        appUrl: base,
+        appUrl: memberAppAddress(state) ?? base,
+        features,
+        memberAppUrl: memberAppAddress(state),
         tableBookingsEnabled: state.settings.tableBookingsEnabled !== false,
         plans: state.plans.filter((p) => p.active),
         closures: state.closures

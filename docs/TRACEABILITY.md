@@ -1,5 +1,7 @@
 # OpenSpec traceability
 
+Latest management/onboarding source: [MANAGEMENT_FEATURES.md](MANAGEMENT_FEATURES.md). Update backend and app before enabling app redirection; optional JSON additions require no new SQL migration or owner bootstrap. Hosted acceptance remains pending (OpenSpec section 30).
+
 Legacy-state compatibility (4 December): `operations.ts::upgradeClubState`, server `_shared/runtime.ts::load` and `club-client.ts` cover the original missing holiday collection without resetting records or writing on read. `state-compatibility.test.ts`, adapter tests and API/public/PostgreSQL integration fixtures cover historical input and malformed-data refusal. Specification: deployment-and-handover; tasks section 29. Owner retry remains separate from reproduction/source checks.
 
 4 December booking availability: `operations.ts` (`booking_settings`, shared session/closure policy and offer eligibility), `session-booking.ts` (pause enforcement and queue suppression), `ClubPortal.tsx`, `booking/BookingBoard.tsx`, `booking/RescheduleBookingForm.tsx`, `ClubPublished.tsx` and `club-public` implement the stored club-wide control. `booking-availability.test.ts`, existing API/public HTTP suites and the shared browser workflow cover the source. Owner operation/deployment instructions: [TABLE_BOOKING_SETUP.md](TABLE_BOOKING_SETUP.md). No new SQL migration is introduced by this optional JSON field; existing migration and hosted acceptance gates remain open.
@@ -13,7 +15,7 @@ The active architecture is the private `club_runtime` aggregate and command serv
 | `identity-and-access` | `packages/ui/src/ClubAuth.tsx`, `club-client.ts`, `packages/domain/src/operations.ts`, `routes.ts`, `club-api` | Verified auth, current grants/guardians, profile claim, My Clubs; provider/live acceptance pending |
 | `club-content` | `ClubPublished.tsx`, `ClubPortal.tsx`, `club-public`, `apps/club-web/src/App.tsx`, `styles.css`, `index.html`, `packages/domain/src/presentation.ts` | Plain-text CMS, JSON/RSS/ICS; modern responsive/dark-mode website with next-session card (17 Nov); Wix archive/media import partial |
 | `membership-management` | `operations.ts`, `ClubPortal.tsx` | Editable catalogue/manual periods/payments/trials; hosted mail/permission acceptance pending |
-| `booking-management` | `session-booking.ts`, `operations.ts`, `ClubPortal.tsx`, `202611080001_club_runtime.sql` | Full-session four-place inventory, approval/reschedule, hall/table settings, SQL CAS/uniqueness; hosted concurrency acceptance pending |
+| `booking-management` | `session-booking.ts`, `operations.ts`, `ClubPortal.tsx`, `202611080001_club_runtime.sql` | Full-session two-place inventory, instant confirmation/waiting offers/reschedule, hall/table settings, SQL CAS/uniqueness; hosted concurrency acceptance pending |
 | `member-communications` | `operations.ts`, `club-jobs`, `_shared/runtime.ts` | Recipient checks, leases/retry/idempotency, global budget; sender/cron/SMTP/live delivery pending |
 | `attendance-tracking` | `operations.ts`, `ClubPortal.tsx`, `club-api` | Direct/rotating QR/guardian attendance, absences, corrections/reports; venue acceptance pending, NFC parked |
 | `match-records` | `operations.ts`, `ClubPortal.tsx` | Validated scores, singles/doubles/guests, review/dispute/autoapproval, incomplete exclusion |
@@ -44,3 +46,6 @@ All capability files reviewed for delivery reconciliation on 7 November 2026. Se
 5. Run `openspec validate launch-cork-club-platform` and `npm run check` before merging.
 
 Presentation work (17 November): `packages/domain/src/presentation.test.ts` covers `nextWeeklySession` and `clubOverview`; `scripts/browser-smoke.mjs` (both frontends) covers the Overview tab, people search and the website mobile menu. Technical description: the "Presentation layer" section of `design.md` in the active OpenSpec change.
+
+
+4 December management source: operations.ts implements feature_settings, member_app_settings, invite_manager/revoke_invitation/accept_invitation and contacts with optional legacy-compatible JSON fields. routes.ts provides safe member links and Auth return handling. ClubPortal.tsx, ContactPreferences.tsx and public App/Pages/Route implement single application, focused editors and availability/navigation. club-public projects flags/safe release gate and filters feeds; club-jobs has the narrowly scoped invitation-outreach exception. management-workflows.test.ts adds nineteen domain cases; runtime/jobs/public suites and management-browser-check.mjs exercise real handlers and both synthetic clients. The real-PostgreSQL integration suite additionally checks new manager directory indexing, grant revocation and private contact persistence. Provider acceptance and app readiness are tasks 30.8.

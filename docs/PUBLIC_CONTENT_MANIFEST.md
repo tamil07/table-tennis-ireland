@@ -15,7 +15,7 @@ Source inventory dated 7 November 2026; implementation pointers reconciled 12 No
 | Wix Facebook link | Contact section | Existing public club link copied |
 | Wix Instagram link | Not rendered | Inventory points to Munster account; confirm intended association before displaying as Leeside's own |
 | Wix logo/photography | Not imported | Approved assets, photographer/child-image publication details, alt text and destination paths pending; abstract court illustration remains |
-| Supplied `Leeside Table Booking.html` | Shared `ClubPortal` in website/app (supersedes standalone `SessionBookingDemo`) | Adapted visual concept into React; Claude APIs replaced; approved four-place model supersedes source two-player slots; source supports synthetic and authenticated live adapters; hosted acceptance tracked separately |
+| Supplied `Leeside Table Booking.html` | Shared `ClubPortal` in website/app (supersedes standalone `SessionBookingDemo`) | Adapted visual concept into React; Claude APIs replaced; current board-approved two-place model with instant confirmation supersedes the earlier four-place proposal; source supports synthetic and authenticated live adapters; hosted acceptance tracked separately |
 | Local PDF files | No public destination | Preserve source files; inspect purpose/content before reuse. Conflicting timetable draft does not supersede owner-confirmed schedule |
 
 ## Completion rule

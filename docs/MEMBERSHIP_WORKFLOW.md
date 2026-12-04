@@ -1,5 +1,7 @@
 # Players, accounts and memberships
 
+Current navigation: applicants use **Overview** once; staff use **People & memberships → Player records / Membership periods / Membership types / Payments & trials**. See [the management guide](MANAGEMENT_FEATURES.md) for new invitations, contact preferences and feature switches.
+
 Updated 16 November 2026. These instructions describe the corrected source. They apply to the live site after the owner updates both the backend and frontends; a Git push alone does not establish deployment.
 
 ## What to create

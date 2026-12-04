@@ -1,5 +1,12 @@
 ## ADDED Requirements
 
+### Requirement: Discoverable practice and gated member app links
+The public website SHALL explain open-table practice and link to booking separately from coaching. Management SHALL configure a safe HTTPS member-app address and explicitly confirm readiness before the website replaces its embedded workspace with Member sign-in, Join and booking links to that address. Until confirmation, the embedded workspace SHALL remain available. Links SHALL carry the club and intended workspace view through authentication.
+
+#### Scenario: The app has not been updated
+- **WHEN** management has not confirmed the configured app is ready
+- **THEN** the website retains its working embedded workspace and booking entry point
+
 ### Requirement: Independent club websites
 The platform's long-term hosting scope SHALL be the national app and shared backend, not a generic club website service. During the pilot the existing Leeside website SHALL remain in this repository with its build target for at least one year of live operation. Separate website repositories SHALL be reviewed only after that period and when more than two clubs participate (three or more), with migration requiring a separate implementation decision. Future clubs MAY maintain their own website repositories/domains/hosting; onboarding SHALL NOT require a per-club app/backend copy or website folder here.
 

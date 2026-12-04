@@ -18,6 +18,9 @@ import {
   pilotClubId,
   represents,
   standings,
+  clubFeatures,
+  featureEnabled,
+  invitationAvailable,
 } from "@tti/domain";
 const HOLIDAY_YEARS = Array.from({ length: 10 }, (_, i) => 2026 + i);
 import type {
@@ -29,6 +32,8 @@ import { ClubAuth } from "./ClubAuth";
 import { BookingBoard } from "./booking/BookingBoard";
 import { RescheduleBookingForm } from "./booking/RescheduleBookingForm";
 import { AskProvider, useAsk } from "./AskDialog";
+import { ContactPreferences } from "./ContactPreferences";
+import { usePublishedClubStatus } from "./ClubPublished";
 import {
   liveMode,
   readClub,
@@ -307,6 +312,10 @@ function ClubPortalContent({
   club?: string;
 }) {
   const { ask, confirmAction } = useAsk();
+  const publishedStatus = usePublishedClubStatus();
+  const [invitationId, setInvitationId] = useState(scan.get("invite") ?? "");
+  const [membershipArea, setMembershipArea] = useState("people");
+  const [periodQuery, setPeriodQuery] = useState("");
   const [holidayYear, setHolidayYear] = useState(2026),
     [club, setClub] = useState(scan.get("club") ?? initialClub),
     [clubs, setClubs] = useState<
@@ -387,6 +396,8 @@ function ClubPortalContent({
         setTab(view);
       if (params.get("event")) setEventFilter(params.get("event")!);
       if (params.get("club")) setClub(params.get("club")!);
+      if (params.get("invite")) setInvitationId(params.get("invite")!);
+      if (view) document.getElementById("club-portal")?.scrollIntoView({ block: "start" });
       if (!params.get("code")) return;
       setAttendanceCode(params.get("code")!);
       setSessionId(params.get("session") ?? "");
@@ -497,6 +508,7 @@ function ClubPortalContent({
           setMembershipMode("new");
         }
       }
+      if (type === "accept_invitation") setInvitationId("");
       if (result.qr) {
         const url = `${location.origin}${location.pathname}#club=${club}&session=${data.session}&code=${result.qr}`;
         setQrImage(await QRCode.toDataURL(url, { width: 320, margin: 2 }));
@@ -604,7 +616,7 @@ function ClubPortalContent({
     ["Play", [
       ["booking", "Table bookings", true],
       ["attendance", "Attendance", can("attendance") || can("coach") || family.length > 0],
-      ["sessions", "Sessions & hall", true],
+      ["sessions", "Sessions & hall", !state || featureEnabled(state, "sessions") || can("events") || can("coach")],
       ["timetable", "Timetable", can("events") || can("coach")],
     ]],
     ["People", [
@@ -630,6 +642,7 @@ function ClubPortalContent({
     ["communications", "Inbox"],
   ].slice(0, 4) as [string, string][];
   const overview = state && actor ? clubOverview(state, actor, now) : null;
+  const needsApplication = Boolean(state && actor && (!state.people.some((p) => p.id === actor) || state.people.find((p) => p.id === actor)?.status === "subscriber"));
   const report = state ? attendanceReport(state, dateFrom, dateTo) : null;
   const summary = state
     ? coachingSummary(state, eventFilter, dateFrom, dateTo, coachingPlayers)
@@ -686,7 +699,8 @@ function ClubPortalContent({
       )}
       <ClubAuth
         onUser={setActor}
-        returnTo={`#club=${club}&view=${tab}${eventFilter ? `&event=${encodeURIComponent(eventFilter)}` : ""}`}
+        googleEnabled={publishedStatus.features.google !== false}
+        returnTo={`#club=${club}&view=${tab}${eventFilter ? `&event=${encodeURIComponent(eventFilter)}` : ""}${invitationId ? `&invite=${encodeURIComponent(invitationId)}` : ""}`}
       />
       {liveMode && (
         <form
@@ -855,9 +869,9 @@ function ClubPortalContent({
                 </select>
               </label>
             )}
-          {(!state.people.some((p) => p.id === actor) ||
-            state.people.find((p) => p.id === actor)?.status ===
-              "subscriber") &&
+          {needsApplication && tab !== "overview" && <p className="ops-notice">Apply once before using player services. <button onClick={() => setTab("overview")}>Open club application</button></p>}
+          {needsApplication && tab === "overview" && !featureEnabled(state, "applications") && <p role="status">Club applications are temporarily paused. Contact management; existing memberships are unchanged.</p>}
+          {needsApplication && tab === "overview" && featureEnabled(state, "applications") &&
             form("Apply to join the club", "join", [
               ...nameFields(),
               ...contactFields(),
@@ -887,11 +901,21 @@ function ClubPortalContent({
           <div className="h-16 md:hidden" aria-hidden="true" />
           {tab === "overview" && overview && (
             <div className="ops-overview">
+              {invitationId && <article>
+                <h3>Management invitation</h3>
+                <p>Accept only if expected. Sign in using the invited email address. No paid membership is created.</p>
+                {form("Accept management invitation", "accept_invitation", [
+                  ...nameFields(state.people.find((p) => p.id === actor)),
+                  { key: "adult", label: "I am an adult accepting management responsibilities", type: "checkbox" },
+                  { key: "consent", label: "I accept the published club privacy policy", type: "checkbox" },
+                ], (d) => ({ ...d, invitation: invitationId }))}
+                <button onClick={() => setInvitationId("")}>Dismiss invitation</button>
+              </article>}
               {state && family.length > 0 && (
                 <section className="mb-5 rounded-[14px] border border-ops-line bg-white p-5" aria-labelledby="my-membership">
                   <h3 id="my-membership">Your membership</h3>
                   {state.memberships.filter((m) => m.status !== "cancelled" && family.some((p) => p.id === m.player)).length === 0 && (
-                    <p className="text-ops-muted">No membership yet. Apply to join the club, and management will set it up.</p>
+                    <p className="text-ops-muted">Your club profile is registered. Management will review your application and assign or renew membership manually after agreeing dates and payment with you. You do not need to apply again.</p>
                   )}
                   {state.memberships
                     .filter((m) => m.status !== "cancelled" && family.some((p) => p.id === m.player))
@@ -902,9 +926,23 @@ function ClubPortalContent({
                     ))}
                 </section>
               )}
+              {state.people.find((p) => p.id === actor)?.status === "pending" && <p className="ops-notice">Application submitted. You can add your child below; membership approval and dates are managed by the club.</p>}
+              {!needsApplication && family.length > 0 && <section aria-label="Your family and contacts">
+                {featureEnabled(state, "applications") && form("Add a junior player (your child)", "child", [
+                  ...nameFields(), { key: "dateOfBirth", label: "Date of birth (required for a junior)", type: "date" },
+                  { key: "consent", label: "I am the responsible guardian and accept the published club policy", type: "checkbox" },
+                ])}
+                {form("Update your contact profile", "profile", [
+                  { key: "player", label: "Your account", options: [[actor, title(actor)]], value: actor },
+                  ...nameFields(state.people.find((p) => p.id === actor)), ...contactFields(state.people.find((p) => p.id === actor)),
+                  { key: "marketing", label: "Optional event invitation consent", type: "checkbox", value: state.people.find((p) => p.id === actor)?.marketing },
+                ])}
+                {family.map((p) => <ContactPreferences key={`${p.id}:${JSON.stringify(p.alternateContacts)}:${p.primaryContact}`} person={p} busy={busy} save={(data) => act("contacts", data)} />)}
+                {featureEnabled(state, "applications") && form("Register a trial", "trial", [playerField()])}
+              </section>}
               <h3>Today at a glance</h3>
               <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(210px,1fr))]">
-                {overview.items.map((item) => (
+                {overview.items.filter((item) => item.key !== "sessions" || featureEnabled(state, "sessions") || can("events") || can("coach")).map((item) => (
                   <button
                     key={item.key}
                     className="grid content-start gap-1 rounded-[14px] border border-ops-line bg-white p-[18px] text-left shadow-[0_6px_20px_rgba(20,45,37,0.05)]"
@@ -936,8 +974,12 @@ function ClubPortalContent({
             </div>
           )}
           {tab === "people" && (
+            <section aria-label="Membership administration">
+            <nav aria-label="Membership areas" className="flex flex-wrap gap-2 mb-4">
+              {[["people", "Player records"], ["periods", "Membership periods"], ["types", "Membership types"], ["payments", "Payments & trials"]].map(([id, label]) => <button key={id} aria-pressed={membershipArea === id} onClick={() => setMembershipArea(id)}>{label}</button>)}
+            </nav>
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-              <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+              <article hidden={membershipArea !== "people"} style={membershipArea !== "people" ? { display: "none" } : undefined} className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                 <h3>Club people</h3>
                 <label className="my-2.5 max-w-[360px]">
                   Search people
@@ -990,41 +1032,12 @@ function ClubPortalContent({
                     )}
                   </div>
                 ))}
-                {form("Add a junior player (your child)", "child", [
-                  ...nameFields(),
-                  {
-                    key: "dateOfBirth",
-                    label: "Date of birth (required for a junior)",
-                    type: "date",
-                  },
-                  {
-                    key: "consent",
-                    label:
-                      "I am the responsible guardian and accept the published club policy",
-                    type: "checkbox",
-                  },
-                ])}
-                {form("Update your contact profile", "profile", [
-                  {
-                    key: "player",
-                    label: "Your account",
-                    options: [[actor, title(actor)]],
-                    value: actor,
-                  },
-                  ...nameFields(state.people.find((p) => p.id === actor)),
-                  ...contactFields(state.people.find((p) => p.id === actor)),
-                  {
-                    key: "marketing",
-                    label: "Optional event invitation consent",
-                    type: "checkbox",
-                    value: state.people.find((p) => p.id === actor)?.marketing,
-                  },
-                ])}
-                {form("Register a trial", "trial", [playerField()])}
               </article>
-              <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+              <article hidden={membershipArea !== "periods"} style={membershipArea !== "periods" ? { display: "none" } : { gridColumn: "1 / -1" }} className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                 <h3>Membership periods</h3>
-                {state.memberships.map((m) => (
+                <div className="membership-detail-layout"><section aria-label="Membership period list">
+                <label>Find membership periods<input type="search" value={periodQuery} onChange={(e) => setPeriodQuery(e.target.value)} placeholder="Player, type or dates" /></label>
+                {state.memberships.filter((m) => `${title(m.player)} ${m.snapshot?.name ?? "Trial"} ${m.start} ${m.end}`.toLowerCase().includes(periodQuery.trim().toLowerCase())).map((m) => (
                   <div className="ops-row mb-0 flex flex-wrap items-center gap-2 border-b border-ops-line py-3.5" key={m.id}>
                     <div className="min-w-0 flex-[1_1_170px]">
                       <strong>{title(m.player)}</strong>
@@ -1060,6 +1073,7 @@ function ClubPortalContent({
                     )}
                   </div>
                 ))}
+                </section><section aria-label="Membership period editor">
                 {can("membership") &&
                   form(
                     membershipMode === "correct"
@@ -1215,10 +1229,12 @@ function ClubPortalContent({
                     )}
                   </>
                 )}
+                </section></div>
               </article>
               {can("membership") && (
-                <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+                <article hidden={membershipArea !== "people"} style={membershipArea !== "people" ? { display: "none" } : undefined} className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                   <h3>Membership team</h3>
+                  {selectedPerson && <ContactPreferences key={`${selectedPerson.id}:${JSON.stringify(selectedPerson.alternateContacts)}:${selectedPerson.primaryContact}`} person={selectedPerson} busy={busy} save={(data) => act("contacts", data)} />}
                   <p>
                     This creates a club player record, not a login. Adults
                     register and verify their own account; management can link
@@ -1269,8 +1285,9 @@ function ClubPortalContent({
                 </article>
               )}
               {can("membership") && (
-                <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+                <article hidden={membershipArea !== "types"} style={membershipArea !== "types" ? { display: "none" } : { gridColumn: "1 / -1" }} className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                   <h3>Membership catalogue</h3>
+                  <div className="membership-detail-layout"><section aria-label="Membership type list">
                   {planEdit && (
                     <button disabled={busy} onClick={() => setPlanEdit("")}>
                       Cancel type editing / add new type
@@ -1304,6 +1321,7 @@ function ClubPortalContent({
                       </button>
                     </div>
                   ))}
+                  </section><section aria-label="Membership type editor">
                   {form(
                     "Create or edit membership type",
                     "plan",
@@ -1333,12 +1351,14 @@ function ClubPortalContent({
                       ...d,
                       price: Math.round(Number(d.price) * 100),
                       plan: selectedPlan?.id ?? "",
-                      active: true,
+                      active: selectedPlan?.active ?? true,
                     }),
                   )}
+                  </section></div>
                 </article>
               )}
             </div>
+            </section>
           )}
           {tab === "attendance" && (
             <label className="mb-5.5 grid w-full min-w-0 max-w-[600px] gap-1.5">
@@ -1595,7 +1615,8 @@ function ClubPortalContent({
               )}
             </>
           )}
-          {tab === "sessions" && !can("events") && state && (
+          {tab === "sessions" && !featureEnabled(state, "sessions") && !can("events") && !can("coach") && <p role="status">The member Sessions &amp; hall section is temporarily unavailable. Table bookings and existing attendance have separate controls.</p>}
+          {tab === "sessions" && !can("events") && state && featureEnabled(state, "sessions") && (
             <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
               <h3>Sessions and hall</h3>
               <p className="text-sm text-ops-muted">Upcoming sessions. Closed dates are shown as closed. Book a table in Table bookings.</p>
@@ -1618,7 +1639,7 @@ function ClubPortalContent({
               )}
             </article>
           )}
-          {tab === "sessions" && (
+          {tab === "sessions" && (featureEnabled(state, "sessions") || can("events") || can("coach")) && (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                 <h3>Public holidays and closures</h3>
@@ -2519,7 +2540,7 @@ function ClubPortalContent({
               )}
             </div>
           )}
-          {tab === "people" && can("membership") && (
+          {tab === "people" && membershipArea === "people" && can("membership") && (
             <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
               {form(
                 "Link offline history to a verified account",
@@ -2868,7 +2889,7 @@ function ClubPortalContent({
               ])}
             </article>
           )}
-          {tab === "people" && can("membership") && (
+          {tab === "people" && membershipArea === "payments" && can("membership") && (
             <article className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
               <h3>Manual payments and trial extensions</h3>
               {form(
@@ -3276,6 +3297,31 @@ function ClubPortalContent({
                   <button disabled={busy || state.settings.tableBookingsEnabled === false} onClick={() => void act("booking_settings", { enabled: false })}>Pause table bookings</button>
                   <button className="btn-primary" disabled={busy} onClick={() => void act("booking_settings", { enabled: true })}>Enable table bookings</button>
                 </div>
+              </article>}
+              {can("access") && <article className="rounded-[14px] border border-ops-line bg-white p-5.5">
+                <h3>Club feature availability</h3>
+                <p>Changes apply to both clients after refresh and retain stored data. Google visibility does not configure the provider.</p>
+                {clubFeatures.map((feature) => <label key={feature} className="flex gap-2 my-3">
+                  <input type="checkbox" checked={featureEnabled(state, feature)} disabled={busy} onChange={(e) => void act("feature_settings", { feature, enabled: e.target.checked })} />
+                  {({ news: "News", calendar: "Public calendar", eventArchive: "Event archive", sessions: "Member sessions & hall", applications: "Membership applications", google: "Google sign-in button" })[feature]}
+                </label>)}
+                {form("Member app links", "member_app_settings", [
+                  { key: "url", label: "Member app HTTPS address", value: state.settings.memberAppUrl ?? "https://ttclubs-app.ttclubsie.workers.dev" },
+                  { key: "ready", label: "I have updated and tested the app and backend; send website members to the app", type: "checkbox", value: state.settings.memberAppReady === true },
+                ])}
+                <p>Leave readiness unchecked until the app has the current release. The website keeps its embedded workspace until then.</p>
+                {form("Invite a management team member", "invite_manager", [
+                  { key: "email", label: "Invited adult email", type: "email" },
+                  { key: "permissions", label: "Invitation permissions", options: choice([...permissions]), multiple: true },
+                ])}
+                <p>Invitations expire after seven days. The recipient uses their own verified account and accepts explicitly. Delivery requires the email service; the invitation link can also be shared manually.</p>
+                {(state.invitations ?? []).map((invitation) => <div key={invitation.id} className="ops-row">
+                  <p>{invitation.email} · {invitation.permissions.join(", ")} · {invitation.status}{invitation.status === "pending" && !invitationAvailable(state, invitation, now) ? " (expired or issuer access removed)" : ""} · expires {new Date(invitation.expires).toLocaleDateString("en-IE")}</p>
+                  {invitation.status === "pending" && <>
+                    <a href={`#club=${club}&view=overview&invite=${encodeURIComponent(invitation.id)}`}>Open invitation</a>
+                    <button disabled={busy} onClick={() => void act("revoke_invitation", { invitation: invitation.id })}>Revoke invitation</button>
+                  </>}
+                </div>)}
               </article>}
               <div className="ops-management-grid">
                 {can("access") && (

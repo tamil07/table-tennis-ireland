@@ -1,7 +1,14 @@
 ## ADDED Requirements
 
+### Requirement: Bounded management invitation outreach
+Management invitations SHALL be the explicit exception to existing-account transactional delivery: the system MAY send one permission invitation to the address supplied by an access manager before that address has an account. It SHALL contain only the club, offered roles, expiry and acceptance instructions, use the same provider budget, leases, retries and idempotency, and recheck revocation/expiry/issuer access before delivery. This outreach SHALL NOT verify the address or grant access. Acceptance SHALL require the matching verified Auth email. All other transactional mail SHALL retain current verified-account and guardian checks.
+
+#### Scenario: An invitation is revoked before the job runs
+- **WHEN** the delivery job processes the queued invitation
+- **THEN** it suppresses the message without making a provider request or granting permissions
+
 ### Requirement: Contact and delivery preferences
-The system SHALL keep sign-in identifiers, contact methods, verification state, notification consent, and delivery preferences distinct. The email-first pilot SHALL send transactional external messages only to verified email recipients; storing a mobile number SHALL NOT imply SMS consent or that SMS delivery is available.
+The system SHALL keep sign-in identifiers, contact methods, verification state, notification consent, and delivery preferences distinct. Except for the separately specified bounded management-invitation outreach, the email-first pilot SHALL send transactional external messages only to verified email recipients; storing a mobile number SHALL NOT imply SMS consent or that SMS delivery is available.
 
 #### Scenario: Member prefers mobile contact during email-first pilot
 - **WHEN** a member has a mobile number but no verified email and SMS delivery is not enabled

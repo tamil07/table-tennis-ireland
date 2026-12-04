@@ -115,4 +115,14 @@ export async function checkMembershipForms({ page, portal, form, save }) {
   await expect(
     (await form("Create membership period")).getByLabel("Player", { exact: true }),
   ).toHaveValue("");
+  // Editing a retired type must not silently reactivate it.
+  await form("Create or edit membership type");
+  const typeRow = portal.locator(".ops-row").filter({ hasText: "Synthetic QA type" }).filter({ has: page.getByRole("button", { name: "Edit type", exact: true }) });
+  await typeRow.getByRole("button", { name: "Retire", exact: true }).click();
+  await expect(typeRow).toContainText("retired");
+  await typeRow.getByRole("button", { name: "Edit type", exact: true }).click();
+  f = await form("Create or edit membership type");
+  await f.getByLabel("Name", { exact: true }).fill("Synthetic QA type edited");
+  await save(f);
+  await expect(typeRow).toContainText("retired");
 }

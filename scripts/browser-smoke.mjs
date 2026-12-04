@@ -6,6 +6,7 @@ import { expect as baseExpect } from "playwright/test";
 const expect = baseExpect.configure({ timeout: 10000 });
 import { mkdirSync } from "node:fs";
 import { checkMembershipForms } from "./membership-browser-check.mjs";
+import { checkManagementWorkflows } from "./management-browser-check.mjs";
 const BASE = Date.parse("2026-11-30T12:00:00Z");
 const DAY = 86_400_000;
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -88,6 +89,8 @@ try {
       .click();
   };
   const form = async (name) => {
+    const membershipArea = name === "Create or edit membership type" ? "Membership types" : ["Create membership period", "Correct membership period", "Renew membership period"].includes(name) ? "Membership periods" : name === "Add or edit a player" ? "Player records" : null;
+    if (membershipArea) await portal.getByRole("navigation", { name: "Membership areas" }).getByRole("button", { name: membershipArea, exact: true }).click();
     const target = portal.getByRole("form", { name, exact: true });
     if (!(await target.isVisible())) {
       await portal
@@ -664,6 +667,7 @@ try {
       page.getByRole("link", { name: "Back to the events list", exact: true }),
     ).toBeVisible();
   }
+  await checkManagementWorkflows({ page, appUrl, portal, tab, role, form, save, axe });
   assert.deepEqual(errors, []);
   console.log(
     "PASS: catalogue, instant guardian booking, staff cancellation, attendance/report, scoring, reflection privacy, opponent review, coaching aggregate and mobile layout.",

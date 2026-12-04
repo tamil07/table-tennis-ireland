@@ -18,6 +18,25 @@ Deno.test('public content and feeds exclude members, private notes and requester
     assert((await paused.json()).tableBookingsEnabled === false, 'Public pause status missing');
     state.settings.tableBookingsEnabled = true;
     assert((await (await fetch(statusUrl)).json()).tableBookingsEnabled === true, 'Public re-enable status missing');
+    const event = { name: 'Published event', session: '', external: true, format: 'round_robin' as const, teams: [], delegates: [], state: 'published' as const, bestOf: 5, winPoints: 2, lossPoints: 1, source: '' };
+    state.events.push({ ...event, id: 'past', date: new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10) }, { ...event, id: 'future', date: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10) });
+    state.settings.features = { calendar: false, eventArchive: true };
+    let independent = await (await fetch(statusUrl)).json();
+    assert(independent.events.length === 1 && independent.events[0].id === 'past', 'Archive wrongly depends on public-calendar availability');
+    state.settings.features = { calendar: true, eventArchive: false };
+    independent = await (await fetch(statusUrl)).json();
+    assert(independent.events.length === 1 && independent.events[0].id === 'future', 'Paused archive still exposed past published events');
+    state.settings.features = { news: false, calendar: false, eventArchive: false, applications: false };
+    state.settings.memberAppUrl = 'https://app.example.invalid';
+    state.settings.memberAppReady = false;
+    let projection = await (await fetch(statusUrl)).json();
+    assert(projection.features.news === false && projection.features.applications === false && projection.pages.length === 0 && projection.sessions.length === 0, 'Disabled public features still projected content');
+    assert(projection.memberAppUrl === null, 'Unconfirmed app release displaced embedded workspace');
+    for (const format of ['rss', 'atom', 'ics']) { const response = await fetch(`${statusUrl}&format=${format}`); assert(response.status === 404, 'Disabled feed remained available'); await response.text(); }
+    state.settings.memberAppReady = true;
+    projection = await (await fetch(statusUrl)).json();
+    assert(projection.memberAppUrl === 'https://app.example.invalid', 'Confirmed app link not projected');
+    assert(state.pages.length === 1 && state.sessions.length > 0, 'Feature toggle deleted data');
     const join = await fetch(`${endpoint}?join=LEESIDE`); assert((await join.json()).id === state.club, 'Join lookup missing');
     const invalid = await fetch(endpoint, { method: 'POST' }); assert(invalid.status === 405, 'Public endpoint accepted writes'); await invalid.text();
   } finally { await server.shutdown(); await fake.shutdown(); }

@@ -33,6 +33,27 @@ export const permissions = [
   "privacy",
 ] as const;
 export type Permission = (typeof permissions)[number];
+export const clubFeatures = ["news", "calendar", "eventArchive", "sessions", "applications", "google"] as const;
+export type ClubFeature = (typeof clubFeatures)[number];
+export type AlternateContact = { id: string; label: string; kind: "email" | "mobile"; value: string };
+export type ManagementInvitation = {
+  id: string; email: string; permissions: Permission[]; issuer: string;
+  created: number; expires: number; status: "pending" | "accepted" | "revoked"; acceptedBy?: string;
+};
+export function featureEnabled(s: ClubState, feature: ClubFeature) {
+  return s.settings.features?.[feature] !== false;
+}
+export function memberAppAddress(s: ClubState): string | null {
+  if (s.settings.memberAppReady !== true || !s.settings.memberAppUrl) return null;
+  try {
+    const url = new URL(s.settings.memberAppUrl);
+    if (url.protocol === "https:" && !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash) return url.origin;
+  } catch { /* Invalid/old configuration must retain embedded navigation. */ }
+  return null;
+}
+export function invitationAvailable(s: ClubState, invitation: ManagementInvitation, now: number) {
+  return invitation.status === "pending" && invitation.expires > now && may(s, invitation.issuer, "access");
+}
 export type Person = {
   id: string;
   name: string;
@@ -53,6 +74,9 @@ export type Person = {
   consentBy?: string;
   accountLinked?: boolean;
   trialStartedAt?: string;
+  alternateContacts?: AlternateContact[];
+  /** Manual follow-up preference; never changes the verified Auth delivery address. */
+  primaryContact?: string;
 };
 export type Plan = {
   id: string;
@@ -197,6 +221,7 @@ export interface ClubState {
   version: number;
   people: Person[];
   grants: Record<string, Permission[]>;
+  invitations?: ManagementInvitation[];
   plans: Plan[];
   memberships: Membership[];
   payments: {
@@ -232,6 +257,9 @@ export interface ClubState {
     event: string;
   }[];
   settings: {
+    features?: Partial<Record<ClubFeature, boolean>>;
+    memberAppUrl?: string;
+    memberAppReady?: boolean;
     tableBookingsEnabled?: boolean;
     trialMonths: number;
     holdMinutes: number;
@@ -365,6 +393,14 @@ export function upgradeClubState(value: unknown): ClubState {
     requireValue(Array.isArray(state[field]), `Saved club data has invalid ${field}. No records have been reset; check the backend/data version.`);
   requireValue(record(state.grants) && record(state.settings) && Array.isArray(state.settings.reminders),
     "Saved club settings or permissions are incomplete. No records have been reset.");
+  requireValue(state.invitations === undefined || Array.isArray(state.invitations), "Saved invitations are invalid. No invitations have been reset.");
+  for (const invitation of state.invitations ?? [])
+    requireValue(record(invitation) && typeof invitation.id === "string" && typeof invitation.email === "string" && typeof invitation.issuer === "string" && Array.isArray(invitation.permissions) && invitation.permissions.every((p) => permissions.includes(p)) && Number.isFinite(invitation.created) && Number.isFinite(invitation.expires) && ["pending", "accepted", "revoked"].includes(invitation.status), "Saved management invitation has an unsupported format. No data has been reset.");
+  requireValue(state.settings.features === undefined || (record(state.settings.features) && Object.entries(state.settings.features).every(([key, enabled]) => clubFeatures.includes(key as ClubFeature) && typeof enabled === "boolean")), "Saved feature switches are invalid.");
+  for (const p of state.people) {
+    requireValue(record(p), "Saved person data is invalid.");
+    requireValue(p.alternateContacts === undefined || (Array.isArray(p.alternateContacts) && p.alternateContacts.every((contact) => record(contact) && typeof contact.id === "string" && typeof contact.label === "string" && typeof contact.value === "string" && ["email", "mobile"].includes(contact.kind))), "Saved alternate contacts are invalid. No data has been reset.");
+  }
   requireValue(record(state.board) && record(state.board.tables) && Array.isArray(state.board.requests),
     "Saved club booking inventory is incomplete. No reservations have been reset.");
   requireValue(state.publicHolidays === undefined || Array.isArray(state.publicHolidays),
@@ -973,6 +1009,10 @@ export function coachingSummary(
   };
 }
 export function notificationEligible(s: ClubState, n: Notice, now: number) {
+  if (n.kind === "management_invitation") {
+    const invitation = s.invitations?.find((i) => i.id === n.entity);
+    return Boolean(invitation && n.to === `invite:${invitation.id}` && invitationAvailable(s, invitation, now));
+  }
   const p = s.people.find((p) => p.id === n.to);
   if (
     !p ||
@@ -1065,8 +1105,14 @@ export function notificationEligible(s: ClubState, n: Notice, now: number) {
   return true;
 }
 export function notificationText(s: ClubState, n: Notice, appUrl: string) {
-  const link = new URL(appUrl);
+  const link = new URL(memberAppAddress(s) ?? appUrl);
   link.hash = "club-portal";
+  if (n.kind === "management_invitation") {
+    const invitation = s.invitations?.find((i) => i.id === n.entity);
+    requireValue(invitation, "Invitation unavailable.");
+    link.hash = new URLSearchParams({ club: s.club, view: "overview", invite: invitation.id }).toString();
+    return `${s.name}\n\nYou have been invited to help manage this club with these permissions: ${invitation.permissions.join(", ")}.\n\nCreate or sign in to your own account using this email address, verify it, and explicitly accept: ${link}\n\nExpires ${new Date(invitation.expires).toISOString()}. This link alone grants no access. Contact the club if unexpected.`;
+  }
   const details: string[] = [s.name, n.subject];
   if (n.kind === "attendance_digest") {
     const report = attendanceReport(s, n.entity, n.entity);
@@ -1564,10 +1610,88 @@ export function applyClubCommand(
       "Select yourself or an actively linked child.",
     );
   const auditBefore = structuredClone(s);
-  if (!["join", "subscribe", "jobs"].includes(command.type))
+  if (!["join", "subscribe", "jobs", "accept_invitation"].includes(command.type))
     person(s, actor.id);
   switch (command.type) {
+    case "feature_settings": {
+      permit("access");
+      const feature = text(d, "feature") as ClubFeature;
+      requireValue(clubFeatures.includes(feature) && typeof d.enabled === "boolean", "Choose a valid feature and availability.");
+      s.settings.features = { ...s.settings.features, [feature]: d.enabled };
+      break;
+    }
+    case "member_app_settings": {
+      permit("access");
+      const address = text(d, "url", 500);
+      let url: URL;
+      try { url = new URL(address); } catch { throw new Error("Use an HTTPS app address."); }
+      requireValue(url.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash && url.pathname === "/", "Use an HTTPS app origin without credentials, path or query.");
+      requireValue(typeof d.ready === "boolean", "Confirm app readiness explicitly.");
+      s.settings.memberAppUrl = url.origin;
+      s.settings.memberAppReady = d.ready;
+      break;
+    }
+    case "invite_manager": {
+      permit("access");
+      const email = nonempty(d, "email", 254).toLowerCase();
+      requireValue(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), "Enter a valid invitation email.");
+      const selected = [...new Set(list(d, "permissions"))];
+      requireValue(selected.length > 0 && selected.every((p) => permissions.includes(p as Permission)), "Select valid management permissions.");
+      s.invitations ??= [];
+      requireValue(!s.invitations.some((i) => i.email === email && invitationAvailable(s, i, now)), "A pending invitation already exists for this email. Revoke it before replacing it.");
+      requireValue(s.invitations.filter((i) => i.created > now - 86400000).length < 20, "Daily invitation limit reached.");
+      s.invitations.push({ id, email, permissions: selected as Permission[], issuer: actor.id, created: now, expires: now + 7 * 86400000, status: "pending" });
+      notice(s, `invite:${id}`, "management_invitation", "Invitation to help manage your table tennis club", id, now, `management-invite:${id}`);
+      break;
+    }
+    case "revoke_invitation": {
+      permit("access");
+      const invitation = s.invitations?.find((i) => i.id === d.invitation);
+      requireValue(invitation?.status === "pending", "Pending invitation not found.");
+      invitation.status = "revoked";
+      break;
+    }
+    case "accept_invitation": {
+      const invitation = s.invitations?.find((i) => i.id === d.invitation);
+      requireValue(invitation && invitationAvailable(s, invitation, now), "Invitation expired, used, revoked or issuer no longer authorized.");
+      requireValue((actor.emailVerified ?? actor.verified) && actor.email && actor.email.toLowerCase() === invitation.email, "Sign in with the invitation's verified email address.");
+      requireValue(actor.id !== s.owner, "The platform owner cannot be changed here.");
+      requireValue(d.adult === true && d.consent === true && s.settings.privacy && s.settings.policy, "Adult acceptance and the published club privacy policy are required.");
+      let target = s.people.find((p) => p.id === actor.id);
+      requireValue(!target?.junior && target?.status !== "left", "Management access requires an eligible adult.");
+      if (!target) {
+        target = { id: actor.id, ...namePartsFrom(d), email: actor.email, emailVerified: true, mobile: "", junior: false, guardians: [], status: "pending", marketing: false, accountLinked: true, consentAt: new Date(now).toISOString(), consentBy: actor.id };
+        s.people.push(target);
+      }
+      target.email = actor.email;
+      target.emailVerified = true;
+      target.accountLinked = true;
+      s.grants[actor.id] = [...invitation.permissions];
+      invitation.status = "accepted";
+      invitation.acceptedBy = actor.id;
+      break;
+    }
+    case "contacts": {
+      const target = person(s, text(d, "player"));
+      if (!may(s, actor.id, "membership")) own(target.id);
+      requireValue(Array.isArray(d.contacts) && d.contacts.length <= 5, "Use up to five alternate contacts.");
+      const contacts = d.contacts.map((item: unknown) => {
+        requireValue(item && typeof item === "object" && !Array.isArray(item), "Invalid contact.");
+        const row = item as Record<string, unknown>;
+        const key = nonempty(row, "id", 80), label = nonempty(row, "label", 80), kind = text(row, "kind"), value = nonempty(row, "value", 254);
+        requireValue(!["email", "mobile"].includes(key) && /^[a-zA-Z0-9:_-]+$/.test(key), "Use a distinct contact identifier.");
+        requireValue(kind === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) : kind === "mobile" && /^\+[1-9]\d{6,14}$/.test(value), "Use a valid email or international mobile (+ country code).");
+        return { id: key, label, kind: kind as "email" | "mobile", value };
+      });
+      requireValue(new Set(contacts.map((c) => c.id)).size === contacts.length, "Duplicate contact identifiers.");
+      const primary = text(d, "primary");
+      requireValue(primary === "email" ? Boolean(target.email) : primary === "mobile" ? Boolean(target.mobile) : contacts.some((c) => c.id === primary), "Select an available primary contact.");
+      target.alternateContacts = contacts;
+      target.primaryContact = primary;
+      break;
+    }
     case "join": {
+      requireValue(featureEnabled(s, "applications"), "Club applications are temporarily paused. Contact management.");
       const existing = s.people.find((p) => p.id === actor.id);
       requireValue(
         !existing || existing.status === "subscriber",
@@ -1742,6 +1866,7 @@ export function applyClubCommand(
       break;
     }
     case "child": {
+      requireValue(featureEnabled(s, "applications") || may(s, actor.id, "membership"), "Club applications are temporarily paused. Contact management.");
       requireValue(
         !s.people.some((p) => p.id === id),
         "Player identifier already exists.",
@@ -2053,6 +2178,7 @@ export function applyClubCommand(
       break;
     }
     case "trial": {
+      requireValue(featureEnabled(s, "applications") || may(s, actor.id, "membership"), "Club applications are temporarily paused. Contact management.");
       const player = text(d, "player");
       own(player);
       requireValue(
@@ -3541,6 +3667,8 @@ export function clubView(state: ClubState, actor: string): ClubState {
             email: "",
             emailVerified: false,
             mobile: "",
+            alternateContacts: undefined,
+            primaryContact: undefined,
             guardians: [],
             marketing: false,
             accountLinked: undefined,
@@ -3552,6 +3680,7 @@ export function clubView(state: ClubState, actor: string): ClubState {
   s.grants = may(s, actor, "access")
     ? s.grants
     : { [actor]: s.grants[actor] ?? [] };
+  s.invitations = may(s, actor, "access") ? s.invitations : [];
   s.memberships = s.memberships.filter((m) => membership || family(m.player));
   s.payments = s.payments.filter((p) =>
     s.memberships.some((m) => m.id === p.membership),
@@ -3623,6 +3752,7 @@ export function clubView(state: ClubState, actor: string): ClubState {
           ([key]) =>
             ![
               "challenges",
+              ...(!may(s, actor, "access") ? ["invitations"] : []),
               ...(!coach ? ["notes", "reflections", "assessments"] : []),
               ...(!membership ? ["people", "memberships", "payments"] : []),
               ...(!may(s, actor, "booking") ? ["board"] : []),
