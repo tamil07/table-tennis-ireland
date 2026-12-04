@@ -1,5 +1,11 @@
 # Deployment status and owner follow-up
 
+## Cork footer release — 4 December 2026
+
+Implementation **e961fe4** is pushed to main. Its [Cloudflare website build](https://dash.cloudflare.com/6502a73494f4ee7107b36c620ee76471/workers/services/view/table-tennis-ireland/production/builds/c81bba9b-b79e-469c-9a1c-174dc3cf8455) succeeded. Anonymous phone-width browser checks returned HTTP 200 on `/` and `/news`; served asset `index-wjTFoCqB.js` renders the Cork strip at the footer's bottom edge and the "Cork, Ireland" label, with no Cork strip under the header. No backend/account/migration change was made. This does not resolve booking backend and migration tasks 23.15/24.9.
+
+Local Node 22 checks passed: 158 unit tests, 20 setup/helper tests, all type checks and both builds. Thirty local synthetic page/width/colour-scheme checks passed and footer screenshots were reviewed. GitHub check/database/edge jobs passed, but the browser job exposed an existing dark-mode selected-navigation contrast failure also seen on f37e57a. A follow-up changes selected text from fixed white to the existing on-primary token; local home light/dark accessibility checks then passed. The full browser rerun subsequently stopped at its stale exact "Table booking" selector (the UI now says "Table bookings"); it is not reported green. Follow-up tasks 27.5–27.6 track the boundary. Gmail-alias test instructions are in [MEMBERSHIP_WORKFLOW.md](MEMBERSHIP_WORKFLOW.md#testing-with-one-gmail-inbox); no test account or real email was created/sent by this agent.
+
 This is the non-secret status record shared between laptops. Update outcomes here after provider checks; keep credentials and member records in private storage. Source implementation and full remaining product scope live in [OpenSpec status](../openspec/changes/launch-cork-club-platform/implementation-status.md) and [tasks](../openspec/changes/launch-cork-club-platform/tasks.md).
 
 ## Membership correction — 16 November 2026

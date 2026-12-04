@@ -427,4 +427,10 @@ Owner decision: a club can turn features on and off without a code change. Speci
 - [x] 27.1 Record the owner's decision: Irish tricolour retains its positions; move the Cork red-and-white strip from below the header to the bottom edge of the public footer, with "Cork, Ireland" near the club address
 - [x] 27.2 Move `.corkbar` in `apps/club-web/src/App.tsx` and `Pages.tsx` to the end of each footer and add the location label; preserve the club crest and national app identity
 - [x] 27.3 Review phone/desktop screenshots, wrapping and decorative strip semantics; 30 synthetic Playwright combinations across home/news/about/policies/events, light/dark mode and 1440/390/360 px passed, with existing navigation/anchors preserved
-- [ ] 27.4 Verify the website build and served assets after implementation; local type/tests/builds passed, provider publication remains to verify and does not complete the pending booking backend/migration work
+- [x] 27.4 Verify the website build and served assets: e961fe4 Cloudflare build succeeded; anonymous `/` and `/news` phone checks return HTTP 200 and show the strip at the footer bottom with the Cork label (asset `index-wjTFoCqB.js`); this does not complete pending booking backend/migration work
+- [x] 27.5 Correct the pre-existing CI dark-mode navigation contrast failure by using the existing on-primary foreground token for selected sidebar/mobile navigation, rather than fixed white; local home light/dark accessibility rerun passed
+- [ ] 27.6 Reconcile the pre-existing browser workflow with the current navigation labels/role visibility: the rerun stops at the old exact "Table booking" label while the interface says "Table bookings"; full browser suite remains unverified beyond that point
+
+## Onboarding usability follow-up — 4 December 2026
+
+- [ ] 25.27 A newly signed-in account currently sees the same club application form on every workspace tab, because it sits outside tab panels. Consolidate this into a clear join-first experience with a single application entry, explain subsequent management assignment of membership and retain all server-side permission/privacy checks. The current repeated form is not multiple applications; no onboarding behavior change was included with the footer fix.

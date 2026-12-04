@@ -799,7 +799,7 @@ function ClubPortalContent({
               <button
                 key={id}
                 type="button"
-                className="rounded-[9px] border-0 bg-transparent px-3 py-2.5 text-left font-semibold text-ops-ink hover:bg-ops-soft aria-pressed:bg-ops-primary aria-pressed:text-white"
+                className="rounded-[9px] border-0 bg-transparent px-3 py-2.5 text-left font-semibold text-ops-ink hover:bg-ops-soft aria-pressed:bg-ops-primary aria-pressed:text-on-primary"
                 aria-pressed={tab === id}
                 onClick={() => {
                   setTab(id);
@@ -880,7 +880,7 @@ function ClubPortalContent({
             ])}
           <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-30 grid grid-flow-col auto-cols-fr border-t border-ops-line bg-white pb-[env(safe-area-inset-bottom,0px)] md:hidden">
             {quick.map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={tab === id} className="py-2.5 text-xs font-semibold text-ops-ink aria-pressed:bg-ops-primary aria-pressed:text-white" onClick={() => { setTab(id); setMobileMenuOpen(false); }}>{label}</button>
+              <button key={id} type="button" aria-pressed={tab === id} className="py-2.5 text-xs font-semibold text-ops-ink aria-pressed:bg-ops-primary aria-pressed:text-on-primary" onClick={() => { setTab(id); setMobileMenuOpen(false); }}>{label}</button>
             ))}
             <button type="button" aria-expanded={mobileMenuOpen} className="py-2.5 text-xs font-semibold text-ops-ink" onClick={() => setMobileMenuOpen((open) => !open)}>More</button>
           </nav>

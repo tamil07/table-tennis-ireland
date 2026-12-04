@@ -21,6 +21,8 @@ Keep the owner in a normal browser profile and register the labelled test member
 
 Apply to Leeside as a TEST adult. From the owner profile, assign that applicant a test membership period instead of creating a second offline player for them. Confirm the new member has no management permissions, sees their own membership and can use the permitted member flows. Test renewal separately and confirm the earlier period remains. For a junior test, use a test guardian with a linked synthetic child; do not create an independent child email account. Email delivery and current backend acceptance still require the configured hosted services; an alias does not configure SMTP or bypass sending limits.
 
+Before a club profile exists, **Apply to join the club** currently appears on every workspace tab because it is a shared form outside those panels. Submit it once; it is not a separate application for each tab. After successful submission it should disappear. That creates the club profile; management still assigns membership separately. Improving this repeated onboarding placement is tracked in OpenSpec task 25.27.
+
 ## Management workflow
 
 1. Sign in using an individual account with current membership-management permission. Open **People & memberships** in the club workspace.
