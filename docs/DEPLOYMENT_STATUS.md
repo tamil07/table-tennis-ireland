@@ -1,5 +1,11 @@
 # Deployment status and owner follow-up
 
+## Reported undefined-find error — 4 December 2026
+
+The owner's exact triggering action is pending clarification. Source tests reproduced the error when enabling bookings against the original pilot JSON without `publicHolidays`. The new non-destructive compatibility layer supports that older shape across backend reads, domain rules and client responses; it preserves existing records/revision and never writes during reads. Malformed configured data is rejected rather than reset. Local checks passed 191 unit tests, 20 setup/helper tests, types/both builds and both complete synthetic browser/accessibility workflows; final backend/CI/publication evidence is recorded below after verification.
+
+Owner action: pull/deploy the corrected backend and separate app, reload the website and retry the original action before continuing [booking tests](TABLE_BOOKING_SETUP.md#next-action-admin-and-member-booking-test). No new migration/reset/bootstrap is needed for this fix. Existing booking-v2 migration acceptance is separate. No private hosted diagnosis or repair has been performed; if the same error remains, provide the section/button and sanitized error/log without credentials or member records.
+
 **Next owner action:** execute the [admin-and-member booking test checklist](TABLE_BOOKING_SETUP.md#next-action-admin-and-member-booking-test), beginning with its deployment/migration prerequisites. Status: pending owner execution. Record live outcomes here and update OpenSpec 28.9/28.10 only when verified; creating the checklist does not establish acceptance.
 
 ## Club-wide table booking switch — 4 December 2026

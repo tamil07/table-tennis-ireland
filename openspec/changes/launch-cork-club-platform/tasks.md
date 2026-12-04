@@ -449,3 +449,13 @@ Owner decision: a club can turn features on and off without a code change. Speci
 - [ ] 28.10 **Next owner action:** execute docs/TABLE_BOOKING_SETUP.md, "Next action: admin and member booking test", after its deployment prerequisites; complete the admin/member first-test sequence, record follow-up cases and non-secret live outcomes in DEPLOYMENT_STATUS.md. Checklist supplied; owner execution remains pending.
 
 Task 26's broader feature-switch plan remains open. This implemented booking switch deliberately retains the booking tab for viewing/cancelling existing reservations rather than hiding that history.
+
+## 29. Legacy saved-state undefined-find error (4 December 2026)
+
+- [x] 29.1 Reproduce the exact `.find` error with the historical club shape lacking `publicHolidays`; verify that the original constructor predates this field
+- [x] 29.2 Add one non-destructive shared upgrader at server, domain and client boundaries; preserve revision/records, never write on read and reject malformed critical/configured data rather than resetting it
+- [x] 29.3 Add thirteen domain and seven adapter cases plus API/public and real-PostgreSQL legacy-state regressions; historical JSON fixture data is synthetic, not an owner database export
+- [ ] 29.4 Finish full local/browser/CI verification and record source/website publication evidence
+- [ ] 29.5 Owner deploys the corrected backend/app and retries the original action; record the exact section/button and sanitized error/log if it persists. Triggering action requested but not yet supplied; synthetic reproduction is not private live diagnosis.
+
+Booking checklist 28.10 remains the next owner workflow after deploying the compatibility fix. This error does not authorize resetting hosted data, recreating the club or repeating bootstrap.

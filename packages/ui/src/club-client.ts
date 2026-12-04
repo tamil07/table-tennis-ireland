@@ -5,6 +5,7 @@ import {
   clubView,
   demoClub,
   personalExport,
+  upgradeClubState,
 } from "@tti/domain";
 import type { ClubState, ClubCommand } from "@tti/domain";
 const env = import.meta.env;
@@ -16,21 +17,18 @@ export const authClient =
     : null;
 const key = "tti-operations-synthetic-v1";
 function localState() {
+  let saved: string | null;
   try {
-    const parsed = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (
-      parsed?.schema === 1 &&
-      Array.isArray(parsed.people) &&
-      Array.isArray(parsed.challenges) &&
-      Array.isArray(parsed.closures) &&
-      Array.isArray(parsed.payments) &&
-      Array.isArray(parsed.eventDrafts)
-    )
-      return parsed as ClubState;
+    saved = localStorage.getItem(key);
   } catch {
     /* Blocked storage falls back to memory. */
+    return memory;
   }
-  return memory;
+  if (saved === null) return memory;
+  let parsed: unknown;
+  try { parsed = JSON.parse(saved); }
+  catch { throw new Error("Saved synthetic club data is invalid JSON. It has not been reset."); }
+  return upgradeClubState(parsed);
 }
 let memory = demoClub();
 const snapshots = new Map<string, ClubState>();
@@ -56,10 +54,11 @@ export async function readClub(
     throw new Error(
       "Cannot load club data. Check sign-in, function deployment and APP_ORIGINS.",
     );
-  if (data.error) throw new Error(data.error);
-  if (data.unchanged && cached) return cached;
-  snapshots.set(`${club}:${actor}`, data.state);
-  return data.state;
+  if (data?.error) throw new Error(data.error);
+  if (data?.unchanged && cached) return cached;
+  const state = upgradeClubState(data?.state);
+  snapshots.set(`${club}:${actor}`, state);
+  return state;
 }
 export async function readClubs(): Promise<
   { id: string; name: string; status?: string }[]
@@ -101,9 +100,10 @@ export async function sendClub(
       }
       throw new Error(message);
     }
-    if (data.error) throw new Error(data.error);
-    snapshots.set(`${club}:${actor}`, data.state);
-    return data;
+    if (data?.error) throw new Error(data.error);
+    const state = upgradeClubState(data?.state);
+    snapshots.set(`${club}:${actor}`, state);
+    return { ...data, state };
   }
   const before = localState();
   let qr: string | undefined;

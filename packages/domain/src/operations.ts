@@ -353,6 +353,30 @@ export function emptyClub(
     eventDrafts: [],
   };
 }
+/** Read compatibility only: never replace saved records or persist a read implicitly. */
+export function upgradeClubState(value: unknown): ClubState {
+  const record = (item: unknown) => item !== null && typeof item === "object" && !Array.isArray(item);
+  requireValue(record(value), "Saved club data is unavailable. Refresh and check the backend deployment.");
+  const state = value as ClubState;
+  requireValue(state.schema === 1 && typeof state.club === "string" && typeof state.owner === "string" && Number.isInteger(state.version),
+    "Saved club data has an unsupported format. No records have been reset.");
+  const collections = ["people", "plans", "memberships", "payments", "sessions", "attendance", "absences", "events", "matches", "reflections", "notes", "assessments", "notices", "work", "pages", "tags", "audit", "processed", "challenges", "closures", "eventDrafts"] as const;
+  for (const field of collections)
+    requireValue(Array.isArray(state[field]), `Saved club data has invalid ${field}. No records have been reset; check the backend/data version.`);
+  requireValue(record(state.grants) && record(state.settings) && Array.isArray(state.settings.reminders),
+    "Saved club settings or permissions are incomplete. No records have been reset.");
+  requireValue(record(state.board) && record(state.board.tables) && Array.isArray(state.board.requests),
+    "Saved club booking inventory is incomplete. No reservations have been reset.");
+  requireValue(state.publicHolidays === undefined || Array.isArray(state.publicHolidays),
+    "Saved club holiday data is invalid. No closure decisions have been reset.");
+  requireValue(state.timetable === undefined || (record(state.timetable) && Array.isArray(state.timetable.weekly) && Array.isArray(state.timetable.overrides)),
+    "Saved club timetable is incomplete. No opening hours have been reset.");
+  requireValue(state.timetableLog === undefined || Array.isArray(state.timetableLog),
+    "Saved club timetable history is invalid. No history has been reset.");
+  // This collection did not exist in the original pilot state. Preserve all other values and revision.
+  return state.publicHolidays === undefined ? { ...state, publicHolidays: [] } : state;
+}
+
 export function may(state: ClubState, actor: string, permission: Permission) {
   return (
     actor === state.owner || Boolean(state.grants[actor]?.includes(permission))
@@ -1323,6 +1347,7 @@ function reconcileTimetable(s: ClubState, now: number, actorId: string) {
 }
 
 export function tableBookingsAvailable(s: ClubState, session: ClubSession) {
+  s = upgradeClubState(s);
   return s.settings.tableBookingsEnabled !== false &&
       !session.cancelled &&
       !s.publicHolidays.some((h) => h.date === session.date && h.decision !== "open") &&
@@ -1484,6 +1509,7 @@ export function applyClubCommand(
   command: ClubCommand,
   now = Date.now(),
 ): ClubState {
+  original = upgradeClubState(original);
   requireValue(
     /^[a-zA-Z0-9:_-]{1,128}$/.test(command.id),
     "A safe request identifier is required.",
@@ -3487,6 +3513,7 @@ function generateFixtures(
 }
 
 export function clubView(state: ClubState, actor: string): ClubState {
+  state = upgradeClubState(state);
   const s = structuredClone(state);
   const roster =
     actor === s.owner ||

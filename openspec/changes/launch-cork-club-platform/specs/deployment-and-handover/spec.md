@@ -1,5 +1,20 @@
 ## ADDED Requirements
 
+### Requirement: Non-destructive compatibility for saved club state
+Runtime readers, shared command/view rules and both client adapters SHALL support the original pilot JSON state that predates the public-holiday collection. Only the known missing legacy `publicHolidays` field SHALL default to an empty list. Existing records, permissions, closure decisions, opening hours, unknown fields and revision SHALL be preserved. Read normalization SHALL NOT write to the hosted store. The default MAY persist with a subsequent authorized revision-checked commit.
+
+#### Scenario: Enable bookings using an older saved club
+- **WHEN** an authorized manager enables bookings for a valid original state without `publicHolidays`
+- **THEN** the command uses an empty holiday list rather than throwing an undefined `.find` error, preserves existing records and commits under normal revision/idempotency checks
+
+#### Scenario: Read older data from a client or public endpoint
+- **WHEN** website/app adapters, private reads, jobs or public JSON/feed readers load the valid original state
+- **THEN** the known legacy field is normalized consistently without clearing browser storage, creating synthetic live data, writing on read or resetting the club
+
+#### Scenario: Critical or configured data is malformed
+- **WHEN** saved members, bookings, permissions, settings, a configured timetable or holiday data is missing or structurally invalid beyond the known legacy omission
+- **THEN** processing fails with a meaningful data/version error and does not invent empty critical collections, overwrite opening hours or discard closure decisions
+
 ### Requirement: Independent implementation during hosted setup pause
 The repository SHALL contain runnable frontend workflows, shared application rules, server-function source, versioned migrations and local tests without requiring a connection to the hosted database. The office-laptop Supabase connection restriction SHALL NOT be bypassed. Hosted database setup, live backend acceptance and services requiring owner account configuration SHALL remain separate release gates.
 

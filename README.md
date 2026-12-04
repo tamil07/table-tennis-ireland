@@ -2,6 +2,8 @@
 
 **Next owner action:** [test table bookings as admin and member](docs/TABLE_BOOKING_SETUP.md#next-action-admin-and-member-booking-test). The checklist starts with deployment prerequisites and explains both roles, expected results and how to record failures. Live owner testing remains pending.
 
+**Hit an undefined `.find` error?** The checklist includes recovery for the reproduced older-club-data compatibility bug: update the backend/client code and reload; do not reset the database or re-bootstrap the club. The original failing action still needs owner confirmation.
+
 **Website design decision, 4 December:** the Cork red-and-white strip is implemented at the bottom edge of each public-page footer, with "Cork, Ireland" by the club address. Irish tricolour positions stay unchanged. [Placement decision and verification](openspec/changes/launch-cork-club-platform/design.md#cork-flag-placement-decision-4-december-2026) and release status are tracked in OpenSpec tasks section 27. For membership tests using one Gmail inbox, see [plus-alias instructions](docs/MEMBERSHIP_WORKFLOW.md#testing-with-one-gmail-inbox).
 
 **Continuing with another coding agent?** Start with [AGENTS.md](AGENTS.md), then [current implementation and pending work](openspec/changes/launch-cork-club-platform/implementation-status.md). These link the complete OpenSpec task list, code locations, verification commands and personal-laptop Supabase handover.

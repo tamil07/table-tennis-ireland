@@ -45,6 +45,8 @@ Keep the owner in one browser profile and a labelled test member in another. Ena
 
 ## Next action: admin and member booking test
 
+**If you saw `Cannot read properties of undefined (reading 'find')`:** a reproduced compatibility bug occurs when older saved club data lacks the newer holiday collection. The corrected code supplies that known default without resetting records. Pull the latest source and deploy the backend update described above, then update the separate app and reload the website before retrying once. No new SQL migration, database reset, repeat bootstrap or manual replacement of club JSON is needed for this fix. The previously pending booking-v2 migration remains a separate prerequisite. If the error persists or occurred in a different section, record the section/button, deployment revision and exact sanitized error; the error text alone does not identify every possible cause.
+
 Use this as the next owner task after pulling the latest `main`. Tick an item only after you observe its expected result. Earlier source/CI checks do not complete these live tests.
 
 ### Before testing

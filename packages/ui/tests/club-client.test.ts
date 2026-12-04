@@ -20,6 +20,72 @@ afterEach(() => {
 });
 
 describe("live website/app adapter contract", () => {
+  it("normalizes an older live snapshot without changing the saved response or its revision", async () => {
+    const { readClub } = await import("../src/club-client");
+    const legacy = demoClub();
+    delete (legacy as Partial<typeof legacy>).publicHolidays;
+    mocks.invoke.mockResolvedValueOnce({ data: { state: legacy } });
+    const state = await readClub(legacy.club, "demo-admin");
+    expect(state.publicHolidays).toEqual([]);
+    expect(state.version).toBe(legacy.version);
+    expect(state.people).toEqual(legacy.people);
+    expect(legacy.publicHolidays).toBeUndefined();
+    mocks.invoke.mockResolvedValueOnce({ data: { unchanged: true } });
+    expect(await readClub(legacy.club, "demo-admin")).toBe(state);
+  });
+
+  it("normalizes legacy write responses while retaining returned QR metadata", async () => {
+    const { sendClub } = await import("../src/club-client");
+    const legacy = demoClub();
+    delete (legacy as Partial<typeof legacy>).publicHolidays;
+    mocks.invoke.mockResolvedValueOnce({ data: { state: legacy, qr: "SYNTHETIC-QR-ONLY" } });
+    const result = await sendClub(legacy.club, "demo-admin", { id: "legacy-reply", type: "issue_qr", data: {} });
+    expect(result.state.publicHolidays).toEqual([]);
+    expect(result.qr).toBe("SYNTHETIC-QR-ONLY");
+    expect(legacy.publicHolidays).toBeUndefined();
+  });
+
+  it("rejects malformed or absent live data instead of creating empty member records", async () => {
+    const { readClub } = await import("../src/club-client");
+    mocks.invoke.mockResolvedValueOnce({ data: { state: { ...demoClub(), people: undefined } } });
+    await expect(readClub("club-a", "person-a")).rejects.toThrow("people");
+    mocks.invoke.mockResolvedValueOnce({ data: null });
+    await expect(readClub("club-a", "person-a")).rejects.toThrow("unavailable");
+  });
+
+  it("rejects a malformed holiday collection without discarding closure decisions", async () => {
+    const { readClub } = await import("../src/club-client");
+    mocks.invoke.mockResolvedValueOnce({ data: { state: { ...demoClub(), publicHolidays: null } } });
+    await expect(readClub("club-a", "person-a")).rejects.toThrow("holiday");
+  });
+
+  it("retains an older synthetic snapshot without resetting it or writing during a read", async () => {
+    vi.stubEnv("VITE_ENABLE_LIVE", "false");
+    const legacy = demoClub();
+    legacy.people[0].name = "Preserved synthetic owner";
+    delete (legacy as Partial<typeof legacy>).publicHolidays;
+    const storage = { getItem: vi.fn().mockReturnValue(JSON.stringify(legacy)), setItem: vi.fn() };
+    vi.stubGlobal("localStorage", storage);
+    const { readClub } = await import("../src/club-client");
+    const state = await readClub(legacy.club, "demo-admin");
+    expect(state.people[0].name).toBe("Preserved synthetic owner");
+    expect(state.publicHolidays).toEqual([]);
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [JSON.stringify({ ...demoClub(), people: undefined }), "people"],
+    ["{not valid JSON", "invalid JSON"],
+  ])("rejects malformed synthetic snapshots without silently replacing them with demo data", async (saved, message) => {
+    vi.stubEnv("VITE_ENABLE_LIVE", "false");
+    const storage = { getItem: vi.fn().mockReturnValue(saved), setItem: vi.fn(), removeItem: vi.fn() };
+    vi.stubGlobal("localStorage", storage);
+    const { readClub } = await import("../src/club-client");
+    await expect(readClub("club-a", "demo-admin")).rejects.toThrow(message);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.removeItem).not.toHaveBeenCalled();
+  });
+
   it("requires explicit activation and does not create an Auth client for the synthetic preview", async () => {
     vi.stubEnv("VITE_ENABLE_LIVE", "false");
     const client = await import("../src/club-client");

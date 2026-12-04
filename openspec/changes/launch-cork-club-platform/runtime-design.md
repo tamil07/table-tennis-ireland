@@ -1,5 +1,11 @@
 # Operational implementation decision
 
+## Saved-state compatibility — 4 December 2026
+
+The original pilot schema-1 aggregate (for example 3997449) has no `publicHolidays` property. A later direct `s.publicHolidays.find()` in timetable reconciliation reproduces the reported undefined-find error with that valid historical shape. Central `upgradeClubState` validates core structure and supplies only this known missing collection. It preserves all existing fields and revision and never reconstructs critical records from a new empty club. Malformed explicit holiday values, partial configured timetables and missing critical collections fail with diagnostic errors rather than being reset.
+
+Apply the upgrader at the server `load` boundary, shared command/view/availability entry points and live/synthetic client read/write-response boundaries. Server/public/jobs reads are non-persisting; a subsequent authorized command may save the default through the existing CAS commit. The UI can tolerate an older response, but cannot repair an error thrown inside an older deployed backend: owner function deployment is required. No SQL migration/reset or repeat bootstrap is introduced. Tests must include historical stored data, not only new `demoClub` objects. Exact attribution of the owner's observed error still depends on the triggering action/log, not synthetic reproduction alone.
+
 ## Club-wide booking availability — 4 December 2026
 
 The optional `settings.tableBookingsEnabled` flag defaults to true for existing JSON stores. `booking_settings` requires current access permission, uses CAS/idempotency/audit and refreshes dated sessions from stored/confirmed-default opening hours on enable. The shared `tableBookingsAvailable` policy includes the global flag, session status, holiday decisions and hall closures. Both new-booking commands and rescheduling revalidate it; pure booking rules also refuse requests/wait joins/offer acceptance and suppress new queue offers while false. Jobs use the same policy and offer delivery revalidates the current state. Existing bookings and permitted cancellation/check-in/decline/staff release/within-session moves remain intact. Global pause does not close the hall or change calendars/hours.

@@ -1,5 +1,7 @@
 # OpenSpec traceability
 
+Legacy-state compatibility (4 December): `operations.ts::upgradeClubState`, server `_shared/runtime.ts::load` and `club-client.ts` cover the original missing holiday collection without resetting records or writing on read. `state-compatibility.test.ts`, adapter tests and API/public/PostgreSQL integration fixtures cover historical input and malformed-data refusal. Specification: deployment-and-handover; tasks section 29. Owner retry remains separate from reproduction/source checks.
+
 4 December booking availability: `operations.ts` (`booking_settings`, shared session/closure policy and offer eligibility), `session-booking.ts` (pause enforcement and queue suppression), `ClubPortal.tsx`, `booking/BookingBoard.tsx`, `booking/RescheduleBookingForm.tsx`, `ClubPublished.tsx` and `club-public` implement the stored club-wide control. `booking-availability.test.ts`, existing API/public HTTP suites and the shared browser workflow cover the source. Owner operation/deployment instructions: [TABLE_BOOKING_SETUP.md](TABLE_BOOKING_SETUP.md). No new SQL migration is introduced by this optional JSON field; existing migration and hosted acceptance gates remain open.
 
 The source of truth is `openspec/changes/launch-cork-club-platform`. This map prevents the demonstration UI or implementation details from silently redefining approved behavior.

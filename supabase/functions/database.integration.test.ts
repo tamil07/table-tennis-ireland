@@ -23,6 +23,8 @@ Deno.test(
     );
     const sql = postgres(value, { max: 6, onnotice() {} });
     const state = demoClub();
+    // The original pilot state predates the publicHolidays collection.
+    delete (state as Partial<typeof state>).publicHolidays;
     state.club = crypto.randomUUID();
     const origins = ["http://127.0.0.1:4173", "http://127.0.0.1:4174"];
     const future = state.sessions.find((s) => s.start > Date.now() + 60000)!;
@@ -134,6 +136,13 @@ Deno.test(
       });
       let winner = "",
         accepted: ClubCommand;
+      await t.step("legacy reads normalize the missing holiday collection without a database write", async () => {
+        const before = await stored();
+        const result = await call("demo-player");
+        assert(result.status === 200 && Array.isArray(result.body.state.publicHolidays), "Legacy club read was not normalized.");
+        const after = await stored();
+        assert(Number(after.revision) === 0 && JSON.stringify(after.state) === JSON.stringify(before.state) && !("publicHolidays" in after.state), "Reading legacy state wrote to PostgreSQL.");
+      });
       await t.step(
         "two website/app requests for one place yield one commit and one conflict",
         async () => {

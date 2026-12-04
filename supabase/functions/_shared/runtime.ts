@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.109.0";
-import { applyClubCommand, clubView, may } from "./domain/operations.ts";
+import { applyClubCommand, clubView, may, upgradeClubState } from "./domain/operations.ts";
 import type { ClubState, ClubCommand, Principal } from "./domain/operations.ts";
 export const service = () =>
   createClient(
@@ -39,7 +39,7 @@ export async function load(club: string): Promise<ClubState> {
     throw new Error(
       "Club is not provisioned. Ask the platform owner to complete setup.",
     );
-  return data.state as ClubState;
+  return upgradeClubState(data?.state);
 }
 export async function commit(before: ClubState, after: ClubState) {
   if (before === after) return;

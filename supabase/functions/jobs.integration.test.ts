@@ -2,6 +2,7 @@ import { demoClub } from '../../packages/domain/src/operations-demo.ts';
 function assert(value: unknown, message: string) { if (!value) throw new Error(message); }
 Deno.test('scheduler leaves unconfigured mail pending, enforces job authentication and caps provider attempts', async () => {
   const initial = demoClub(); const recipientId = '10000000-0000-4000-8000-000000000001';
+  delete (initial as Partial<typeof initial>).publicHolidays;
   let state = JSON.parse(JSON.stringify(initial).replaceAll('demo-player', recipientId)) as typeof initial;
   state.notices = [0,1].map(i => ({ id: `mail-${i}`, key: `mail-${i}`, to: recipientId, kind: 'payment_acknowledgement', subject: 'Informal acknowledgement', entity: 'demo-membership', created: new Date().toISOString(), email: 'pending' as const, attempts: 0 }));
   let reserved = 0, delivered = 0;

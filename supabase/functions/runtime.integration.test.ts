@@ -239,6 +239,17 @@ Deno.test(
       assert(pausedWrite.status === 400 && pausedWrite.body.error.includes("paused"), "API did not enforce pause.");
       assert((await call("demo-admin", availability(true))).status === 200, "Owner could not enable bookings.");
       assert((await call("demo-player", reserve(state.version))).status === 200, "Eligible booking did not resume.");
+      delete (state as Partial<typeof state>).publicHolidays;
+      const legacyVersion = state.version;
+      const savedBookings = JSON.stringify(state.board.requests);
+      const legacyRead = await call("demo-player");
+      assert(legacyRead.status === 200 && Array.isArray(legacyRead.body.state.publicHolidays), "Older saved state did not load compatibly.");
+      assert(state.publicHolidays === undefined && state.version === legacyVersion, "A read changed stored legacy data.");
+      assert((await call("demo-admin", availability(true))).status === 200, "Legacy-state enable still failed with undefined.find.");
+      assert(Array.isArray(state.publicHolidays) && state.version === legacyVersion + 1 && JSON.stringify(state.board.requests) === savedBookings, "Authorized legacy upgrade lost reservations or revision integrity.");
+      (state as unknown as { publicHolidays: unknown }).publicHolidays = null;
+      const invalid = await call("demo-admin");
+      assert(invalid.status === 400 && invalid.body.error.includes("holiday") && state.publicHolidays === null, "Malformed holiday data was silently erased.");
     } finally {
       await server.shutdown();
       await fake.shutdown();
