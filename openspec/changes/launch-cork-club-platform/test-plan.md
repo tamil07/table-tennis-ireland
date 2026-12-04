@@ -172,3 +172,21 @@ Prerequisites: the backend and website deployed; a TEST coach account, a TEST me
 | T8 | Reopen the closure. | Sessions in the range can be booked again. |
 
 Record each result as pass or fail, with the exact message shown.
+
+## Club-wide booking availability (4 December 2026)
+
+Prerequisites: updated backend/clients and the prior booking-v2 database guard, one owner/access-manager account, a TEST member/guardian, configured opening hours and a test date within fourteen days. Keep owner and member in separate browser profiles. Synthetic/local results do not establish hosted acceptance.
+
+| # | Steps | Expected |
+|---|---|---|
+| A1 | In Management, select Enable table bookings, including when status is already Enabled. | Dated opening sessions appear/refresh without duplicate generated sessions; weekly hours are unchanged. |
+| A2 | Member books a free open-table place. Owner pauses bookings; refresh the member view. | Existing booking remains; the pause notice appears and new booking/waiting controls are unavailable. |
+| A3 | Try a stale/direct new booking, walk-in, waiting join, offer acceptance or cross-session reschedule while paused. | Server refuses, including staff attempts; no reservation changes. |
+| A4 | Cancel an existing booking within policy or check in within its window during pause. | Permitted action succeeds; attendance remains a separate workflow. |
+| A5 | Free a place while another member is waiting; allow an existing offer to expire during pause. | No new offer is generated; original deadlines are retained and expired offers do not revive on enable. |
+| A6 | Enable again and refresh member/public views. | Eligible slots reopen under normal advance windows; the public pause notice disappears within sixty seconds. No existing records are cancelled. |
+| A7 | Close a holiday or add a hall closure, then pause and enable. | The date stays unavailable; booking and public/subscribed calendars reflect the closure; affected existing bookings remain for staff review. |
+| A8 | Attempt toggle as a member or after access permission is revoked. | Control is unavailable after refresh and direct server updates are refused. |
+| A9 | Repeat using website and app against the same hosted club. | Both read the same stored switch and reservation state; no synthetic fallback. |
+
+No blocking product questions remain. Save non-secret live outcomes in docs/DEPLOYMENT_STATUS.md. See docs/TABLE_BOOKING_SETUP.md for exact owner instructions.

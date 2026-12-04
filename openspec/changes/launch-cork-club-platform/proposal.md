@@ -4,6 +4,8 @@ Leeside Table Tennis needs one accessible place to run membership, club activity
 
 ## What Changes
 
+- Opening-hours booking decision, 4 December 2026: derive dated practice slots from the editable opening timetable and holiday/club closures, with an audited club-wide enable/pause control for access managers. Pause blocks new reservations/offers while preserving existing-booking management. Both clients and the authoritative server share the setting; public status exposes no private records. See `specs/table-practice-booking`, tasks section 28 and `docs/TABLE_BOOKING_SETUP.md` for deployment/acceptance boundaries.
+
 - Deliver the operational application source independently of hosted setup: shared command rules, reusable website/PWA workspace, authenticated server boundary, private versioned pilot store, scheduling/email source, public content feeds, local tests and repeatable personal-laptop setup/deployment helpers. Add `deployment-and-handover` requirements. See `runtime-design.md` for the explicit storage/permission/concurrency decision; legacy relational/QR foundations are not a second authoritative inventory.
 
 - Delivery sequencing, 7 November 2026: finish independent implementation, synthetic previews, tests and repository documentation while hosted Supabase setup stays paused. The owner confirms office-laptop connections are blocked and will complete setup from a personal laptop after these updates. See `implementation-status.md` for the handover and remaining production work; no real booking/sync/email claim follows from a frontend demo.
