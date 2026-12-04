@@ -152,7 +152,7 @@ export function App() {
           href="#top"
           aria-label="Leeside Table Tennis Club home"
         >
-          <img className="club-logo" src="/icon-180.png" alt="" width="64" height="64" />
+          <img className="club-logo" src="/icon-512.png" alt="" width="136" height="136" />
           <span className="sr-only">Leeside Table Tennis Club</span>
         </a>
         <nav

@@ -2,6 +2,13 @@
 
 ## ADDED Requirements
 
+### Requirement: Larger Leeside public crest
+The public website SHALL increase its existing Leeside crest display by approximately 50–60 percent from the previous 88-pixel size, targeting 136 pixels on home and secondary pages. It SHALL use the existing higher-resolution approved crest, preserve its aspect ratio and accessible club-home name, and keep sign-in, Join and menu controls usable at phone widths. Dropdown navigation SHALL remain scrollable on short viewports. National app branding SHALL remain independent.
+
+#### Scenario: Visitor views the larger crest on a phone
+- **WHEN** a visitor opens a public page at a 320-pixel or wider viewport
+- **THEN** the crest is larger, visible header controls remain within the viewport, and Join remains reachable through the menu
+
 ### Requirement: Leeside regional flag placement
 The Leeside public website SHALL place one decorative red-and-white Cork county-colour strip at the bottom edge of each public-page footer, below its identity/contact content, with the visible label "Cork, Ireland" near the club address. It SHALL NOT place that strip beside or immediately below the Irish tricolour in the top/header area. The existing Irish tricolour positions and club crest SHALL be preserved. This local identity treatment SHALL NOT become national platform branding or a language-selection control.
 

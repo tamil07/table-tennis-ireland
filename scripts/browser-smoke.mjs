@@ -614,8 +614,10 @@ try {
   phase = "desktop/mobile layout";
   mkdirSync("test-results", { recursive: true });
   await portal.screenshot({ path: `test-results/${label}-desktop.png` });
-  for (const width of [390, 360, 320]) {
-    await page.setViewportSize({ width, height: 844 });
+  const publicHeader = (await page.locator(".club-header").count()) > 0;
+  const layoutWidths = publicHeader ? [390, 360, 320, 480, 481, 640, 641, 768, 1024, 1280, 1281, 1360, 1361, 1440] : [390, 360, 320];
+  for (const width of layoutWidths) {
+    await page.setViewportSize({ width, height: publicHeader && width === 320 ? 568 : 844 });
     assert.equal(
       await page.evaluate(
         () => document.documentElement.scrollWidth > innerWidth,
@@ -627,6 +629,14 @@ try {
         if (!(await control.isVisible())) continue;
         const bounds = await control.boundingBox();
         assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width, `Header control clipped at ${width}px`);
+      }
+      if (width === 320) {
+        await page.getByRole("button", { name: "Open menu", exact: true }).click();
+        const join = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Join the club", exact: true });
+        await join.scrollIntoViewIfNeeded();
+        const bounds = await join.boundingBox();
+        assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= 568, "Join is clipped on a short phone");
+        await page.keyboard.press("Escape");
       }
     }
     if (width === 390) {

@@ -163,6 +163,8 @@ Deno.test(
         email: "",
         emailVerified: false,
         accountLinked: false,
+        alternateContacts: [{ id: "offline-contact", label: "Manual contact", kind: "email", value: "offline-contact@example.invalid" }],
+        primaryContact: "offline-contact",
       });
       state.memberships.push({
         ...state.memberships[0],
@@ -213,6 +215,7 @@ Deno.test(
         linked.status === 200 && !state.people.some((p) => p.id === offlineId),
         "Verified offline claim failed.",
       );
+      assert(state.people.find((p) => p.id === targetId)?.alternateContacts?.some((contact) => contact.id === "offline-contact"), "Verified profile claim lost alternate contact data.");
       assert(
         state.memberships.find((m) => m.id === "offline-period")?.player ===
           targetId,

@@ -1,5 +1,9 @@
 # Deployment status and owner follow-up
 
+## Resumed follow-up — 4 December 2026
+
+Source now preserves alternate contacts during verified history linking, refuses contact collisions/over-capacity and repairs an unavailable manual preference. The owner-requested Leeside crest increase is 88px to 136px (+54.5%) on public pages, using the existing higher-resolution image and responsive navigation. Twenty-eight local home/About layout cases passed. Resumed unit/helper/backend verification and final browser/CI/publication outcomes are tracked in OpenSpec 30.11–30.12. All hosted backend/app/private acceptance boundaries below still apply; no new SQL migration or repeat bootstrap is introduced.
+
 Latest management/onboarding source: [MANAGEMENT_FEATURES.md](MANAGEMENT_FEATURES.md). Update backend and app before enabling app redirection; optional JSON additions require no new SQL migration or owner bootstrap. Hosted acceptance remains pending (OpenSpec section 30).
 
 ## Six management/onboarding improvements — source verification, 4 December 2026

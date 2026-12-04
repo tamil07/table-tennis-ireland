@@ -1,5 +1,11 @@
 # Implementation and deployment status
 
+## Resumed contact and larger-crest follow-up — 4 December 2026
+
+The remaining contact-link integration preserves both alternate-contact lists, refuses collisions/over-capacity without dropping data, retains sign-in email, and repairs unavailable manual preferences. Three domain cases plus the actual HTTP claim regression are supplied; resumed check/edge results cover 213 unit tests (192 domain, 6 website, 15 adapter), 20 setup/helper regressions and nine edge cases. The local full runner completed check/edge and the website browser workflow, then stopped with exit 143 during the app browser workflow; that run is not reported as complete. Exact-source browser/SQL CI and publication are the remaining release gates, recorded after completion. No new SQL migration, bootstrap or hosted account operation is required.
+
+The owner requested a 50–60% larger Leeside logo. Public home and secondary pages use the existing higher-resolution crest at 136px versus 88px (+54.5%), with adjusted header breakpoints, scrollable short-phone navigation and anchor padding. Twenty-eight local home/About width cases passed, including the 320px-wide, 568px-high menu. The national app brand stays independent. Requirements/design/tasks/owner guides are updated (30.11–30.12).
+
 ## Six management and onboarding improvements — 4 December 2026
 
 The six authorized source areas are supplied: Overview-only application and submitted next steps, public Open tables entry, configurable/gated app links, focused membership lists/editors, generic runtime feature switches, and email-bound management invitations plus private alternate-contact preferences. Requirements/scenarios are in club-administration, club-content, identity-and-access, membership-management and member-communications; tasks section 30 records verification and owner acceptance separately.

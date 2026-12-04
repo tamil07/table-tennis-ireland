@@ -7,6 +7,14 @@ Adults, linked guardians and membership staff SHALL maintain up to five labelled
 - **WHEN** staff records an alternate email and selects it for manual follow-up
 - **THEN** the preference is retained privately while automated email still uses the verified account address
 
+#### Scenario: Linking offline contact history
+- **WHEN** an authorized manager links an unclaimed offline profile to a verified account
+- **THEN** both profiles' alternate contacts are retained, conflicting identifiers or more than five combined contacts are refused without data loss, and the target's sign-in email is preserved
+
+#### Scenario: A preferred mobile is removed
+- **WHEN** an authorized profile edit removes the selected mobile contact
+- **THEN** the manual preference falls back to an available account email, profile mobile or alternate contact without verifying a new identifier or redirecting automatic email
+
 ### Requirement: Guardian and offline-account integrity
 Family access SHALL apply only to a junior and a currently eligible adult guardian. Adults SHALL NOT acquire guardians through an ordinary player edit. Ordinary edits SHALL NOT convert an independently linked adult, club owner or existing responsible guardian into a junior. Adult applications SHALL include an adult/guardian declaration. Account linking SHALL distinguish a club record from verified authentication, refuse independently authenticated source profiles and verify the target through Auth on the server before transferring history.
 

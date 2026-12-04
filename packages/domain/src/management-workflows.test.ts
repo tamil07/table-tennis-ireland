@@ -141,6 +141,11 @@ describe("runtime feature switches and safe app entry", () => {
 });
 
 describe("private alternate contacts and primary preference", () => {
+  const offline = (s: ClubState) => {
+    s.people.push({ ...s.people[0], id: "offline-player", name: "Offline Player", email: "", emailVerified: false, accountLinked: false, alternateContacts: [{ ...alternate, kind: "email" }], primaryContact: "other" });
+    return s;
+  };
+  const claim = (s: ClubState) => run(s, "claim_profile", { source: "offline-player", target: player.id, reason: "Verified account history link" });
   it("stores a manual preference without changing verified login or mail delivery", () => {
     const s = run(demoClub(now), "contacts", { player: player.id, contacts: [alternate], primary: "other" }, player);
     const p = s.people.find((p) => p.id === player.id)!;
@@ -161,5 +166,29 @@ describe("private alternate contacts and primary preference", () => {
     for (const contacts of [[{ ...alternate, value: "bad" }], [{ ...alternate, kind: "mobile", value: "0871234567" }], [alternate, alternate], Array.from({ length: 6 }, (_, index) => ({ ...alternate, id: `c${index}` }))]) expect(() => run(s, "contacts", { ...data, contacts }, player)).toThrow();
     expect(() => run(s, "contacts", { ...data, primary: "missing" }, player)).toThrow("available primary");
     expect(() => run(s, "contacts", { ...data, player: "demo-opponent" }, player)).toThrow("linked child");
+  });
+  it("preserves both profiles' alternate contacts when linking offline history, without changing Auth email", () => {
+    const s = offline(demoClub(now));
+    s.people.find((p) => p.id === player.id)!.alternateContacts = [{ id: "existing", label: "Existing contact", kind: "mobile", value: "+353871234567" }];
+    const next = claim(s), p = next.people.find((p) => p.id === player.id)!;
+    expect(p.alternateContacts?.map((contact) => contact.id)).toEqual(["existing", "other"]);
+    expect(p.primaryContact).toBe("other");
+    expect(p.email).toBe(player.email);
+    expect(p.emailVerified).toBe(true);
+    expect(next.people.some((p) => p.id === "offline-player")).toBe(false);
+  });
+  it("refuses a history link that would silently overwrite or exceed alternate contacts", () => {
+    const s = offline(demoClub(now)), target = s.people.find((p) => p.id === player.id)!;
+    target.alternateContacts = [{ ...alternate, kind: "email", value: "different@example.invalid" }];
+    expect(() => claim(s)).toThrow("conflicting alternate");
+    target.alternateContacts = Array.from({ length: 5 }, (_, i) => ({ ...alternate, kind: "email", id: `existing-${i}` }));
+    expect(() => claim(s)).toThrow("at most five");
+    expect(s.people.some((p) => p.id === "offline-player")).toBe(true);
+  });
+  it("repairs an unavailable preferred mobile when the profile mobile is cleared", () => {
+    const s = demoClub(now), p = s.people.find((p) => p.id === player.id)!;
+    p.mobile = "+353871234567"; p.primaryContact = "mobile";
+    const next = run(s, "profile", { player: player.id, firstName: "Player", lastName: "Parent", mobile: "", marketing: false }, player);
+    expect(next.people.find((p) => p.id === player.id)!.primaryContact).toBe("email");
   });
 });

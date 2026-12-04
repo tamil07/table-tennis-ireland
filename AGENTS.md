@@ -141,3 +141,10 @@ Invitations are email-bound, seven-day, club-scoped, explicit adult acceptance, 
 Current source checks: 210 unit cases (189 domain / 6 website / 15 adapter), 20 setup/helper regressions, nine edge cases and both browser workflows; final release/CI evidence is in DEPLOYMENT_STATUS. The SQL integration suite now has a management/invitation/contact step; no hosted fixtures or new migration are introduced. A retired type stays retired when its metadata is edited. Pending privacy/retention review includes invitation/contact history.
 
 Release cd3dd63 passed all four Quality jobs and the automatic website build; public website asset index-E2_cmqiq.js contains these workflows. App remains on index-DqsWVq3w.js. Owner updates all three backend functions and app before real use and readiness opt-in (30.8). Preserve current backend privacy projections when reverting frontend presentation: earlier API versions do not redact new invitation/contact fields. See DEPLOYMENT_STATUS for exact proof and pending gates.
+
+
+## Resumed contact integrity and larger crest — 4 December 2026
+
+Read OpenSpec 30.11–30.12. claim_profile preserves alternate contacts from both profiles and refuses conflicting identifiers or more than five combined contacts; it never replaces the target Auth email. A removed preferred mobile falls back to an available manual-contact method. Current source has 213 unit cases (192 domain / 6 website / 15 adapter), 20 setup/helper cases and nine edge cases; final CI/browser/publication proof belongs in DEPLOYMENT_STATUS. No new SQL migration/bootstrap is needed.
+
+The owner approved a 50–60% larger Leeside crest: 136px from 88px (+54.5%) using the existing icon-512.png on home/PageShell pages. Maintain header control bounds across 320–1440px and near menu breakpoints, short-phone dropdown scrolling and matching anchor padding. The national app brand remains independent. Preserve the untracked owner timetable PDF.

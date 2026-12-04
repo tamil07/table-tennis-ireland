@@ -1,5 +1,7 @@
 # TT Clubs Ireland
 
+**Leeside crest:** public home and secondary pages now use a 136px crest (previously 88px, +54.5%) with responsive sign-in/menu controls. Decision and checks are recorded in OpenSpec section 30.
+
 **New membership/management workflows:** [how to use and release all six improvements](docs/MANAGEMENT_FEATURES.md): single application flow, public practice links, gated app navigation, focused membership editors, runtime feature switches, invitations and private contact preferences. Backend/app deployment and owner acceptance remain necessary.
 
 **Next owner action:** [test table bookings as admin and member](docs/TABLE_BOOKING_SETUP.md#next-action-admin-and-member-booking-test). The checklist starts with deployment prerequisites and explains both roles, expected results and how to record failures. Live owner testing remains pending.

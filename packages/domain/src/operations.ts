@@ -556,6 +556,11 @@ function text(data: Record<string, unknown>, key: string, max = 2000) {
 function optionalText(data: Record<string, unknown>, key: string, max: number) {
   return data[key] === undefined ? "" : text(data, key, max);
 }
+function reconcileContactPreference(p: Person) {
+  if (!p.primaryContact) return;
+  const valid = p.primaryContact === "email" ? Boolean(p.email) : p.primaryContact === "mobile" ? Boolean(p.mobile) : p.alternateContacts?.some((contact) => contact.id === p.primaryContact);
+  if (!valid) p.primaryContact = p.email ? "email" : p.mobile ? "mobile" : p.alternateContacts?.[0]?.id;
+}
 /** Mobile numbers are stored in international format (+ then country code and number).
     Irish mobiles: 0 then 83, 85, 86, 87 or 89 then seven digits (ten digits), or +353 with the same nine digits.
     Other countries: digits only, 6 to 14 after the country code, no leading zero.
@@ -1780,6 +1785,7 @@ export function applyClubCommand(
           actor.emailVerified ?? (actor.verified && Boolean(actor.email));
         p.marketing = d.marketing === true;
       }
+      reconcileContactPreference(p);
       break;
     }
     case "person": {
@@ -1836,6 +1842,7 @@ export function applyClubCommand(
       };
       if (existing) Object.assign(existing, record);
       else s.people.push(record);
+      reconcileContactPreference(existing ?? record);
       delete (existing ?? record).leftOn;
       break;
     }
@@ -1961,6 +1968,16 @@ export function applyClubCommand(
         "Resolve matches containing both profiles before linking identities.",
       );
       const replace = (id: string) => (id === source.id ? target.id : id);
+      const contacts = [...(target.alternateContacts ?? [])];
+      for (const contact of source.alternateContacts ?? []) {
+        const duplicate = contacts.find((existing) => existing.id === contact.id);
+        requireValue(!duplicate || (duplicate.kind === contact.kind && duplicate.label === contact.label && duplicate.value === contact.value), "Resolve conflicting alternate contact identifiers before linking profiles.");
+        if (!duplicate) contacts.push(contact);
+      }
+      requireValue(contacts.length <= 5, "Resolve alternate contacts to at most five before linking profiles.");
+      if (source.alternateContacts || target.alternateContacts) target.alternateContacts = contacts;
+      if (!target.primaryContact && source.alternateContacts?.some((contact) => contact.id === source.primaryContact)) target.primaryContact = source.primaryContact;
+      reconcileContactPreference(target);
       target.name = source.name;
       target.status = source.status;
       target.accountLinked = true;

@@ -45,6 +45,8 @@ From Overview, open **Contact preferences for …** for yourself or a linked chi
 
 Alternates remain unverified. Selecting one does not change sign-in or redirect automatic email: pilot mail still goes to the verified account or eligible guardian. Staff cannot verify an alternate merely by typing it. Other players cannot read these details; removed guardian access takes effect on subsequent requests. Verification/delivery to an alternate address would need a separate future verification flow. Include invitation and contact history in the existing club privacy/retention review (OpenSpec 10.5/10.9).
 
+Linking an offline player to a verified account preserves both profiles' alternate contacts. Staff must resolve conflicting identifiers or a combined list above five before linking; the operation fails without dropping records. A valid target preference is retained, and removing a preferred profile mobile selects an available manual-contact method. Neither operation changes verified sign-in or automatic email routing.
+
 ## Minimal personal-laptop release and acceptance
 
 Follow [START_HERE.md](START_HERE.md) and [PERSONAL_LAPTOP_LAUNCH.md](PERSONAL_LAPTOP_LAUNCH.md) for fresh CLI login and preservation of existing secrets. Do not recreate projects, bootstrap the owner again, or replace job tokens.

@@ -57,7 +57,7 @@
     --link: #ffa35c;
   }
 }
-html { @apply scroll-smooth; scroll-padding-top: 5.5rem; }
+html { @apply scroll-smooth; scroll-padding-top: 10.5rem; }
 body { background: var(--bg); color: var(--text); }
 .club-site { @apply min-h-screen overflow-x-clip; background: var(--bg); color: var(--text); }
 .club-site a { color: var(--link); }
@@ -245,10 +245,11 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .reveal-ready .reveal { opacity: 0; transform: translateY(1.4rem); transition: opacity .6s ease, transform .6s ease; }
 .reveal-ready .reveal.is-visible { opacity: 1; transform: none; }
 
-@media (max-width: 1200px) {
+@media (max-width: 1360px) {
   .menu-toggle { @apply grid; }
   .club-header nav { @apply absolute inset-x-0 top-full m-0 flex-col gap-0 py-2 pb-[1.2rem] opacity-0 transition-[opacity,transform,visibility] duration-200; padding-inline: var(--pad); background: var(--primary); border-bottom: 1px solid rgba(215,255,85,.2); transform: translateY(-0.5rem); visibility: hidden; }
   .club-header nav.is-open { @apply opacity-100; transform: none; visibility: visible; }
+  .club-header nav { max-height: calc(100dvh - 10.5rem); overflow-y: auto; overscroll-behavior: contain; }
   .club-site .club-header nav a { @apply border-b py-[0.95rem] text-[1rem] leading-[normal]; border-bottom-color: rgba(255,255,255,.08); }
   .club-header .header-action { @apply ml-auto; }
 }
@@ -268,9 +269,13 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .club-header .member-sign-in { margin-left: auto; flex-shrink: 0; white-space: nowrap; font-size: .88rem; }
 .club-header .menu-toggle { flex-shrink: 0; }
 .club-header nav .mobile-join { display: none; }
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .club-header > .header-action { display: none; }
   .club-header nav .mobile-join { display: block; }
+}
+@media (max-width: 480px) {
+  .club-header { gap: .5rem; }
+  .club-header .member-sign-in { max-width: 5rem; white-space: normal; text-align: center; line-height: 1.25; }
 }
 @media (max-width: 420px) {
   .club-site .header-action { @apply px-3 py-[0.55rem] text-[0.8rem]; }
@@ -284,7 +289,7 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 }
 
 /* club logo in the header */
-.club-logo { @apply h-[5.5rem] w-[5.5rem] shrink-0 rounded-full bg-white; }
+.club-logo { @apply h-[8.5rem] w-[8.5rem] shrink-0 rounded-full bg-white; }
 
 /* home page closure notice */
 .closure-notice { @apply mx-auto my-4 max-w-[52rem] rounded-xl border-l-4 px-5 py-4; border-color: var(--notice-line); background: var(--notice-surface); color: var(--notice-ink); }
