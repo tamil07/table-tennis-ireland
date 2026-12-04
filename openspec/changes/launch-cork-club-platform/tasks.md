@@ -446,5 +446,6 @@ Owner decision: a club can turn features on and off without a code change. Speci
 - [x] 28.7 Local check/edge/both browser workflows passed (171 unit, 20 setup/helper, 9 backend cases); all four GitHub Quality jobs passed for f231143, including the additional stored-switch PostgreSQL test; OpenSpec/whitespace checks passed
 - [x] 28.8 Verify website publication: f231143 Cloudflare build succeeded; public HTTP 200 asset `index-tF7utVC2.js` contains both controls and the new command; app remains on older `index-DqsWVq3w.js`
 - [ ] 28.9 Owner deploys backend/app, reviews previously pending booking-v2 migration, verifies the scheduler and performs live pause/resume, holiday/calendar and cross-device acceptance; no new migration/secret/bootstrap for this switch
+- [ ] 28.10 **Next owner action:** execute docs/TABLE_BOOKING_SETUP.md, "Next action: admin and member booking test", after its deployment prerequisites; complete the admin/member first-test sequence, record follow-up cases and non-secret live outcomes in DEPLOYMENT_STATUS.md. Checklist supplied; owner execution remains pending.
 
 Task 26's broader feature-switch plan remains open. This implemented booking switch deliberately retains the booking tab for viewing/cancelling existing reservations rather than hiding that history.

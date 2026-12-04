@@ -1,5 +1,9 @@
 # Implementation and deployment status
 
+## Next owner action — booking tests, 4 December 2026
+
+The requested role-by-role checklist is saved in [TABLE_BOOKING_SETUP.md](../../../docs/TABLE_BOOKING_SETUP.md#next-action-admin-and-member-booking-test) and highlighted in README, START_HERE and DEPLOYMENT_STATUS. It covers deployment prerequisites, one admin/one test member, club application and manual membership assignment, opening timetable/holiday decisions, enabling slots, booking/duplicate refusal, pause/preservation/cancellation and re-enable. Partner/waiting/closure/check-in/notification/app-sync/permission follow-ups and a results log are included. Task **28.10 is the next owner action**, dependent on 28.9 deployment work; both remain open until live outcomes are recorded. Documentation delivery is not owner acceptance and changed no application behaviour.
+
 ## Club-wide booking switch and opening hours — 4 December 2026
 
 The owner clarified that the weekly opening timetable should produce the dated practice sessions automatically, with confirmed holiday/club closures reflected in booking and calendar consumers. A per-club Management control now enables or pauses new bookings. Enable refreshes the next sixty days from saved hours (or the already approved five-session default for older clubs); it does not invent hours or reopen closures. Existing clubs without the optional setting remain enabled. Current access permission is required and changes are audited/revision checked.

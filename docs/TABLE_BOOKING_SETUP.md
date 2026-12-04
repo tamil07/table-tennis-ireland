@@ -1,5 +1,7 @@
 # Opening hours and the table booking switch
 
+**Your next action: complete [the admin-and-member booking test checklist](#next-action-admin-and-member-booking-test) below.** Status: not yet completed by the owner. Start with its deployment prerequisites, then execute the first-test sequence using two browser profiles. This is OpenSpec task **28.10**: finish the deployment portion of **28.9** first, then use this checklist to record its live acceptance results.
+
 Decision recorded 4 December 2026 in OpenSpec `specs/table-practice-booking`, `design.md` and tasks section 28. Source/tests are separate from hosted deployment. No new SQL migration is required by this switch; the previously pending booking-v2 guard migration still needs its own review/application before live booking acceptance.
 
 ## The rule
@@ -40,3 +42,59 @@ The website's Git build can update its UI automatically; verify the provider bui
 ## Owner acceptance
 
 Keep the owner in one browser profile and a labelled test member in another. Enable, confirm an eligible session appears, and make one booking. Pause as owner; refresh the member view and confirm the booking remains, new-booking/waiting controls are unavailable and an allowed cancellation still works. Re-enable and confirm booking opens again. Close a future test date and confirm it is unavailable in booking and reflected in the calendar; enabling must not override that closure. Use [the membership guide](MEMBERSHIP_WORKFLOW.md#testing-with-one-gmail-inbox) for Gmail aliases. Record non-secret outcomes in [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md); no real member import is required.
+
+## Next action: admin and member booking test
+
+Use this as the next owner task after pulling the latest `main`. Tick an item only after you observe its expected result. Earlier source/CI checks do not complete these live tests.
+
+### Before testing
+
+- [ ] On the personal laptop, finish or confirm the backend/app update described above. Review genuinely pending migrations first, including `202612010001_booking_v2_guard.sql`; use the [launch guide](PERSONAL_LAPTOP_LAUNCH.md#3-apply-database-migrations--choose-one-route) and its review-before-apply process. Do not reset the database or repeat owner bootstrap. This switch itself needs no new migration.
+- [ ] Confirm the website and separate app are serving the intended releases. The latest recorded observations are in [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md); amend those with the outcome rather than assuming a Git push deployed the functions or app.
+- [ ] Keep your existing owner/admin account in a normal browser window. Open the **same website** in an incognito window or a separate browser profile for the test member: https://table-tennis-ireland.ttclubsie.workers.dev/#club-portal.
+- [ ] Reuse the test member already registered. If another is needed, use email/password signup with an alias such as `yourname+member2@gmail.com`, preserving the exact base Gmail spelling. Verify the email in the member's browser profile and sign in with the full alias. Do not use Continue with Google to create a different test identity. [Alias instructions](MEMBERSHIP_WORKFLOW.md#testing-with-one-gmail-inbox).
+- [ ] Use labelled test records and a normal open session within fourteen days, more than two hours in the future. This allows both initial booking and cancellation testing. No actual payment, new Gmail mailbox or real junior record is needed.
+
+### First test: follow in this order
+
+| Done | Who | Action | Expected result |
+| --- | --- | --- | --- |
+| [ ] | Member | If shown, submit **Apply to join the club** once with valid required details and policy consent. If already submitted, continue. | One club profile exists. The same application form appearing across tabs does not mean separate applications. |
+| [ ] | Admin | In **People & memberships**, create/select a test membership type and assign a period to that applicant covering the selected session date. Leave acknowledgement unchecked initially. | Membership is recorded. Do not create another offline player for the same applicant. Payment status may remain unpaid; no payment is taken. |
+| [ ] | Admin | Review **Timetable** weekly hours/one-date changes. In **Sessions & hall**, review holiday decisions and any closures for the test date. | The chosen date is open. Imported holiday candidates still need an Open/Close decision. |
+| [ ] | Admin | Open **Management → Table booking availability** and select **Enable table bookings**. | Status is Enabled and dated opening sessions are populated/refreshed. Do not publish duplicate manual sessions for these same hours. |
+| [ ] | Admin | In **Table bookings**, select the test session and expand **Edit table layout**. | Tables 1–6 are held for coaching and tables 7–12 are reservable, with two places each, according to the agreed layout. |
+| [ ] | Member | Select **Refresh club data**, open **Table bookings**, select the same session and book one free place. For this first booking leave the optional partner blank. | Booking confirms immediately and appears in **My bookings**. No admin approval is required. |
+| [ ] | Member | Try to reserve another place for the same player in that session. | The interface prevents it or the server refuses the duplicate; no second place is acquired. |
+| [ ] | Admin | Select **Pause table bookings** in Management. | Status changes to Paused. The existing reservation remains on record. |
+| [ ] | Member | Refresh club data and reopen the same session. | A pause message appears; new-booking and waiting-list join controls are unavailable. The existing reservation remains visible. |
+| [ ] | Member | Cancel the existing booking while more than two hours remain, confirming cancellation when asked. | Cancellation succeeds during the pause. It does not create a new waiting-list offer while paused. |
+| [ ] | Admin, then member | Admin selects **Enable table bookings**. Member refreshes and opens the session. | Eligible free places become bookable again. No duplicate weekly hours or revived expired offers are created. |
+
+### Follow-up tests after the first sequence passes
+
+- [ ] **Partner:** book a completely free table with a synthetic partner name. Both places are held together; a second test member cannot take the partner's place. Cancel the group and confirm both places release.
+- [ ] **Waiting list:** use a dedicated test session, fill its reservable places and join as a second test member. With bookings enabled, cancel a place and confirm the next waiting member receives an offer that can be accepted or declined. Do not fill real club sessions just for this test.
+- [ ] **Notifications and expiry:** verify in-app notices, sixty-minute offer expiry and scheduled processing. Treat actual email delivery as a separate provider/scheduler acceptance check; queued notices alone are not delivery evidence.
+- [ ] **Closure precedence:** close a future test date using a holiday decision or hall closure. Confirm booking is unavailable and public/subscribed calendars reflect the closure; pausing and enabling must not reopen that date. Restore only the temporary test closure afterwards.
+- [ ] **Check-in:** during its allowed window, check in a booked test player; staff can release an unchecked place only from ten minutes after session start. Booking check-in and an attendance visit remain separate records.
+- [ ] **App synchronization:** after updating the separate app release, view a website-created booking in the app, and verify pause/resume changes reach both clients after refresh. A synthetic browser workspace does not prove shared persistence.
+- [ ] **Permissions:** confirm the ordinary member cannot change the switch, timetable or another family's records. Verify access-manager revocation on a subsequent request using a separate test manager if available.
+
+### Record the outcome
+
+Complete this summary and record non-secret results in DEPLOYMENT_STATUS.md. Do not paste passwords, verification links, tokens, private member details or raw private API payloads into Git. If something fails, capture the step, role, time and exact error; do not repeatedly submit the same failed booking.
+
+| Item | Result |
+| --- | --- |
+| Test date/time (Europe/Dublin) | Pending |
+| Deployment/migration prerequisites checked | Pending |
+| Member application and membership assignment | Pending |
+| Opening sessions and table layout | Pending |
+| Booking and duplicate prevention | Pending |
+| Pause, preserved booking and cancellation | Pending |
+| Re-enable | Pending |
+| Partner / waiting list / closures / check-in / app sync | Pending; record separately |
+| Exact error and step, if any | None recorded yet |
+
+After the live results are recorded, update OpenSpec tasks 28.9/28.10 according to what actually passed; do not mark either complete merely because this checklist was created.

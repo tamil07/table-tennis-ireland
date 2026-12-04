@@ -1,5 +1,7 @@
 # Deployment status and owner follow-up
 
+**Next owner action:** execute the [admin-and-member booking test checklist](TABLE_BOOKING_SETUP.md#next-action-admin-and-member-booking-test), beginning with its deployment/migration prerequisites. Status: pending owner execution. Record live outcomes here and update OpenSpec 28.9/28.10 only when verified; creating the checklist does not establish acceptance.
+
 ## Club-wide table booking switch — 4 December 2026
 
 Source now provides **Management → Table booking availability → Enable table bookings / Pause table bookings**. Enable refreshes dated slots from opening hours; confirmed holidays and club closures still block affected dates. Existing reservations remain available for permitted management during a pause. The server blocks new requests/walk-ins/wait joins/offer acceptance/rescheduling and suppresses new queue offers; the public website shares status through its existing sixty-second closure poll. See [TABLE_BOOKING_SETUP.md](TABLE_BOOKING_SETUP.md) for precise operation, holiday setup, deployment and owner acceptance.
