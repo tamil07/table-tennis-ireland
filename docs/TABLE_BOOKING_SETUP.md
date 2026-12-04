@@ -97,6 +97,6 @@ Complete this summary and record non-secret results in DEPLOYMENT_STATUS.md. Do 
 | Pause, preserved booking and cancellation | Pending |
 | Re-enable | Pending |
 | Partner / waiting list / closures / check-in / app sync | Pending; record separately |
-| Exact error and step, if any | None recorded yet |
+| Exact error and step, if any | Reported: `Cannot read properties of undefined (reading 'find')`; exact triggering section/button pending confirmation. Compatibility fix and retry instructions are above. |
 
 After the live results are recorded, update OpenSpec tasks 28.9/28.10 according to what actually passed; do not mark either complete merely because this checklist was created.

@@ -190,3 +190,15 @@ Prerequisites: updated backend/clients and the prior booking-v2 database guard, 
 | A9 | Repeat using website and app against the same hosted club. | Both read the same stored switch and reservation state; no synthetic fallback. |
 
 No blocking product questions remain. Save non-secret live outcomes in docs/DEPLOYMENT_STATUS.md. See docs/TABLE_BOOKING_SETUP.md for exact owner instructions.
+
+## Historical state compatibility (4 December 2026)
+
+Developer checks use synthetic historical shapes in isolated unit/HTTP/PostgreSQL fixtures. Never delete fields from a hosted club to recreate these cases, upload test fixtures to production or request a private member export merely for reproduction.
+
+| # | Fixture/action | Expected |
+| --- | --- | --- |
+| C1 | Read valid schema-1 state without the later `publicHolidays` collection through private/public/jobs/client paths. | The known field defaults to an empty list in memory; no database write or revision bump. |
+| C2 | Enable bookings on that historical state through the authorized API. | Normal CAS commit succeeds without undefined `.find`; records, closure decisions, hours and unknown fields are preserved. |
+| C3 | Return a historical snapshot from an older backend or load a stored synthetic snapshot. | Client normalizes it without resetting storage or silently switching a live client to demo records. |
+| C4 | Supply malformed explicit holiday data, missing critical collections or a partial configured timetable in isolated fixtures. | Meaningful failure; no blank-data reconstruction, erased closure decisions or overwritten opening hours. |
+| C5 | Owner updates actual functions/clients, reloads and retries the original failing action once. | Record the action, deployment revision and success/error. This owner-only result is pending and is distinct from synthetic reproduction. |

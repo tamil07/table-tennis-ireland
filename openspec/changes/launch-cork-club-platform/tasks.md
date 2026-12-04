@@ -455,7 +455,7 @@ Task 26's broader feature-switch plan remains open. This implemented booking swi
 - [x] 29.1 Reproduce the exact `.find` error with the historical club shape lacking `publicHolidays`; verify that the original constructor predates this field
 - [x] 29.2 Add one non-destructive shared upgrader at server, domain and client boundaries; preserve revision/records, never write on read and reject malformed critical/configured data rather than resetting it
 - [x] 29.3 Add thirteen domain and seven adapter cases plus API/public and real-PostgreSQL legacy-state regressions; historical JSON fixture data is synthetic, not an owner database export
-- [ ] 29.4 Finish full local/browser/CI verification and record source/website publication evidence
+- [x] 29.4 Finish local verification (191 unit, 20 setup/helper, 9 backend cases and both browser workflows), OpenSpec/whitespace checks and all four Quality jobs for b78d922; website build succeeded and public assets contain the compatibility guards
 - [ ] 29.5 Owner deploys the corrected backend/app and retries the original action; record the exact section/button and sanitized error/log if it persists. Triggering action requested but not yet supplied; synthetic reproduction is not private live diagnosis.
 
 Booking checklist 28.10 remains the next owner workflow after deploying the compatibility fix. This error does not authorize resetting hosted data, recreating the club or repeating bootstrap.
