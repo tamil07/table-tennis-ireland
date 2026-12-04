@@ -6,6 +6,16 @@ The remaining contact-link integration preserves both alternate-contact lists, r
 
 The owner requested a 50–60% larger Leeside logo. Public home and secondary pages use the existing higher-resolution crest at 136px versus 88px (+54.5%), with adjusted header breakpoints, scrollable short-phone navigation and anchor padding. Twenty-eight local home/About width cases passed, including the 320px-wide, 568px-high menu. The national app brand stays independent. Requirements/design/tasks/owner guides are updated (30.11–30.12).
 
+
+
+### Verified resumed release — 2415f48
+
+Source **2415f48** is pushed to main. All four [Quality jobs](https://github.com/tamil07/table-tennis-ireland/actions/runs/47380825446) passed against that exact source: 213 unit cases (192 domain, 6 website, 15 adapter), 20 setup/helper regressions, nine edge cases, both complete browser/accessibility workflows and actual isolated PostgreSQL (one parent test, ten steps). These completed CI browser checks supersede the interrupted local runner; no incomplete local run is reported as passing. OpenSpec and whitespace validation passed. Offline doctor: zero failures, four expected local configuration warnings.
+
+The [Cloudflare website build](https://dash.cloudflare.com/6502a73494f4ee7107b36c620ee76471/workers/services/view/table-tennis-ireland/production/builds/765d7f3f-87d9-4ffd-a498-b25a849c6cd7) succeeded. Anonymous Chromium checks of `/` and `/about` at 320, 390 and 1440px returned HTTP 200 on entry asset `/assets/index-xczlLlvu.js`; each rendered the existing `/icon-512.png` crest at 136px, with visible header controls inside the viewport and no JavaScript errors. Twenty-eight local home/About width cases additionally verified breakpoint boundaries and short-phone menu access. This confirms the requested +54.5% public crest increase and current header publication.
+
+The separate app still serves `/assets/index-DqsWVq3w.js`. No hosted backend, migration, account setting, private sign-in or actual email was changed. Owner deployment of the latest backend/app and authenticated cross-device/mail acceptance remain task 30.8. The contact fix adds no SQL migration or repeat bootstrap. Follow docs/MANAGEMENT_FEATURES.md and preserve current backend redaction when changing frontend presentation.
+
 ## Six management and onboarding improvements — 4 December 2026
 
 The six authorized source areas are supplied: Overview-only application and submitted next steps, public Open tables entry, configurable/gated app links, focused membership lists/editors, generic runtime feature switches, and email-bound management invitations plus private alternate-contact preferences. Requirements/scenarios are in club-administration, club-content, identity-and-access, membership-management and member-communications; tasks section 30 records verification and owner acceptance separately.
