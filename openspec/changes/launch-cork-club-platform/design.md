@@ -414,3 +414,11 @@ Choices and the standards behind them:
 - Action buttons come from one pure function (`allowedActions`) that is tested against the booking rules at the boundary times, so the screen never offers an action the server will refuse.
 
 Sources: W3C WAI-ARIA Authoring Practices, Dialog (Modal) Pattern; W3C, Understanding WCAG 2.2 SC 2.5.8 Target Size (Minimum); ClubSpark help articles on booking from the booking sheet and on cancelling a booking; Playtomic player help, "How to make a reservation".
+
+## Cork flag placement (decision, 4 December 2026)
+
+The Cork red-and-white county-colour strip belongs at the **bottom edge of the public website footer**, below the Leeside club identity and venue address, with the visible label **Cork, Ireland** near that address. Move the existing `.corkbar` from immediately below the header's Irish tricolour in both `apps/club-web/src/App.tsx` and `Pages.tsx`. Keep the Irish tricolour in its existing positions under the header and at the top of the footer. This separates the national and local treatments with the footer's contact content and leaves the top area uncluttered.
+
+Reuse one static 8 px red-and-white `.corkbar` per footer rather than adding an image, another country's flag emoji or a second regional strip. Apply the same placement to the home page and secondary public-page footers. Retain the club crest and palette. Keep the strip decorative (`aria-hidden="true"`) and allow the location label to wrap with the identity block on phones. It is not a language selector or navigation action. Keep the national TT Clubs app identity independent of this Leeside-only presentation choice. This clarifies the intended footer placement already described in the 2 December visual-design record; the current source places the strip at the top instead.
+
+Status: **decision recorded; visual implementation and deployment not completed by this documentation change**. Before closing the implementation task, inspect the actual rendered placement, update the relevant public layouts/styles, and review phone/desktop screenshots for wrapping, contrast and unobstructed links. No backend, account or membership/booking rule change is needed. Tracked in tasks section 27 and `specs/visual-design`.

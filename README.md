@@ -1,5 +1,7 @@
 # TT Clubs Ireland
 
+**Website design decision, 4 December:** move the Cork red-and-white strip to the bottom edge of the footer, with "Cork, Ireland" by the club address, rather than beside the Irish tricolour at the top. Irish tricolour positions stay unchanged. [Placement decision](openspec/changes/launch-cork-club-platform/design.md#cork-flag-placement-decision-4-december-2026) is recorded; visual implementation and release remain tracked in OpenSpec tasks section 27.
+
 **Continuing with another coding agent?** Start with [AGENTS.md](AGENTS.md), then [current implementation and pending work](openspec/changes/launch-cork-club-platform/implementation-status.md). These link the complete OpenSpec task list, code locations, verification commands and personal-laptop Supabase handover.
 
 **Resuming on an old or new laptop?** Start with [START_HERE.md](docs/START_HERE.md), run `npm run setup:doctor`, and check the non-secret [deployment status](docs/DEPLOYMENT_STATUS.md). Both the [Leeside website](https://table-tennis-ireland.ttclubsie.workers.dev) and [national app](https://ttclubs-app.ttclubsie.workers.dev) now serve live-mode sign-in screens. Authenticated workflows, scheduled mail and backup acceptance still require owner confirmation. Production deployment scripts reject demo settings and rebuild fresh assets.

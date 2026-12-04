@@ -1,5 +1,11 @@
 # Implementation and deployment status
 
+## Cork flag placement decision — 4 December 2026
+
+The owner requested that the Cork flag no longer sit beside the Irish flag near the top of the website. The recorded placement is the bottom edge of the public footer, below contact content, with "Cork, Ireland" beside the address; existing Irish tricolour positions and the club crest stay intact. Current source inspection confirms `.corkbar` is immediately below the header tricolour in both `App.tsx` and `Pages.tsx`; move that existing decorative strip rather than adding another flag asset. See the "Cork flag placement" design decision, `specs/visual-design` and tasks section 27. This is a documentation-only change: moving the strip, reviewing phone/desktop screenshots and verifying deployment remain open. No application, backend, migration or booking/membership behavior was changed.
+
+Documentation verification: whitespace checks passed. OpenSpec validation reports three existing normative-wording errors in unchanged booking requirements: `booking-management` ("Session player-place inventory", "Pending holds and maintainer approval") and `table-practice-booking` ("Scope boundaries"). No error was reported against the new visual-design requirement. Runtime tests/builds were not rerun for this documentation-only decision.
+
 Updated 16 November 2026. Requirements describe the target product; this file and `tasks.md` describe what exists. A schema or synthetic screen does not complete a production feature.
 
 ## Website presentation and management usability — 17 November 2026

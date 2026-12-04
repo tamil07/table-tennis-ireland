@@ -421,3 +421,10 @@ Owner decision: a club can turn features on and off without a code change. Speci
 - [ ] 26.4 Turning a feature off never deletes data or bookings.
 - [ ] 26.5 Colour and contrast: every text and background pair meets WCAG AA contrast in light and dark mode. Cards, panels and text use theme tokens (`--surface`, `--text`, `--muted`, `--line`), never fixed colours on a themed page. Fixed in news and calendar styles on 1 December 2026 (news titles were invisible in dark mode).
 - [x] 26.6 Club colours (applied 1 December 2026, see visual-design spec): recommended palette for Cork and Ireland is deep Irish green (primary), a Cork red used sparingly for emphasis, cream background and dark ink. Confirm with the club before applying site-wide.
+
+## 27. Cork flag placement (decision, 4 December 2026)
+
+- [x] 27.1 Record the owner's decision: Irish tricolour retains its positions; move the Cork red-and-white strip from below the header to the bottom edge of the public footer, with "Cork, Ireland" near the club address
+- [ ] 27.2 Move `.corkbar` in `apps/club-web/src/App.tsx` and `Pages.tsx` to the end of each footer and add the location label; preserve the club crest and national app identity
+- [ ] 27.3 Review phone/desktop screenshots, wrapping, decorative strip semantics and existing navigation/anchors before visual release
+- [ ] 27.4 Verify the website build and served assets after implementation; this documentation-only decision does not establish a visual change or affect the pending booking backend/migration work

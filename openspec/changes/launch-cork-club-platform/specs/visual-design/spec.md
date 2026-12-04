@@ -2,6 +2,17 @@
 
 ## ADDED Requirements
 
+### Requirement: Leeside regional flag placement
+The Leeside public website SHALL place one decorative red-and-white Cork county-colour strip at the bottom edge of each public-page footer, below its identity/contact content, with the visible label "Cork, Ireland" near the club address. It SHALL NOT place that strip beside or immediately below the Irish tricolour in the top/header area. The existing Irish tricolour positions and club crest SHALL be preserved. This local identity treatment SHALL NOT become national platform branding or a language-selection control.
+
+#### Scenario: Visitor views a public page
+- **WHEN** a visitor opens the home page or a secondary public page
+- **THEN** one Cork county-colour strip appears below the footer contact content, the Cork location label appears by the address, and no Cork strip appears beside the Irish tricolour in the top/header area
+
+#### Scenario: Footer on a phone or with assistive technology
+- **WHEN** the footer is viewed on a phone or read by a screen reader
+- **THEN** the location label wraps without horizontal overflow or obscuring links, and the decorative strip is hidden from assistive technology
+
 ### Requirement: One shared design system
 The website and the member app SHALL draw colours, type, spacing, radius, focus and elevation from one shared set of design tokens in the shared UI package. Each application SHALL keep its own entry stylesheet and SHALL NOT define its own palette, fonts or spacing scale outside those tokens. Light and dark appearance SHALL both be defined through the tokens and SHALL follow the viewer's system setting.
 
