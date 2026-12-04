@@ -234,7 +234,9 @@ body { background: var(--bg); color: var(--text); }
 .news-grid p { @apply leading-[1.6]; color: var(--muted); }
 .news-grid a { @apply font-[750]; }
 
-footer { @apply flex justify-between gap-4 py-8 text-[#d9e2df]; padding-inline: var(--pad); background: #08201a; }
+footer { @apply relative flex justify-between gap-4 py-8 text-[#d9e2df]; padding-inline: var(--pad); background: #08201a; }
+footer > .tricolour { position: absolute; inset: 0 0 auto; }
+footer > .corkbar { position: absolute; inset: auto 0 0; }
 footer strong, footer span { @apply block; }
 footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .club-site footer a { @apply mt-1 inline-block text-[0.83rem] text-[#c8e86a]; }

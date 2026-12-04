@@ -24,7 +24,6 @@ export function PageShell({ title, children }: { title: string; children: React.
         </nav>
       </header>
       <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
-      <div className="corkbar" aria-hidden="true"><span /><span /></div>
       <main id="main" className="section">
         <p className="eyebrow">Leeside Table Tennis Club</p>
         <h1>{title}</h1>
@@ -32,8 +31,9 @@ export function PageShell({ title, children }: { title: string; children: React.
       </main>
       <footer>
         <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
-        <div><strong>Leeside Table Tennis Club</strong><span>James Kenneally Sports Hall, Gurranabraher, Cork</span></div>
+        <div><strong>Leeside Table Tennis Club</strong><span>James Kenneally Sports Hall, Gurranabraher, Cork</span><span>Cork, Ireland</span></div>
         <div><a href="/">Back to the home page</a></div>
+        <div className="corkbar" aria-hidden="true"><span /><span /></div>
       </footer>
     </div>
   );

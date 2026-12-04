@@ -425,6 +425,6 @@ Owner decision: a club can turn features on and off without a code change. Speci
 ## 27. Cork flag placement (decision, 4 December 2026)
 
 - [x] 27.1 Record the owner's decision: Irish tricolour retains its positions; move the Cork red-and-white strip from below the header to the bottom edge of the public footer, with "Cork, Ireland" near the club address
-- [ ] 27.2 Move `.corkbar` in `apps/club-web/src/App.tsx` and `Pages.tsx` to the end of each footer and add the location label; preserve the club crest and national app identity
-- [ ] 27.3 Review phone/desktop screenshots, wrapping, decorative strip semantics and existing navigation/anchors before visual release
-- [ ] 27.4 Verify the website build and served assets after implementation; this documentation-only decision does not establish a visual change or affect the pending booking backend/migration work
+- [x] 27.2 Move `.corkbar` in `apps/club-web/src/App.tsx` and `Pages.tsx` to the end of each footer and add the location label; preserve the club crest and national app identity
+- [x] 27.3 Review phone/desktop screenshots, wrapping and decorative strip semantics; 30 synthetic Playwright combinations across home/news/about/policies/events, light/dark mode and 1440/390/360 px passed, with existing navigation/anchors preserved
+- [ ] 27.4 Verify the website build and served assets after implementation; local type/tests/builds passed, provider publication remains to verify and does not complete the pending booking backend/migration work

@@ -13,6 +13,14 @@ Updated 16 November 2026. These instructions describe the corrected source. They
 
 Creating a player does not send an invitation, create a password, activate paid membership or charge money. Membership status and payment status are separate: the club can grant an active period while recording it as unpaid. No payment gateway is involved.
 
+## Testing with one Gmail inbox
+
+Gmail supports plus aliases: `yourname+member1@gmail.com` and `yourname+member2@gmail.com` deliver to `yourname@gmail.com`. Keep the exact original spelling before `+`. See [Google's alias instructions](https://support.google.com/mail/answer/22370?hl=en). No second Gmail account is needed. The signup form passes the address to Auth without removing the plus suffix; verify that hosted signup accepts it and delivers the confirmation before proceeding.
+
+Keep the owner in a normal browser profile and register the labelled test member in an incognito window or a separate browser profile. Use **email/password signup** with the full alias, not **Continue with Google**, which uses the existing Google identity. Open the verification link in the profile used for registration, then sign in using that same full alias. Do not copy passwords or confirmation links into repository notes.
+
+Apply to Leeside as a TEST adult. From the owner profile, assign that applicant a test membership period instead of creating a second offline player for them. Confirm the new member has no management permissions, sees their own membership and can use the permitted member flows. Test renewal separately and confirm the earlier period remains. For a junior test, use a test guardian with a linked synthetic child; do not create an independent child email account. Email delivery and current backend acceptance still require the configured hosted services; an alias does not configure SMTP or bypass sending limits.
+
 ## Management workflow
 
 1. Sign in using an individual account with current membership-management permission. Open **People & memberships** in the club workspace.

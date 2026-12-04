@@ -178,7 +178,6 @@ export function App() {
         </button>
       </header>
       <div className="tricolour" aria-hidden="true"><span /><span /><span /></div>
-      <div className="corkbar" aria-hidden="true"><span /><span /></div>
 
       <main id="main">
         <span id="top" />
@@ -580,9 +579,11 @@ export function App() {
         <div>
           <strong>Leeside Table Tennis Club</strong>
           <span>James Kenneally Sports Hall · Hollyhill Lane · Cork · T23 W880</span>
+          <span>Cork, Ireland</span>
           <a href="tel:+353838307259">+353 (0)83 830 7259</a>
         </div>
         <p>Club website powered by the independent TT Clubs platform.</p>
+        <div className="corkbar" aria-hidden="true"><span /><span /></div>
       </footer>
     </div>
   );

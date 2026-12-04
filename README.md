@@ -1,6 +1,6 @@
 # TT Clubs Ireland
 
-**Website design decision, 4 December:** move the Cork red-and-white strip to the bottom edge of the footer, with "Cork, Ireland" by the club address, rather than beside the Irish tricolour at the top. Irish tricolour positions stay unchanged. [Placement decision](openspec/changes/launch-cork-club-platform/design.md#cork-flag-placement-decision-4-december-2026) is recorded; visual implementation and release remain tracked in OpenSpec tasks section 27.
+**Website design decision, 4 December:** the Cork red-and-white strip is implemented at the bottom edge of each public-page footer, with "Cork, Ireland" by the club address. Irish tricolour positions stay unchanged. [Placement decision and verification](openspec/changes/launch-cork-club-platform/design.md#cork-flag-placement-decision-4-december-2026) and release status are tracked in OpenSpec tasks section 27. For membership tests using one Gmail inbox, see [plus-alias instructions](docs/MEMBERSHIP_WORKFLOW.md#testing-with-one-gmail-inbox).
 
 **Continuing with another coding agent?** Start with [AGENTS.md](AGENTS.md), then [current implementation and pending work](openspec/changes/launch-cork-club-platform/implementation-status.md). These link the complete OpenSpec task list, code locations, verification commands and personal-laptop Supabase handover.
 
