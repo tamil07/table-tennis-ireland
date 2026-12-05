@@ -40,3 +40,6 @@ A regular player SHALL see, on the same calendar, the training they can attend, 
 - Closures show as closed. One-date changes and cancelled dates show as cancelled.
 - Backend: the public data carries the timetable and holiday decisions, without private reasons. Needs a backend deploy.
 - Still to build: the tournament/club-event form with the "hall closed or training open" choice, and draft visibility for staff.
+
+### Holiday default (5 December 2026)
+Every statutory Irish public holiday is closed by default for table booking, the timetable and the public calendar, even before the club has made any decision. An administrator decision overrides the default (open). Booking refuses a closed holiday with the holiday name.

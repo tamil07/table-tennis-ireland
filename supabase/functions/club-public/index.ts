@@ -3,12 +3,26 @@ import { atomFeed } from "../_shared/domain/atom-feed.ts";
 import { buildFeed } from "./calendar-feed.ts";
 import { clubFeatures, featureEnabled, localDay, memberAppAddress } from "../_shared/domain/operations.ts";
 import { defaultTimetable } from "../_shared/domain/timetable.ts";
+import { IE_PUBLIC_HOLIDAYS } from "../_shared/domain/holidays.ts";
 const xml = (value: string) =>
   value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+/** Public holidays shown on the calendar: statutory dates for this year and next, with the club decision where one exists. */
+function holidayList(state: { publicHolidays?: { date: string; name: string; decision: "pending" | "closed" | "open" }[] }) {
+  const year = new Date().getUTCFullYear();
+  const decided = new Map((state.publicHolidays ?? []).map((h) => [h.date, h]));
+  const statutory = [year, year + 1].flatMap((y) => IE_PUBLIC_HOLIDAYS[String(y)] ?? []);
+  const dates = new Map(statutory.map((h) => [h.date, h.name]));
+  for (const h of decided.values()) if (!dates.has(h.date)) dates.set(h.date, h.name);
+  return [...dates].sort(([a], [b]) => (a < b ? -1 : 1)).map(([date, name]) => ({
+    date,
+    name,
+    decision: decided.get(date)?.decision ?? "closed",
+  }));
+}
 export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT') ?? 8000) }, async (request) => {
   const headers = {
     "access-control-allow-origin": "*",
@@ -150,7 +164,8 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
           overrides: (state.timetable ?? defaultTimetable()).overrides
             .filter((o) => o.active)
             .map(({ reason: _reason, ...o }) => o),
-          holidays: (state.publicHolidays ?? []).map((h) => ({ date: h.date, name: h.name, decision: h.decision })),
+          // Every statutory Irish holiday for this year and next, closed unless the club has decided otherwise.
+          holidays: holidayList(state),
         },
         plans: state.plans.filter((p) => p.active),
         closures: state.closures

@@ -481,7 +481,9 @@ Booking checklist 28.10 remains the next owner workflow after deploying the comp
 Specification: `specs/club-calendar`.
 
 - [x] 27.1 Regular training on the public calendar from the timetable, with holidays shown as closed (admin can open a holiday).
-- [ ] 27.2 Backend deploy of `club-public` so the public calendar receives the timetable and holiday decisions (owner runs the deploy).
+- [x] 27.2 Backend deploy of `club-public` (done 5 December 2026: live feed carries the timetable).
+- [x] 27.7 Statutory Irish holidays closed by default in booking and the calendar, with admin override (domain tests added).
+- [ ] 27.8 Owner deploys `club-api` and `club-public` again for the holiday default.
 - [ ] 27.3 Tournament and club-event form for staff: date, times, venue, description, and the choice "hall closed for training" or "training open".
 - [ ] 27.4 Calendar shows published tournaments; training on a "hall closed" day shows as closed; training on an "open" day carries the note that it is open for members not playing.
 - [ ] 27.5 Draft tournaments visible to staff (not to the public calendar).

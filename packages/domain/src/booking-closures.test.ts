@@ -44,3 +44,18 @@ describe("club-added closures and public holidays stop table booking", () => {
     expect(() => run(demoClub(now), admin, "import_holidays", { year: 2027 })).not.toThrow();
   });
 });
+
+describe("statutory holidays are closed by default", () => {
+  it("treats Christmas Day as closed before any club decision", async () => {
+    const { holidayClosed } = await import("./operations");
+    const s = demoClub(now);
+    expect(holidayClosed({ ...s, publicHolidays: [] }, "2026-12-25")).toBe("Christmas Day");
+    expect(holidayClosed({ ...s, publicHolidays: [] }, "2026-12-08")).toBeNull();
+  });
+  it("lets the club open a holiday by decision", async () => {
+    const { holidayClosed } = await import("./operations");
+    const s = demoClub(now);
+    const open = { ...s, publicHolidays: [{ date: "2026-12-25", name: "Christmas Day", decision: "open" as const }] };
+    expect(holidayClosed(open, "2026-12-25")).toBeNull();
+  });
+});

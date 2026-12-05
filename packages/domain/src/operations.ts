@@ -1334,9 +1334,7 @@ function reconcileTimetable(s: ClubState, now: number, actorId: string) {
     return what;
   };
   for (const g of generated) {
-    const holiday = s.publicHolidays.find(
-      (h) => h.date === g.date && h.decision !== "open",
-    );
+    const holidayName = holidayClosed(s, g.date);
     const closure = s.closures.find(
       (c) => c.active && c.start < g.end && c.end > g.start,
     );
@@ -1344,8 +1342,8 @@ function reconcileTimetable(s: ClubState, now: number, actorId: string) {
       ? "Cancelled for this date"
       : closure
         ? closure.reason
-        : holiday
-          ? holiday.name
+        : holidayName
+          ? holidayName
           : undefined;
     const cancelled = closedReason !== undefined;
     const existing = s.sessions.find((x) => x.id === g.id);
@@ -1409,10 +1407,17 @@ function bookingPolicy(s: ClubState, session: ClubSession) {
   return { ...s.settings, tableBookingsEnabled: tableBookingsAvailable(s, session) };
 }
 
+/** Holiday status for a date: the club decision if there is one; otherwise closed on any Irish public holiday. */
+export function holidayClosed(s: ClubState, date: string): string | null {
+  const decided = s.publicHolidays.find((h) => h.date === date);
+  if (decided) return decided.decision === "open" ? null : decided.name;
+  const statutory = (IE_PUBLIC_HOLIDAYS[date.slice(0, 4)] ?? []).find((h) => h.date === date);
+  return statutory ? statutory.name : null;
+}
 function requireBookingOpen(s: ClubState, session: ClubSession) {
   requireValue(s.settings.tableBookingsEnabled !== false, "Table bookings are temporarily paused.");
   requireValue(!session.cancelled, "Session unavailable.");
-  requireValue(!s.publicHolidays.some((h) => h.date === session.date && h.decision !== "open"), "The club is closed on this public holiday.");
+  requireValue(!holidayClosed(s, session.date), "The club is closed on this public holiday.");
   const closure = s.closures.find((c) => c.active && c.start < session.end && c.end > session.start);
   requireValue(!closure, `Table booking is paused: ${closure?.reason ?? ""}.`);
 }
