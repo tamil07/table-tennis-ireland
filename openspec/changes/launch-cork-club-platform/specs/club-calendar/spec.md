@@ -1,6 +1,6 @@
 ## ADDED Requirements
 
-Status: proposed (5 December 2026). To be confirmed by the club before build.
+Status: confirmed by the club (5 December 2026); calendar part built. Tournament part to follow.
 
 ### Requirement: Regular training is always on the public calendar
 The public calendar and the subscribed calendar feed SHALL show the regular weekly training from the club timetable at all times, without waiting for a command or the daily job to create dated sessions. A closed date, or a date with a cancelled session, SHALL show as closed or cancelled.
@@ -29,7 +29,14 @@ A regular player SHALL see, on the same calendar, the training they can attend, 
 - **WHEN** a regular player looks at a day with a tournament and open training
 - **THEN** they can see both, and know they can still play training
 
-### Open decisions for the club
-1. Should "hall closed for training" be a per-event choice (recommended), or always apply to tournaments?
-2. Should tournament events appear on the calendar only after they are published, or can they be drafted?
-3. Should the public calendar show closures for holidays by default?
+### Decisions confirmed by the club (5 December 2026)
+1. **Hall closed or training open:** chosen per tournament or club event (not always closed).
+2. **Tournaments on the calendar:** shown once published, and also visible as drafts to staff where possible.
+3. **Public holidays:** always shown as closed on the public calendar, with an admin choice to overwrite (open).
+
+### Build status
+- Regular training is built from the club timetable on the public calendar, so it shows without waiting for dated sessions.
+- Public holidays show as closed, unless an administrator has set the decision to open.
+- Closures show as closed. One-date changes and cancelled dates show as cancelled.
+- Backend: the public data carries the timetable and holiday decisions, without private reasons. Needs a backend deploy.
+- Still to build: the tournament/club-event form with the "hall closed or training open" choice, and draft visibility for staff.

@@ -13,6 +13,7 @@ import {
   type LiveTimetable,
 } from "./content/calendar";
 import { PageShell } from "./Pages";
+import { addDays, generateSessions } from "@tti/domain";
 import { eventPath } from "./event-detail";
 
 type Selected = {
@@ -59,15 +60,42 @@ export function CalendarPage() {
   const events = useMemo(() => {
     const oneOffs = CALENDAR_EVENTS.map(oneOffEvent);
     if (source.kind === "live") {
-      const sessions = source.data.sessions.map((s) => ({
-        id: s.id,
-        title: s.title,
-        start: dublinWall(s.start),
-        end: dublinWall(s.end),
-        classNames: ["calendar-training"],
-        extendedProps: { venue: s.venue, description: null, source: null, cancelled: false } as Record<string, unknown>,
-      }));
-      const closures = source.data.closures.map((c) => ({
+      // Regular training is built from the club timetable, so it shows even before any dated session exists.
+      // Public holidays always show as closed unless an administrator has decided the club is open.
+      const { timetable, closures } = source.data;
+      const today = dublinWall(Date.now()).slice(0, 10);
+      const until = addDays(today, 60);
+      const holidayNames = new Map(timetable.holidays.filter((h) => h.decision !== "open").map((h) => [h.date, h.name]));
+      const training = generateSessions(
+        { weekly: timetable.weekly, overrides: timetable.overrides.map((o) => ({ ...o, reason: "" })) },
+        today,
+        until,
+      ).map((occ) => {
+        const closure = closures.find((c) => c.start < occ.end && c.end > occ.start);
+        const holiday = holidayNames.get(occ.date);
+        const closedBy = occ.cancelledByOverride ? "Cancelled for this date" : closure ? closure.reason : holiday ? `Closed: ${holiday}` : null;
+        return {
+          id: occ.id,
+          title: occ.title,
+          start: dublinWall(occ.start),
+          end: dublinWall(occ.end),
+          classNames: [closedBy ? "calendar-cancelled" : "calendar-training"],
+          extendedProps: { venue: occ.venue, description: closedBy ?? occ.audience, source: null, cancelled: Boolean(closedBy) } as Record<string, unknown>,
+        };
+      });
+      const holidayDays = [...holidayNames]
+        .filter(([date]) => date >= today && date <= until)
+        .map(([date, name]) => ({
+          id: `holiday-${date}`,
+          title: `Closed: ${name}`,
+          start: date,
+          end: addDays(date, 1),
+          allDay: true,
+          display: "background",
+          classNames: ["calendar-closed"],
+          extendedProps: { venue: null, description: null, source: null, cancelled: true } as Record<string, unknown>,
+        }));
+      const closureDays = closures.map((c) => ({
         id: `closure-${c.id}`,
         title: c.reason,
         start: dublinWall(c.start),
@@ -76,7 +104,7 @@ export function CalendarPage() {
         classNames: ["calendar-closed"],
         extendedProps: { venue: null, description: null, source: null, cancelled: true } as Record<string, unknown>,
       }));
-      return [...sessions, ...closures, ...oneOffs];
+      return [...training, ...holidayDays, ...closureDays, ...oneOffs];
     }
     // Fallback: the confirmed regular timetable, clearly labelled on the page.
     return [

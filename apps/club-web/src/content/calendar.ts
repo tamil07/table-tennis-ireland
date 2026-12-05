@@ -79,6 +79,11 @@ export function dublinWall(time: number): string {
 export type LiveTimetable = {
   sessions: { id: string; title: string; start: number; end: number; date: string; venue: string | null }[];
   closures: { id: string; start: number; end: number; reason: string }[];
+  timetable: {
+    weekly: import("@tti/domain").WeeklyDefinition[];
+    overrides: Omit<import("@tti/domain").DateOverride, "reason">[];
+    holidays: { date: string; name: string; decision: "pending" | "closed" | "open" }[];
+  };
 };
 
 /** Loads the live timetable. Throws when the club is not configured or the projection is unavailable. */
@@ -92,5 +97,5 @@ export async function loadLiveTimetable(): Promise<LiveTimetable> {
   const response = await fetch(`${base}/functions/v1/club-public?club=${encodeURIComponent(id)}`);
   if (!response.ok) throw new Error("Timetable unavailable");
   const data = (await response.json()) as LiveTimetable;
-  return { sessions: data.sessions ?? [], closures: data.closures ?? [] };
+  return { sessions: data.sessions ?? [], closures: data.closures ?? [], timetable: data.timetable ?? { weekly: [], overrides: [], holidays: [] } };
 }

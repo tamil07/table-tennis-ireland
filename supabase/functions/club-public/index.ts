@@ -2,6 +2,7 @@ import { load, service } from "../_shared/runtime.ts";
 import { atomFeed } from "../_shared/domain/atom-feed.ts";
 import { buildFeed } from "./calendar-feed.ts";
 import { clubFeatures, featureEnabled, localDay, memberAppAddress } from "../_shared/domain/operations.ts";
+import { defaultTimetable } from "../_shared/domain/timetable.ts";
 const xml = (value: string) =>
   value
     .replaceAll("&", "&amp;")
@@ -142,6 +143,15 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
         features,
         memberAppUrl: memberAppAddress(state),
         tableBookingsEnabled: state.settings.tableBookingsEnabled !== false,
+        // Regular training comes from the timetable, so it shows even before any dated session exists.
+        // Reasons are internal and are not published.
+        timetable: {
+          weekly: (state.timetable ?? defaultTimetable()).weekly,
+          overrides: (state.timetable ?? defaultTimetable()).overrides
+            .filter((o) => o.active)
+            .map(({ reason: _reason, ...o }) => o),
+          holidays: (state.publicHolidays ?? []).map((h) => ({ date: h.date, name: h.name, decision: h.decision })),
+        },
         plans: state.plans.filter((p) => p.active),
         closures: state.closures
           .filter(
