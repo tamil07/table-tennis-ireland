@@ -475,3 +475,14 @@ Booking checklist 28.10 remains the next owner workflow after deploying the comp
 - [x] 30.10 Correct phone header/menu clipping, keep Member sign-in visible, add usable secondary-page menus and visible-control bounds assertions. c32a345 passed all four Quality jobs and Cloudflare build b6e18220-940d-40b2-a36a-b95d545e445c. The subsequent crest decision in 30.12 adapts these breakpoints further.
 - [x] 30.11 Preserve alternate contacts during verified history linking, refuse conflicts/over-capacity and repair unavailable manual preferences while retaining Auth email. Three added domain cases and actual API regression pass; 2415f48 passed all four Quality jobs (213 unit, 20 setup/helper, nine edge cases, both browser clients and real SQL). Backend/app owner deployment remains 30.8.
 - [x] 30.12 Owner-approved crest increased from 88px to 136px (+54.5%) using the existing higher-resolution asset, with responsive header/scrollable phone menu/anchor padding. Twenty-eight local layout cases passed. All four 2415f48 Quality jobs and Cloudflare build succeeded; anonymous home/About checks at 320/390/1440px verify the 136px crest in HTTP 200 asset index-xczlLlvu.js with no clipping or JS errors. National app branding is unchanged.
+
+## 27. Club calendar: tournaments and draft visibility (decisions 5 December 2026)
+
+Specification: `specs/club-calendar`.
+
+- [x] 27.1 Regular training on the public calendar from the timetable, with holidays shown as closed (admin can open a holiday).
+- [ ] 27.2 Backend deploy of `club-public` so the public calendar receives the timetable and holiday decisions (owner runs the deploy).
+- [ ] 27.3 Tournament and club-event form for staff: date, times, venue, description, and the choice "hall closed for training" or "training open".
+- [ ] 27.4 Calendar shows published tournaments; training on a "hall closed" day shows as closed; training on an "open" day carries the note that it is open for members not playing.
+- [ ] 27.5 Draft tournaments visible to staff (not to the public calendar).
+- [ ] 27.6 Test plan v4: training shows on a new club; holiday shows closed; admin opens a holiday; tournament with hall closed; tournament with training open.
