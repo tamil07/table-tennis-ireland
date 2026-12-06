@@ -147,3 +147,10 @@ The club should confirm the palette, and Cork GAA's official colour references s
 - **Behaviour:** one group is open at a time. The open group closes on Escape, on a tap or click outside the menu, and after a link is chosen. Works the same on phones, tablets, laptops and with the keyboard.
 - **Layout:** the full menu is shown from 1024 px upwards. Below 1024 px the menu opens from the menu button and the groups stack.
 - **Scope:** the home page and the inner pages use the same menu component (`apps/club-web/src/SiteMenu.tsx`), with the same groups (`site-nav.ts`).
+
+## Decision record: signed-in header and readable policy pages (6 December 2026)
+
+- **Signed-in header:** when a visitor is signed in, the header shows **My account** (linking to Table bookings) in place of **Member sign-in** and **Join the club**. Until the sign-in state is read, neither button is shown, so nothing flashes. The state updates straight away after signing in or out.
+- **Why:** a signed-in person should not be asked to sign in again, or see an invitation to join they have already accepted or started.
+- **Policies and About:** plain text is laid out as headings, bullet lists and paragraphs. Long pages (Policies) show a contents list linking to each section. Old-site source lines are removed.
+- **Still to add:** a sign-out option in the header, so people can sign out from the public site as well as from the portal.
