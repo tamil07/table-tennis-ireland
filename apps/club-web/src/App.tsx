@@ -384,8 +384,8 @@ export function App() {
         <section className="section" id="open-tables">
           <SectionHeading eyebrow="Open practice" title="Open tables" />
           <p>Book a player place for the whole session to practise with others. This is separate from coached training. Reservable tables have two places; you can add a partner for the second place. Booking opens fourteen days before a published session. Holidays, closures and the club booking switch apply.</p>
-          {tableBookingsEnabled === false ? <p role="status">New bookings are temporarily paused. You can still manage existing bookings.</p> : <p>Sign in to see published sessions and current availability. A website visit does not reserve a place.</p>}
-          <a className="primary-link" href={bookingLink}>Sign in to book a table</a>
+          {tableBookingsEnabled === false ? <p role="status">New bookings are temporarily paused. You can still manage existing bookings.</p> : <p>Table bookings are in the section below. Sign in there to see published sessions and current availability. A website visit does not reserve a place.</p>}
+          <a className="primary-link" href="#club-portal">Go to Table bookings</a>
         </section>
 
         <section className="section" id="about">
