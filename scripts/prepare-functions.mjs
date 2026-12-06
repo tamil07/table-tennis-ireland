@@ -7,6 +7,7 @@ for (const file of [
   "holidays.ts",
   "timetable.ts",
   "atom-feed.ts",
+  "club-defaults.ts",
 ])
   copyFileSync(`packages/domain/src/${file}`, `${target}/${file}`);
 console.log(
