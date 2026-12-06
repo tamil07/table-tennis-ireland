@@ -117,11 +117,17 @@ export function ClubPublished() {
               <a href={`${url}&format=ics`}>Subscribe to calendar</a>
             </article>
           </div>
-          <p>Privacy: {published.privacy || "Contact not configured"}</p>
-          <p>
-            Safeguarding: {published.safeguarding || "Contact not configured"}
-          </p>
-          <p>{published.policy}</p>
+          <section className="published-contacts" aria-label="Privacy and safeguarding contacts">
+            <p>
+              <strong>Privacy contact:</strong> {published.privacy || "Not yet published"}
+            </p>
+            <p>
+              <strong>Safeguarding contact:</strong> {published.safeguarding || "Not yet published"}
+            </p>
+            <p>
+              <a href="/policies">Read the club's policies →</a>
+            </p>
+          </section>
         </>
       )}
     </section>

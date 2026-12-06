@@ -427,3 +427,4 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .article-contents { display: grid; gap: 0.4rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .article-contents ul { display: grid; gap: 0.25rem; list-style: none; padding: 0; }
 .article-contents a { color: var(--link); }
+.published-contacts { display: grid; gap: 0.35rem; margin-top: 1rem; font-size: 0.92rem; }
