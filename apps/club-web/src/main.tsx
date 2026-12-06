@@ -9,7 +9,7 @@ import { EventPage } from "./EventPage";
 import "@tti/ui/tailwind.css";
 import "./styles.css";
 
-/** Address-based pages for the content moved from the Wix site; everything else is the home page. */
+/** Address-based pages for the club's news and events; everything else is the home page. */
 function Route() {
   const path = window.location.pathname.replace(/\/+$/, "");
   const { features } = usePublishedClubStatus();

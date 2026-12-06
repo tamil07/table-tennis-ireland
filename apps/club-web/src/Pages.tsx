@@ -63,7 +63,6 @@ export function NewsPostPage({ slug }: { slug: string }) {
         <img key={i} src={src} alt={post.title} loading="lazy" style={{ maxWidth: "100%", height: "auto" }} />
       ))}
       {paragraphs(post.body || post.summary)}
-      <p className="source-note">Originally published on the club's earlier website: <a href={post.source} rel="noopener">{post.source}</a></p>
       <p><a href="/news">All news</a></p>
     </PageShell>
   );

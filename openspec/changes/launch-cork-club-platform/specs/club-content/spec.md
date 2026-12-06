@@ -131,3 +131,10 @@ The website landing page SHALL show a decorative table tennis rally: a paddle an
 - **About page:** the full About content from the club's website (https://leesidetabletennis.wixsite.com/home/about), including the sessions, membership prices, pay-as-you-go prices, the coaching team and the contact block. Website template text and form labels are left out.
 - **Automatic club details:** the club's privacy contact and safeguarding contact, and the approved policy text, default to the website's published details until the club saves its own in Management. Contact details: the club's public email and phone from the website. The owner can change them at any time in Management.
 - **Governance note:** the owner chose automatic publication of these details. Applicants agree to the policy text shown on the join form.
+
+## Decision record: no links or copy from the old website (6 December 2026)
+
+- The news archive, the event archive and each news and event page show only the club's content on the new website. No "originally published" note and no link to the old website is shown.
+- The Policies, About and coaching links point to the pages on the new website.
+- The calendar feed no longer includes links to the old website.
+- The old website addresses are removed from the content data, so none are shown or exported.

@@ -117,7 +117,6 @@ export function buildCalendar({ events, sessions, seasonStart, stamp }) {
     if (where) lines.push(`LOCATION:${escapeText(where)}`);
     if (e.description) lines.push(`DESCRIPTION:${escapeText(e.description)}`);
     lines.push(`STATUS:${e.cancelled ? "CANCELLED" : "CONFIRMED"}`);
-    if (e.source) lines.push(`URL:${e.source}`);
     lines.push("END:VEVENT");
   }
 

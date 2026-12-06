@@ -55,11 +55,11 @@ const faq = [
   ],
   [
     "Do sessions run on public holidays?",
-    "The existing club website states public-holiday closures. Please confirm with the club before travelling.",
+    "Public-holiday closures are shown on the club calendar. Please confirm with the club before travelling.",
   ],
   [
     "Is coaching available?",
-    "The club's coaches are introduced on the existing About page. Contact Leeside about current coaching availability.",
+    "The club's coaches are introduced on the About page. Contact Leeside about current coaching availability.",
   ],
 ] as const;
 
@@ -334,8 +334,7 @@ export function App() {
               <h2>Learn from the club’s coaches</h2>
               <p>
                 Ben Haughton, Gary Mahoney, Conall Conroy, Jean Auchapt and
-                Alessandra Fada are introduced on the club’s existing About
-                page.
+                Alessandra Fada are introduced on the About page.
               </p>
             </Card>
             <Card className="tile reveal">
@@ -403,8 +402,8 @@ export function App() {
             <p>
               Contact the club about current coaching availability.
             </p>
-            <a href="https://leesidetabletennis.wixsite.com/home/about">
-              Read the club’s existing About and coaching page →
+            <a href="/about">
+              Read the About and coaching page →
             </a>
           </div>
         </section>
@@ -579,7 +578,7 @@ export function App() {
                 and safeguarding information. Updated contacts and privacy
                 information will be managed by Leeside’s authorized team.
               </p>
-              <a href="https://leesidetabletennis.wixsite.com/home/general-5">
+              <a href="/policies">
                 Open club policies →
               </a>
               <p>

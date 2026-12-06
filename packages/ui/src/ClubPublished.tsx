@@ -59,7 +59,7 @@ export function ClubPublished() {
       } catch {
         if (active)
           setError(
-            "Current published updates are unavailable. Contact the club or use the existing Wix links below.",
+            "Current published updates are unavailable. Please contact the club.",
           );
       }
     };

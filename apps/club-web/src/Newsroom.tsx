@@ -33,11 +33,6 @@ function EventCard({ event, past = false }: { event: CalendarEvent; past?: boole
         <h3><a href={eventPath(event)}>{event.title}</a></h3>
         {event.venue && <p className="nr-muted">{event.venue}</p>}
         {event.description && <p>{event.description}</p>}
-        {event.source && (
-          <a className="nr-link" href={event.source} rel="noopener">
-            {past ? "Original page" : "Details"} →
-          </a>
-        )}
         <a className="nr-link" href={eventPath(event)}>Event details →</a>
       </div>
     </article>

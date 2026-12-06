@@ -185,9 +185,6 @@ export function CalendarPage() {
           <p>{selected.when}</p>
           {selected.venue && <p>{selected.venue}</p>}
           {selected.description && <p>{selected.description}</p>}
-          {selected.source && (
-            <p className="source-note">Originally published on the club's earlier website: <a href={selected.source} rel="noopener">{selected.source}</a></p>
-          )}
           <button type="button" onClick={() => setSelected(null)}>Close</button>
         </section>
       )}

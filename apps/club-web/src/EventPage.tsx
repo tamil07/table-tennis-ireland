@@ -104,13 +104,6 @@ export function EventPage({ slug }: { slug: string }) {
           </p>
         )}
         {event.description && <p>{event.description}</p>}
-        {event.source && (
-          <p>
-            <a href={event.source} rel="noopener">
-              Original event page
-            </a>
-          </p>
-        )}
         <div className="event-actions" aria-label="Event actions">
           <a
             className="nr-button"
