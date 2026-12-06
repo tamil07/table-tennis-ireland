@@ -13,6 +13,7 @@ import {
 } from "@tti/ui";
 import { CALENDAR_FEED, upcomingEvents } from "./content/calendar";
 import { MapLinks } from "./MapLinks";
+import { POLICIES_TEXT } from "./content/wix-content";
 import { clubStructuredData } from "./structured-data";
 import { websiteSessions } from "./sessions";
 
@@ -416,7 +417,7 @@ export function App() {
             <p>Use your TT Clubs account for Leeside membership, table bookings, attendance and match records.</p>
             <a className="primary-link" href={memberLink}>Member sign-in</a>{" "}
             <a href={bookingLink}>Book a table</a>
-          </section> : <ClubPortal />}
+          </section> : <ClubPortal suggestedPolicy={POLICIES_TEXT.slice(1).join("\n\n")} />}
         </div>
 
         <section className="membership section" id="membership">

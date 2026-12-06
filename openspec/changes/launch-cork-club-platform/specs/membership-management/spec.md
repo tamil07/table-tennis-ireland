@@ -226,3 +226,10 @@ The system SHALL record a date of birth. It is optional for adults and SHALL be 
 #### Scenario: Other countries
 - **WHEN** a manager enters a number for another country code
 - **THEN** the system accepts digits only, six to fourteen after the country code, with no leading zero
+
+## Decision record: joining waits for club setup (6 December 2026)
+
+- **Why a privacy and policy notice is required:** joining collects personal details, including children's details for junior members. The club must state what it does with them before it collects them, and its safeguarding policy applies from the first step.
+- **Policy text is suggested, not published:** the owner's form starts with the club's existing published policy text (the Policies page). The owner reviews it and saves it as the club's approved text. Nothing is published automatically.
+- **Applications wait for setup:** the join form is hidden until the privacy contact and the approved policy text are saved. Applicants see "Applications open soon" instead of a configuration error.
+- **Owner steps:** Management, Public safeguarding and privacy information: enter the privacy contact, the safeguarding contact, and review and save the policy text.

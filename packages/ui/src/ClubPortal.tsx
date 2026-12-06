@@ -298,7 +298,7 @@ const scannedCode = scan.get("code") ?? "",
   scannedSession = scan.get("session") ?? "";
 if (scannedCode) history.replaceState(null, "", location.pathname);
 
-export function ClubPortal(props: { club?: string }) {
+export function ClubPortal(props: { club?: string; suggestedPolicy?: string }) {
   return (
     <AskProvider>
       <ClubPortalContent {...props} />
@@ -308,8 +308,10 @@ export function ClubPortal(props: { club?: string }) {
 
 function ClubPortalContent({
   club: initialClub = pilotClubId,
+  suggestedPolicy,
 }: {
   club?: string;
+  suggestedPolicy?: string;
 }) {
   const { ask, confirmAction } = useAsk();
   const publishedStatus = usePublishedClubStatus();
@@ -641,6 +643,8 @@ function ClubPortalContent({
     ...(can("attendance") || can("coach") || family.length > 0 ? [["attendance", "Check in"] as [string, string]] : []),
     ["communications", "Inbox"],
   ].slice(0, 4) as [string, string][];
+  // Applications need the club's privacy contact and approved policy. Until both are set, the form is hidden.
+  const applicationsReady = Boolean(state?.settings.privacy && state?.settings.policy);
   const overview = state && actor ? clubOverview(state, actor, now) : null;
   const needsApplication = Boolean(state && actor && (!state.people.some((p) => p.id === actor) || state.people.find((p) => p.id === actor)?.status === "subscriber"));
   const report = state ? attendanceReport(state, dateFrom, dateTo) : null;
@@ -871,7 +875,7 @@ function ClubPortalContent({
             )}
           {needsApplication && tab !== "overview" && <p className="ops-notice">Apply once before using player services. <button onClick={() => setTab("overview")}>Open club application</button></p>}
           {needsApplication && tab === "overview" && !featureEnabled(state, "applications") && <p role="status">Club applications are temporarily paused. Contact management; existing memberships are unchanged.</p>}
-          {needsApplication && tab === "overview" && featureEnabled(state, "applications") &&
+          {needsApplication && tab === "overview" && featureEnabled(state, "applications") && applicationsReady &&
             form("Apply to join the club", "join", [
               ...nameFields(),
               ...contactFields(),
@@ -892,6 +896,11 @@ function ClubPortalContent({
                 type: "checkbox",
               },
             ])}
+          {needsApplication && tab === "overview" && featureEnabled(state, "applications") && !applicationsReady && (
+            <p role="status" className="rounded-[10px] border border-ops-line bg-white p-4 text-ops-ink">
+              Applications open soon. The club is finishing its privacy and policy setup.
+            </p>
+          )}
           <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-30 grid grid-flow-col auto-cols-fr border-t border-ops-line bg-white pb-[env(safe-area-inset-bottom,0px)] md:hidden">
             {quick.map(([id, label]) => (
               <button key={id} type="button" aria-pressed={tab === id} className="py-2.5 text-xs font-semibold text-ops-ink aria-pressed:bg-ops-primary aria-pressed:text-on-primary" onClick={() => { setTab(id); setMobileMenuOpen(false); }}>{label}</button>
@@ -3422,9 +3431,9 @@ function ClubPortalContent({
                         },
                         {
                           key: "policy",
-                          label: "Approved policy text",
+                          label: "Approved policy text (review before saving)",
                           type: "textarea",
-                          value: state.settings.policy,
+                          value: state.settings.policy || suggestedPolicy || "",
                           optional: true,
                         },
                         {
