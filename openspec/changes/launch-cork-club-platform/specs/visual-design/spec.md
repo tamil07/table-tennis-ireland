@@ -140,3 +140,10 @@ The club should confirm the palette, and Cork GAA's official colour references s
 - **Irish tricolour:** a thicker 8 px strip under the header and at the top of the footer. Colours: green `#169b62`, white, orange `#ff883e`.
 - **Cork colours:** an 8 px red and white strip at the foot of the footer, labelled as the county colours. Cork has no official flag design; the county colours are red and white (Wikipedia, County colours). The red is `#c8102e`.
 - **Caching:** HTML pages are served with `Cache-Control: no-cache`, so a new deploy shows at once. Built assets carry a content hash and are cached for a year. The calendar feed keeps its calendar content type.
+
+## Decision record: site menu behaviour (6 December 2026)
+
+- **Pattern:** WAI-ARIA disclosure navigation. Each group is a real button with `aria-expanded` and `aria-controls`, and its panel is shown with the `hidden` attribute.
+- **Behaviour:** one group is open at a time. The open group closes on Escape, on a tap or click outside the menu, and after a link is chosen. Works the same on phones, tablets, laptops and with the keyboard.
+- **Layout:** the full menu is shown from 1024 px upwards. Below 1024 px the menu opens from the menu button and the groups stack.
+- **Scope:** the home page and the inner pages use the same menu component (`apps/club-web/src/SiteMenu.tsx`), with the same groups (`site-nav.ts`).

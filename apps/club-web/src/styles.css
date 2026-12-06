@@ -245,7 +245,7 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .reveal-ready .reveal { opacity: 0; transform: translateY(1.4rem); transition: opacity .6s ease, transform .6s ease; }
 .reveal-ready .reveal.is-visible { opacity: 1; transform: none; }
 
-@media (max-width: 1360px) {
+@media (max-width: 1023px) {
   .menu-toggle { @apply grid; }
   .club-header nav { @apply absolute inset-x-0 top-full m-0 flex-col gap-0 py-2 pb-[1.2rem] opacity-0 transition-[opacity,transform,visibility] duration-200; padding-inline: var(--pad); background: var(--primary); border-bottom: 1px solid rgba(215,255,85,.2); transform: translateY(-0.5rem); visibility: hidden; }
   .club-header nav.is-open { @apply opacity-100; transform: none; visibility: visible; }
@@ -403,4 +403,15 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .club-site .club-header nav .menu-panel a:hover, .club-site .club-header nav .menu-panel a[aria-current="page"] { color: var(--link) !important; text-decoration: underline; text-underline-offset: 0.25em; }
 @media (min-width: 900px) {
   .club-site .menu-panel { position: absolute; top: 100%; left: -0.75rem; min-width: 13rem; z-index: 30; padding: 0.5rem; margin-top: 0.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14); }
+}
+
+/* Menu buttons open their panel (WAI-ARIA disclosure). Same look in the header on desktop and phone. */
+.club-site .club-header nav .menu-group > button { display: inline-flex; align-items: center; gap: 0.35rem; background: transparent; border: 0; padding: 0.25rem 0; cursor: pointer; font: inherit; font-weight: 650; font-size: 0.88rem; color: #e4eee9; }
+.club-site .club-header nav .menu-group > button:hover, .club-site .club-header nav .menu-group > button[aria-expanded="true"] { color: var(--accent); }
+.club-site .club-header nav .menu-group > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.club-site .menu-caret { font-size: 0.7rem; }
+.club-site .menu-panel[hidden] { display: none !important; }
+@media (min-width: 900px) {
+  .club-site .club-header nav .menu-group { position: relative; }
+  .club-site .menu-panel { position: absolute; top: 100%; left: -0.75rem; min-width: 13rem; z-index: 30; margin-top: 0.5rem; padding: 0.5rem; display: grid; gap: 0.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14); }
 }

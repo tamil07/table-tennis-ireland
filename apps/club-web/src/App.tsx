@@ -16,7 +16,7 @@ import { MapLinks } from "./MapLinks";
 import { POLICIES_TEXT } from "./content/wix-content";
 import { clubStructuredData } from "./structured-data";
 import { websiteSessions } from "./sessions";
-import { visibleGroups } from "./site-nav";
+import { SiteMenu } from "./SiteMenu";
 
 const address =
   "James Kenneally Sports Hall, Hollyhill Lane, Gurranabraher, Cork, T23 W880";
@@ -151,28 +151,11 @@ export function App() {
           aria-label="Main navigation"
           className={menu ? "is-open" : undefined}
         >
-          {visibleGroups(features).map((group) =>
-            group.items.length === 1 ? (
-              <a key={group.label} href={group.items[0].home} onClick={() => setMenu(false)}>
-                {group.label}
-              </a>
-            ) : (
-              <details key={group.label} className="menu-group">
-                <summary>{group.label}</summary>
-                <div className="menu-panel">
-                  {group.items.map((item) => (
-                    <a
-                      key={item.label}
-                      href={item.home === "#club-portal" && memberAppUrl ? bookingLink : item.home}
-                      onClick={() => setMenu(false)}
-                    >
-                      {item.label}
-                    </a>
-                  ))}
-                </div>
-              </details>
-            ),
-          )}
+          <SiteMenu
+            features={features}
+            hrefOf={(item) => (item.home === "#club-portal" && memberAppUrl ? bookingLink : item.home)}
+            onNavigate={() => setMenu(false)}
+          />
           <a className="mobile-join" href={memberAppUrl && features.applications !== false ? memberLink : "#join"} onClick={() => setMenu(false)}>Join the club</a>
         </nav>
         <a className="text-link member-sign-in" href={memberLink}>Member sign-in</a>

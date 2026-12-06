@@ -1,5 +1,5 @@
 import { NEWS, ABOUT_TEXT, ABOUT_SOURCE, POLICIES_TEXT, POLICIES_SOURCE } from "./content/wix-content";
-import { visibleGroups } from "./site-nav";
+import { SiteMenu } from "./SiteMenu";
 import { usePublishedClubStatus } from "@tti/ui";
 import { memberWorkspaceLink, pilotClubId } from "@tti/domain";
 import { useState } from "react";
@@ -26,25 +26,7 @@ export function PageShell({ title, children }: { title: string; children: React.
         </a>
         <nav id="page-menu" aria-label="Site pages" className={menu ? "is-open" : undefined}>
           <a href="/" aria-current={here("/") ? "page" : undefined}>Home</a>
-          {visibleGroups(features).map((group) => {
-            const current = group.items.some((item) => here(item.page.split("#")[0] || "/"));
-            return group.items.length === 1 ? (
-              <a key={group.label} href={group.items[0].page} aria-current={here(group.items[0].page.split("#")[0]) ? "page" : undefined}>
-                {group.label}
-              </a>
-            ) : (
-              <details key={group.label} className="menu-group" open={current || undefined}>
-                <summary>{group.label}</summary>
-                <div className="menu-panel">
-                  {group.items.map((item) => (
-                    <a key={item.label} href={item.page} aria-current={here(item.page.split("#")[0]) ? "page" : undefined}>
-                      {item.label}
-                    </a>
-                  ))}
-                </div>
-              </details>
-            );
-          })}
+          <SiteMenu features={features} hrefOf={(item) => item.page} markCurrent onNavigate={() => setMenu(false)} />
         </nav>
         <a className="text-link member-sign-in" href={memberAppUrl ? memberWorkspaceLink(memberAppUrl, pilotClubId) : "/#club-portal"}>Member sign-in</a>
         <button className="menu-toggle" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="page-menu" onClick={() => setMenu((open) => !open)}><span aria-hidden="true" className="menu-icon" /></button>
