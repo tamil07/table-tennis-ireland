@@ -82,6 +82,15 @@ export function App() {
   const signedIn = useSignedIn();
   const memberLink = memberWorkspaceLink(memberAppUrl, pilotClubId);
   const bookingLink = memberWorkspaceLink(memberAppUrl, pilotClubId, "booking");
+  // Opens the portal's Table bookings view. A browser does not announce a repeated address, so the change is sent directly.
+  const openAccount = (event: { preventDefault: () => void }) => {
+    if (!bookingLink.startsWith("#")) return;
+    event.preventDefault();
+    if (window.location.hash !== bookingLink) window.location.hash = bookingLink.slice(1);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    document.getElementById("club-portal")?.scrollIntoView({ block: "start" });
+    setMenu(false);
+  };
   const structuredDataHadClosures = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -159,10 +168,10 @@ export function App() {
             onNavigate={() => setMenu(false)}
           />
           {signedIn === "out" && <a className="mobile-join" href={memberAppUrl && features.applications !== false ? memberLink : "#join"} onClick={() => setMenu(false)}>Join the club</a>}
-          {signedIn === "in" && <a className="mobile-join" href={bookingLink} onClick={() => setMenu(false)}>My account</a>}
+          {signedIn === "in" && <a className="mobile-join" href={bookingLink} onClick={openAccount}>My account</a>}
         </nav>
         {signedIn === "out" && <a className="text-link member-sign-in" href={memberLink}>Member sign-in</a>}
-        {signedIn === "in" && <a className="text-link member-sign-in" href={bookingLink}>My account</a>}
+        {signedIn === "in" && <a className="text-link member-sign-in" href={bookingLink} onClick={openAccount}>My account</a>}
         {signedIn === "out" && (
           <a className="header-action" href={memberAppUrl && features.applications !== false ? memberLink : "#join"}>
             Join the club ↗

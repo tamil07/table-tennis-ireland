@@ -774,7 +774,7 @@ function ClubPortalContent({
       )}
       {actor && (
         <button className="mb-4" onClick={() => void refresh()}>
-          Refresh club data
+          Reload latest changes
         </button>
       )}
       {state && actor && (
