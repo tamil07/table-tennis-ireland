@@ -125,3 +125,9 @@ The website landing page SHALL show a decorative table tennis rally: a paddle an
 #### Scenario: Reduced motion
 - **WHEN** a visitor has requested reduced motion
 - **THEN** the paddle and ball stay still and the page remains readable
+
+## Decision record: About page and automatic club details (6 December 2026)
+
+- **About page:** the full About content from the club's website (https://leesidetabletennis.wixsite.com/home/about), including the sessions, membership prices, pay-as-you-go prices, the coaching team and the contact block. Website template text and form labels are left out.
+- **Automatic club details:** the club's privacy contact and safeguarding contact, and the approved policy text, default to the website's published details until the club saves its own in Management. Contact details: the club's public email and phone from the website. The owner can change them at any time in Management.
+- **Governance note:** the owner chose automatic publication of these details. Applicants agree to the policy text shown on the join form.

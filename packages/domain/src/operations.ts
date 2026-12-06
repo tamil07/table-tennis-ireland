@@ -2,6 +2,7 @@
 // Only the server supplies the authenticated principal and commits authoritative state.
 import { bookingUpdate, occupiesPlace } from "./session-booking.ts";
 import { IE_PUBLIC_HOLIDAYS } from "./holidays.ts";
+import { CLUB_CONTACT, CLUB_POLICY_TEXT } from "./club-defaults.ts";
 import {
   addDays,
   DAY_NAMES,
@@ -393,6 +394,10 @@ export function upgradeClubState(value: unknown): ClubState {
     requireValue(Array.isArray(state[field]), `Saved club data has invalid ${field}. No records have been reset; check the backend/data version.`);
   requireValue(record(state.grants) && record(state.settings) && Array.isArray(state.settings.reminders),
     "Saved club settings or permissions are incomplete. No records have been reset.");
+  // Until the club saves its own privacy contact and policy, the website's published details are used.
+  if (!state.settings.privacy) state.settings.privacy = CLUB_CONTACT;
+  if (!state.settings.safeguarding) state.settings.safeguarding = CLUB_CONTACT;
+  if (!state.settings.policy) state.settings.policy = CLUB_POLICY_TEXT;
   requireValue(state.invitations === undefined || Array.isArray(state.invitations), "Saved invitations are invalid. No invitations have been reset.");
   for (const invitation of state.invitations ?? [])
     requireValue(record(invitation) && typeof invitation.id === "string" && typeof invitation.email === "string" && typeof invitation.issuer === "string" && Array.isArray(invitation.permissions) && invitation.permissions.every((p) => permissions.includes(p)) && Number.isFinite(invitation.created) && Number.isFinite(invitation.expires) && ["pending", "accepted", "revoked"].includes(invitation.status), "Saved management invitation has an unsupported format. No data has been reset.");

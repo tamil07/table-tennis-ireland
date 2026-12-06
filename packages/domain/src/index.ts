@@ -9,3 +9,4 @@ export * from './operations-demo';
 export * from './timetable';
 export * from './routes';
 export * from './presentation';
+export * from './club-defaults';
