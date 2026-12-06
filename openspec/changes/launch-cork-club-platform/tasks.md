@@ -488,3 +488,10 @@ Specification: `specs/club-calendar`.
 - [ ] 27.4 Calendar shows published tournaments; training on a "hall closed" day shows as closed; training on an "open" day carries the note that it is open for members not playing.
 - [ ] 27.5 Draft tournaments visible to staff (not to the public calendar).
 - [ ] 27.6 Test plan v4: training shows on a new club; holiday shows closed; admin opens a holiday; tournament with hall closed; tournament with training open.
+
+## 28. Future: deploy only what changed (recorded 6 December 2026)
+
+Each function under `supabase/functions` deploys on its own. Shared rules are copied into each function that uses them (`club-api`, `club-jobs`, `club-public`), so a change to the shared rules needs all of them deployed together.
+
+- [ ] 28.1 Script that compares the last deployed commit with the current one and lists the functions to deploy: only the function whose own code changed, or all users of the shared rules when those changed.
+- [ ] 28.2 Record in the deployment guide which functions use the shared rules, so the owner knows what to deploy together.
