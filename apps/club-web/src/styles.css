@@ -389,3 +389,6 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 .corkbar { display: grid; grid-template-columns: 1fr 1fr; height: 8px; }
 .corkbar span:nth-child(1) { background: #c8102e; }
 .corkbar span:nth-child(2) { background: #ffffff; }
+
+/* the page the visitor is on is shown in the menu */
+.club-site #page-menu a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }

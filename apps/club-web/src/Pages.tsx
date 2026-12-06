@@ -6,6 +6,9 @@ import { useState } from "react";
 const dateLabel = (iso: string | null) =>
   iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("en-IE", { timeZone: "Europe/Dublin", day: "numeric", month: "long", year: "numeric" }) : "";
 
+/** True when the visitor is on this page address (ignores a trailing slash). */
+const here = (path: string) => typeof window !== "undefined" && window.location.pathname.replace(/\/+$/, "") === path.replace(/\/+$/, "");
+
 export function PageShell({ title, children }: { title: string; children: React.ReactNode }) {
   const { features, memberAppUrl } = usePublishedClubStatus();
   const [menu, setMenu] = useState(false);
@@ -21,10 +24,12 @@ export function PageShell({ title, children }: { title: string; children: React.
           <span className="sr-only">Leeside Table Tennis Club</span>
         </a>
         <nav id="page-menu" aria-label="Site pages" className={menu ? "is-open" : undefined}>
-          {features.news !== false && <a href="/news">News</a>}
-          {features.eventArchive !== false && <a href="/events">Event archive</a>}
-          <a href="/about">About</a>
-          <a href="/policies">Policies</a>
+          <a href="/" aria-current={here("/") ? "page" : undefined}>Home</a>
+          {features.calendar !== false && <a href="/calendar" aria-current={here("/calendar") ? "page" : undefined}>Calendar</a>}
+          {features.news !== false && <a href="/news" aria-current={here("/news") ? "page" : undefined}>News</a>}
+          {features.eventArchive !== false && <a href="/events" aria-current={here("/events") ? "page" : undefined}>Event archive</a>}
+          <a href="/about" aria-current={here("/about") ? "page" : undefined}>About</a>
+          <a href="/policies" aria-current={here("/policies") ? "page" : undefined}>Policies</a>
           <a href="/#sessions">Sessions</a>
         </nav>
         <a className="text-link member-sign-in" href={memberAppUrl ? memberWorkspaceLink(memberAppUrl, pilotClubId) : "/#club-portal"}>Member sign-in</a>
