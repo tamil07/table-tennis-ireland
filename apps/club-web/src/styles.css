@@ -415,3 +415,6 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
   .club-site .club-header nav .menu-group { position: relative; }
   .club-site .menu-panel { position: absolute; top: 100%; left: -0.75rem; min-width: 13rem; z-index: 30; margin-top: 0.5rem; padding: 0.5rem; display: grid; gap: 0.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14); }
 }
+/* The menu wrapper takes no space of its own: its groups sit in the header row on desktop and stack on phones. */
+.club-site .club-header nav .site-menu { display: contents; }
+.club-site .club-header nav { align-items: center; }
