@@ -1,7 +1,7 @@
 import { load, service } from "../_shared/runtime.ts";
 import { atomFeed } from "../_shared/domain/atom-feed.ts";
 import { buildFeed } from "./calendar-feed.ts";
-import { clubFeatures, featureEnabled, localDay, memberAppAddress } from "../_shared/domain/operations.ts";
+import { clubFeatures, featureEnabled, localDay, memberAppAddress, withTimetableSessions } from "../_shared/domain/operations.ts";
 import { defaultTimetable } from "../_shared/domain/timetable.ts";
 import { IE_PUBLIC_HOLIDAYS } from "../_shared/domain/holidays.ts";
 const xml = (value: string) =>
@@ -45,7 +45,7 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
     }
     const club = url.searchParams.get("club") ?? "";
     if (!/^[a-f0-9-]{36}$/.test(club)) throw new Error("Invalid club");
-    const state = await load(club);
+    const state = withTimetableSessions(await load(club));
     const features = Object.fromEntries(clubFeatures.map((feature) => [feature, featureEnabled(state, feature)]));
     const format = url.searchParams.get("format");
     if ((format === "ics" && !features.calendar) || (["rss", "atom"].includes(format ?? "") && !features.news))

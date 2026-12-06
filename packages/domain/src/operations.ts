@@ -3665,9 +3665,15 @@ function generateFixtures(
     }
 }
 
+/** The club state with its dated timetable sessions brought up to date. Used for every read, so a new club is bookable at once. */
+export function withTimetableSessions(state: ClubState, now = Date.now()): ClubState {
+  const s = structuredClone(upgradeClubState(state));
+  reconcileTimetable(s, now, "view");
+  return s;
+}
+
 export function clubView(state: ClubState, actor: string): ClubState {
-  state = upgradeClubState(state);
-  const s = structuredClone(state);
+  const s = withTimetableSessions(state);
   const roster =
     actor === s.owner ||
     s.people.some(

@@ -149,3 +149,13 @@ describe("reconciliation with bookings, closures and holidays", () => {
     expect(s.timetableLog!.map((e) => e.reason)).toEqual(["A", "B"]);
   });
 });
+
+describe("reads bring the timetable sessions up to date", () => {
+  it("a club with no saved sessions shows its weekly training to members straight away", async () => {
+    const { withTimetableSessions } = await import("./operations");
+    const base = demoClub(now);
+    const view = withTimetableSessions({ ...base, sessions: [] }, now);
+    expect(view.sessions.some((x) => x.id.startsWith("tt-mon-"))).toBe(true);
+    expect({ ...base, sessions: [] }.sessions).toHaveLength(0);
+  });
+});
