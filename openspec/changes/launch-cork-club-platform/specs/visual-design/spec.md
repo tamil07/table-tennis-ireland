@@ -154,3 +154,8 @@ The club should confirm the palette, and Cork GAA's official colour references s
 - **Why:** a signed-in person should not be asked to sign in again, or see an invitation to join they have already accepted or started.
 - **Policies and About:** plain text is laid out as headings, bullet lists and paragraphs. Long pages (Policies) show a contents list linking to each section. Old-site source lines are removed.
 - **Still to add:** a sign-out option in the header, so people can sign out from the public site as well as from the portal.
+
+## Decision record: sign-in guidance hidden once signed in (6 December 2026)
+
+- Sign-in and joining guidance is shown to signed-out visitors only. A signed-in person sees a short line pointing to Table bookings, not the sign-in instructions.
+- Basis: web.dev recommends making account access obvious once someone is signed in, and Adobe and others show sign-in only to those who need it. No single standard prescribes this exact layout; it is a design choice that follows that guidance.
