@@ -16,18 +16,8 @@ import { MapLinks } from "./MapLinks";
 import { POLICIES_TEXT } from "./content/wix-content";
 import { clubStructuredData } from "./structured-data";
 import { websiteSessions } from "./sessions";
+import { visibleGroups } from "./site-nav";
 
-const nav = [
-  ["#sessions", "Sessions"],
-  ["#about", "About"],
-  ["/news", "News"],
-  ["/calendar", "Calendar"],
-  ["/events", "Event archive"],
-  ["#membership", "Membership"],
-  ["#faq", "FAQ"],
-  ["#club-portal", "Table bookings"],
-  ["#contact", "Contact"],
-] as const;
 const address =
   "James Kenneally Sports Hall, Hollyhill Lane, Gurranabraher, Cork, T23 W880";
 const enquiry =
@@ -161,11 +151,28 @@ export function App() {
           aria-label="Main navigation"
           className={menu ? "is-open" : undefined}
         >
-          {nav.filter(([href]) => !(href === "/news" && features.news === false) && !(href === "/calendar" && features.calendar === false) && !(href === "/events" && features.eventArchive === false)).map(([href, label]) => (
-            <a key={href} href={href === "#club-portal" && memberAppUrl ? bookingLink : href} onClick={() => setMenu(false)}>
-              {label}
-            </a>
-          ))}
+          {visibleGroups(features).map((group) =>
+            group.items.length === 1 ? (
+              <a key={group.label} href={group.items[0].home} onClick={() => setMenu(false)}>
+                {group.label}
+              </a>
+            ) : (
+              <details key={group.label} className="menu-group">
+                <summary>{group.label}</summary>
+                <div className="menu-panel">
+                  {group.items.map((item) => (
+                    <a
+                      key={item.label}
+                      href={item.home === "#club-portal" && memberAppUrl ? bookingLink : item.home}
+                      onClick={() => setMenu(false)}
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                </div>
+              </details>
+            ),
+          )}
           <a className="mobile-join" href={memberAppUrl && features.applications !== false ? memberLink : "#join"} onClick={() => setMenu(false)}>Join the club</a>
         </nav>
         <a className="text-link member-sign-in" href={memberLink}>Member sign-in</a>
@@ -384,7 +391,7 @@ export function App() {
         <section className="section" id="open-tables">
           <SectionHeading eyebrow="Open practice" title="Open tables" />
           <p>Book a player place for the whole session to practise with others. This is separate from coached training. Reservable tables have two places; you can add a partner for the second place. Booking opens fourteen days before a published session. Holidays, closures and the club booking switch apply.</p>
-          {tableBookingsEnabled === false ? <p role="status">New bookings are temporarily paused. You can still manage existing bookings.</p> : <p>Table bookings are in the section below. Sign in there to see published sessions and current availability. A website visit does not reserve a place.</p>}
+          {tableBookingsEnabled === false ? <p role="status">New bookings are temporarily paused. You can still manage existing bookings.</p> : <p>Published sessions and current availability are shown in the Table bookings section below. A website visit does not reserve a place.</p>}
           <a className="primary-link" href="#club-portal">Go to Table bookings</a>
         </section>
 

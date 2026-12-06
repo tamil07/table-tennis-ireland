@@ -392,3 +392,15 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 
 /* the page the visitor is on is shown in the menu */
 .club-site #page-menu a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
+
+/* Grouped site menu: each group opens its own panel. Works with the keyboard; panels stack on phones. */
+.club-site .club-header nav details.menu-group { position: relative; }
+.club-site .club-header nav details.menu-group > summary { cursor: pointer; list-style: none; font-weight: 650; color: #e4eee9; }
+.club-site .club-header nav details.menu-group > summary::-webkit-details-marker { display: none; }
+.club-site .club-header nav details.menu-group > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.club-site .menu-panel { display: grid; gap: 0.25rem; padding: 0.25rem 0 0.5rem 0.75rem; }
+.club-site .club-header nav .menu-panel a { color: var(--text) !important; font-weight: 600; }
+.club-site .club-header nav .menu-panel a:hover, .club-site .club-header nav .menu-panel a[aria-current="page"] { color: var(--link) !important; text-decoration: underline; text-underline-offset: 0.25em; }
+@media (min-width: 900px) {
+  .club-site .menu-panel { position: absolute; top: 100%; left: -0.75rem; min-width: 13rem; z-index: 30; padding: 0.5rem; margin-top: 0.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14); }
+}
