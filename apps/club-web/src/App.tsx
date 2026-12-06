@@ -193,7 +193,9 @@ export function App() {
         <span id="top" />
         <p className="site-preview">
           {clubServicesEnabled
-            ? "Sign in to the member workspace for club services. Payments are arranged directly with Leeside."
+            ? signedIn === "in"
+              ? "You are signed in. Payments are arranged directly with Leeside."
+              : "Sign in to the member workspace for club services. Payments are arranged directly with Leeside."
             : "Website preview · Online registration and live reservations are not yet available. Contact the club for actual arrangements."}
         </p>
 
