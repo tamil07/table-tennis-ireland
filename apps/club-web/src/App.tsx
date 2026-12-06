@@ -17,6 +17,7 @@ import { POLICIES_TEXT } from "./content/wix-content";
 import { clubStructuredData } from "./structured-data";
 import { websiteSessions } from "./sessions";
 import { SiteMenu } from "./SiteMenu";
+import { useSignedIn } from "@tti/ui";
 
 const address =
   "James Kenneally Sports Hall, Hollyhill Lane, Gurranabraher, Cork, T23 W880";
@@ -78,6 +79,7 @@ export function App() {
   const [tickerPaused, setTickerPaused] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const { closures, tableBookingsEnabled, features, memberAppUrl } = usePublishedClubStatus();
+  const signedIn = useSignedIn();
   const memberLink = memberWorkspaceLink(memberAppUrl, pilotClubId);
   const bookingLink = memberWorkspaceLink(memberAppUrl, pilotClubId, "booking");
   const structuredDataHadClosures = useRef(false);
@@ -156,12 +158,16 @@ export function App() {
             hrefOf={(item) => (item.home === "#club-portal" && memberAppUrl ? bookingLink : item.home)}
             onNavigate={() => setMenu(false)}
           />
-          <a className="mobile-join" href={memberAppUrl && features.applications !== false ? memberLink : "#join"} onClick={() => setMenu(false)}>Join the club</a>
+          {signedIn === "out" && <a className="mobile-join" href={memberAppUrl && features.applications !== false ? memberLink : "#join"} onClick={() => setMenu(false)}>Join the club</a>}
+          {signedIn === "in" && <a className="mobile-join" href={bookingLink} onClick={() => setMenu(false)}>My account</a>}
         </nav>
-        <a className="text-link member-sign-in" href={memberLink}>Member sign-in</a>
-        <a className="header-action" href={memberAppUrl && features.applications !== false ? memberLink : "#join"}>
-          Join the club <span aria-hidden="true">↗</span>
-        </a>
+        {signedIn === "out" && <a className="text-link member-sign-in" href={memberLink}>Member sign-in</a>}
+        {signedIn === "in" && <a className="text-link member-sign-in" href={bookingLink}>My account</a>}
+        {signedIn === "out" && (
+          <a className="header-action" href={memberAppUrl && features.applications !== false ? memberLink : "#join"}>
+            Join the club ↗
+          </a>
+        )}
         <button
           className="menu-toggle"
           aria-expanded={menu}

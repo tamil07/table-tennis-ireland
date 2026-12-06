@@ -1,4 +1,4 @@
-import { NEWS, ABOUT_TEXT, ABOUT_SOURCE, POLICIES_TEXT, POLICIES_SOURCE } from "./content/wix-content";
+import { NEWS, ABOUT_TEXT, POLICIES_TEXT } from "./content/wix-content";
 import { SiteMenu } from "./SiteMenu";
 import { usePublishedClubStatus } from "@tti/ui";
 import { memberWorkspaceLink, pilotClubId } from "@tti/domain";
@@ -69,11 +69,53 @@ const dublinDate = (value: string) =>
 
 const dublinTime = (value: string) => value.slice(11, 16);
 
+
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+/** A heading is a short line without a full stop. Bullet lines start with "- ". */
+const isHeading = (line: string, next?: string) => line.length <= 70 && !/[.!?]$/.test(line) && !line.startsWith("- ") && next !== undefined;
+
+/** Lays out plain policy or About text: headings, bullet lists and paragraphs, with a contents list when asked. */
+export function ArticleBody({ lines, contents = false }: { lines: string[]; contents?: boolean }) {
+  const blocks: ({ type: "h" | "p"; text: string } | { type: "ul"; items: string[] })[] = [];
+  lines.forEach((line, i) => {
+    if (line.startsWith("- ")) {
+      const last = blocks[blocks.length - 1];
+      if (last && last.type === "ul") last.items.push(line.slice(2));
+      else blocks.push({ type: "ul", items: [line.slice(2)] });
+    } else if (isHeading(line, lines[i + 1])) {
+      blocks.push({ type: "h", text: line });
+    } else {
+      blocks.push({ type: "p", text: line });
+    }
+  });
+  const headings = blocks.flatMap((b) => (b.type === "h" ? [b.text] : []));
+  return (
+    <div className="article">
+      {contents && headings.length > 1 && (
+        <nav className="article-contents" aria-label="On this page">
+          <p className="eyebrow">On this page</p>
+          <ul>
+            {headings.map((h) => (
+              <li key={h}>
+                <a href={`#${slug(h)}`}>{h}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      {blocks.map((b, i) => {
+        if (b.type === "h") return <h2 key={i} id={slug(b.text)}>{b.text}</h2>;
+        if (b.type === "ul") return <ul key={i} className="article-list">{b.items.map((item, j) => <li key={j}>{item}</li>)}</ul>;
+        return <p key={i}>{b.text}</p>;
+      })}
+    </div>
+  );
+}
+
 export function AboutPage() {
   return (
     <PageShell title="About the club">
-      {ABOUT_TEXT.map((p, i) => <p key={i}>{p}</p>)}
-      <p className="source-note">Source: <a href={ABOUT_SOURCE} rel="noopener">{ABOUT_SOURCE}</a></p>
+      <ArticleBody lines={ABOUT_TEXT} />
     </PageShell>
   );
 }
@@ -81,8 +123,8 @@ export function AboutPage() {
 export function PoliciesPage() {
   return (
     <PageShell title="Policies and codes of conduct">
-      {POLICIES_TEXT.map((p, i) => <p key={i}>{p}</p>)}
-      <p className="source-note">Source: <a href={POLICIES_SOURCE} rel="noopener">{POLICIES_SOURCE}</a>. The full Club Handbook is available to members from a committee member.</p>
+      <ArticleBody lines={POLICIES_TEXT.slice(1)} contents />
+      <p className="source-note">The full Club Handbook is available to members from a committee member.</p>
     </PageShell>
   );
 }

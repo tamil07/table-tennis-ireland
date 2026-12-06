@@ -3,6 +3,7 @@ export { SessionBookingDemo } from './SessionBookingDemo';
 export { ClubPortal } from './ClubPortal';
 export { ClubPublished, ClosureNotice, usePublishedClosures, usePublishedClubStatus } from './ClubPublished';
 export { liveMode as clubServicesEnabled } from './club-client';
+export { useSignedIn, type SignedIn } from './useSignedIn';
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (

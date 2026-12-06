@@ -418,3 +418,12 @@ footer span, footer p { @apply text-[0.83rem] text-[#a8bcb4]; }
 /* The menu wrapper takes no space of its own: its groups sit in the header row on desktop and stack on phones. */
 .club-site .club-header nav .site-menu { display: contents; }
 .club-site .club-header nav { align-items: center; }
+
+/* Policy and About text: clear headings, lists, and a contents list for long pages. */
+.article { display: grid; gap: 0.9rem; max-width: 68ch; }
+.article h2 { font-size: 1.35rem; margin-top: 1.4rem; scroll-margin-top: 6rem; }
+.article p { line-height: 1.6; }
+.article-list { display: grid; gap: 0.4rem; padding-left: 1.2rem; list-style: disc; }
+.article-contents { display: grid; gap: 0.4rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.article-contents ul { display: grid; gap: 0.25rem; list-style: none; padding: 0; }
+.article-contents a { color: var(--link); }
