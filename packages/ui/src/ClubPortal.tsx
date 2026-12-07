@@ -1029,6 +1029,12 @@ function ClubPortalContent({
                         {p.ageGroup ?? (p.junior ? "Junior" : "Adult")} ·{" "}
                         {membershipAt(state, p.id, localDay(now))}
                       </small>
+                      {p.status === "pending" && (
+                        <small className="block font-semibold text-ops-accent">Application waiting for approval. Use Edit person to approve.</small>
+                      )}
+                      {p.status === "player" && !state.memberships.some((m) => m.player === p.id) && (
+                        <small className="block font-semibold text-ops-accent">Approved · membership period not set up yet. Add it under Membership periods.</small>
+                      )}
                       {p.email && (
                         <small className="block break-words text-ops-muted [overflow-wrap:anywhere]">
                           {p.email}

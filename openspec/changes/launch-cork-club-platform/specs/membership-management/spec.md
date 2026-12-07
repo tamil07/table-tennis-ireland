@@ -239,3 +239,11 @@ The system SHALL record a date of birth. It is optional for adults and SHALL be 
 - Applying needs the applicant's own tick on "I accept the published club application/privacy policy". The tick box is marked required on the form, and the message says to tick it.
 - A club whose privacy information is not yet published gets a separate message: applications open once it has.
 - The default is not ticked: consent must be given by the person, not assumed.
+
+
+## Decision record: approval and membership period are separate (7 December 2026)
+
+- Approving an application (Edit person, saved as a player) opens table booking. It does not create a membership period.
+- The club sets a membership period (dates, plan, payment) afterwards, from Membership periods.
+- The People list shows two prompts: "Application waiting for approval" for pending applicants, and "Approved · membership period not set up yet" for players with no period.
+- Open for the next change: a dedicated Applications list with Approve and Decline buttons, so the owner doesn't need Edit person to approve.
