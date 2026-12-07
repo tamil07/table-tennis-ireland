@@ -3309,7 +3309,7 @@ function ClubPortalContent({
                 <p>Published opening sessions provide the slots. Holidays and club closures still apply. Pausing keeps existing bookings; enabling refreshes the dated sessions from the timetable.</p>
                 <div role="group" aria-label="Table booking controls">
                   <button disabled={busy || state.settings.tableBookingsEnabled === false} onClick={() => void act("booking_settings", { enabled: false })}>Pause table bookings</button>
-                  <button className="btn-primary" disabled={busy} onClick={() => void act("booking_settings", { enabled: true })}>Enable table bookings</button>
+                  <button className="btn-primary" disabled={busy || state.settings.tableBookingsEnabled !== false} onClick={() => void act("booking_settings", { enabled: true })}>Enable table bookings</button>
                 </div>
               </article>}
               {can("access") && <article className="rounded-[14px] border border-ops-line bg-white p-5.5">
