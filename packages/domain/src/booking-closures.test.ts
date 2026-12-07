@@ -59,3 +59,12 @@ describe("statutory holidays are closed by default", () => {
     expect(holidayClosed(open, "2026-12-25")).toBeNull();
   });
 });
+
+describe("applicants book only after approval", () => {
+  it("refuses a booking for a pending applicant", () => {
+    const s = demoClub(now);
+    const session = sessionFor(s);
+    const pending = { ...s, people: s.people.map((p) => (p.id === player.id ? { ...p, status: "pending" as const } : p)) };
+    expect(() => run(pending, player, "booking", { session: session.id, action: { type: "request", playerId: player.id, tableId: 7, place: 0 } })).toThrow("waiting for approval");
+  });
+});

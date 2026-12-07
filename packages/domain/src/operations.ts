@@ -2628,6 +2628,18 @@ export function applyClubCommand(
         requireBookingOpen(s, session);
 
       }
+      if (action.type === "request" || action.type === "wait") {
+        // Applicants book only after management approves their application.
+        const player = s.people.find((p) => p.id === action.playerId);
+        requireValue(
+          player?.status !== "pending",
+          "Your application is waiting for approval. Table bookings open once management approves it.",
+        );
+        requireValue(
+          player?.status !== "left",
+          "This player is no longer part of the club, so table bookings are not available.",
+        );
+      }
       if (action.type === "request") {
         action.id = id;
         person(s, action.playerId);

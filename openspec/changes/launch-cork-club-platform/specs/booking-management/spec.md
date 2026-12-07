@@ -171,3 +171,9 @@ While hosted setup is paused, the website and app MAY expose a labelled syntheti
 - **WHEN** a visitor requests and approves a synthetic place using preview roles
 - **THEN** the UI displays local pending/confirmed/released state and clearly states that no real reservation, email or authenticated maintainer action occurred
 
+
+## Decision record: applicants book after approval (7 December 2026)
+
+- A pending applicant cannot book a table or join the waiting list. The message says the application is waiting for approval.
+- Booking opens once management approves the application, with no new sign-in.
+- Open items for the next change: the booking seat labels are cut off on phones, and the "Book place" button needs its own background and text colour so it's readable on every page.
