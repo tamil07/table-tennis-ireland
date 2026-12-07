@@ -247,3 +247,10 @@ The system SHALL record a date of birth. It is optional for adults and SHALL be 
 - The club sets a membership period (dates, plan, payment) afterwards, from Membership periods.
 - The People list shows two prompts: "Application waiting for approval" for pending applicants, and "Approved · membership period not set up yet" for players with no period.
 - Open for the next change: a dedicated Applications list with Approve and Decline buttons, so the owner doesn't need Edit person to approve.
+
+
+## Decision record: membership period dates follow the membership type (7 December 2026)
+
+- Creating a membership period starts on the chosen start date (default: today) and ends on the last day of the period, inclusive. A 6-month type starting 7 December 2026 ends 6 June 2027.
+- Changing the membership type or start date updates the end date. The owner can still change the end date by hand.
+- Renewal already fills the dates this way; correcting an existing period keeps its saved dates.

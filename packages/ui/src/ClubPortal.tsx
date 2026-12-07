@@ -143,9 +143,12 @@ function OperationForm({
   busy,
   collapsible = false,
   openInitially = false,
+  autoEnd,
 }: {
   title: string;
   fields: Field[];
+  /** Sets the end date (last day inclusive) from the start date and the chosen membership type. */
+  autoEnd?: { start: string; plan: string; end: string; months: Record<string, number> };
   submit: (data: Record<string, unknown>) => Promise<boolean>;
   label?: string;
   busy: boolean;
@@ -160,6 +163,19 @@ function OperationForm({
       aria-label={title}
       onChange={(event) => {
         const field = event.target;
+        if (autoEnd && (field.name === autoEnd.start || field.name === autoEnd.plan)) {
+          const elements = event.currentTarget.elements;
+          const start = (elements.namedItem(autoEnd.start) as HTMLInputElement | null)?.value ?? "";
+          const plan = (elements.namedItem(autoEnd.plan) as HTMLSelectElement | null)?.value ?? "";
+          const months = autoEnd.months[plan];
+          const end = elements.namedItem(autoEnd.end) as HTMLInputElement | null;
+          if (end && /^\d{4}-\d{2}-\d{2}$/.test(start) && months) {
+            // The period ends the day before the same day-of-month in the later month.
+            end.value = new Date(Date.parse(addCalendarMonths(start, months)) - 86400000)
+              .toISOString()
+              .slice(0, 10);
+          }
+        }
         if (field instanceof HTMLInputElement && field.type === "checkbox")
           setToggles((current) => ({
             ...current,
@@ -584,8 +600,18 @@ function ClubPortalContent({
     fields: Field[],
     transform?: (data: Record<string, unknown>) => Record<string, unknown>,
   ) {
+    const autoEnd =
+      type === "membership" && membershipMode !== "correct" && fields.some((x) => x.key === "plan") && fields.some((x) => x.key === "end")
+        ? {
+            start: "start",
+            plan: "plan",
+            end: "end",
+            months: Object.fromEntries((state?.plans ?? []).map((p) => [p.id, p.months])) as Record<string, number>,
+          }
+        : undefined;
     return (
       <OperationForm
+        autoEnd={autoEnd}
         key={`${tab}:${title}:${type === "person" ? personEdit : type === "plan" ? planEdit : type === "membership" ? `${membershipEdit}:${membershipMode}` : ""}:${formResets[type] ?? 0}`}
         title={title}
         fields={fields}
