@@ -156,3 +156,8 @@ The booking screen SHALL show the upcoming sessions as day choices with their fr
 #### Scenario: Other members' names hidden
 - **WHEN** a member who is not staff views a place booked by another family
 - **THEN** the place shows "Booked" without the player's or partner's name
+
+## Decision record: readable booking buttons (7 December 2026)
+
+- Each open seat is a full "Book here" button, with a tooltip that names the table and end. The text is never cut to a letter.
+- The Book button in the booking window uses the page's green with white text on every screen.

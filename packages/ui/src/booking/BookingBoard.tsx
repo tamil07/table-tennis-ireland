@@ -379,6 +379,8 @@ export function BookingBoard({
                         <button
                           key={seat.place}
                           type="button"
+                          className="booking-board__seat-book"
+                          title={`${selectedWindow.state === "walk_in" ? "Walk in" : "Book here"}: table ${table.id}, ${endName(seat.place)}`}
                           aria-label={`${selectedWindow.state === "walk_in" ? "Book as walk-in" : "Book"} table ${table.id}, ${endName(seat.place)}`}
                           onClick={(event) =>
                             openSeat(table, seat, event.currentTarget)

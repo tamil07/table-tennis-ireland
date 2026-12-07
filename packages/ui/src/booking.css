@@ -242,3 +242,13 @@
   .booking-board__floor { grid-template-columns: 1fr; }
   .booking-board__table, .booking-board__table:not(.booking-board__table--reservable) { grid-column: auto; }
 }
+
+/* Open seats: a full, readable "Book here" button on every screen size. */
+.booking-board__court button.booking-board__seat-book { display: grid; place-items: center; width: 100%; min-height: 44px; border: 0; border-radius: 0; background: #13532f; color: #ffffff; padding: 4px; }
+.booking-board__court button.booking-board__seat-book > span { display: block; max-width: none; overflow: visible; text-overflow: clip; white-space: normal; font-size: 12px; font-weight: 700; line-height: 1.2; text-align: center; color: #ffffff; }
+.booking-board__court button.booking-board__seat-book:hover { background: #0d3a20; }
+.booking-board__court button.booking-board__seat-book:focus-visible { outline: 3px solid #ffa35c; outline-offset: -3px; }
+/* The Book button in the booking window: the same green as the page, with white text. */
+.booking-board__dialog .booking-board__button--primary { background: #13532f; border: 1px solid #13532f; color: #ffffff; min-height: 44px; padding: 8px 16px; border-radius: 6px; font-weight: 700; }
+.booking-board__dialog .booking-board__button--primary:hover:not(:disabled) { background: #0d3a20; border-color: #0d3a20; }
+.booking-board__dialog .booking-board__button--primary:disabled { opacity: 0.6; }
