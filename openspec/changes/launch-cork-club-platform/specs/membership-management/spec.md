@@ -254,3 +254,8 @@ The system SHALL record a date of birth. It is optional for adults and SHALL be 
 - Creating a membership period starts on the chosen start date (default: today) and ends on the last day of the period, inclusive. A 6-month type starting 7 December 2026 ends 6 June 2027.
 - Changing the membership type or start date updates the end date. The owner can still change the end date by hand.
 - Renewal already fills the dates this way; correcting an existing period keeps its saved dates.
+
+## Decision record: membership payment details (7 December 2026)
+
+- "Payment received date" is pre-filled with today when a membership period is created or renewed. Correcting a period keeps its saved date.
+- "Person who received the payment or other details" is required on a membership period. The server refuses a period without it.

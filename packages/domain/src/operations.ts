@@ -2129,6 +2129,7 @@ export function applyClubCommand(
       const start = date(d, "start"),
         end = date(d, "end");
       requireValue(end >= start, "End date must follow start date.");
+      requireValue(text(d, "reference", 500).trim() !== "", "Add the person who received the payment or other details.");
       if (renewal)
         requireValue(
           start > renewal.end,

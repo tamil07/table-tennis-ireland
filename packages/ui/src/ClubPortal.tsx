@@ -1216,15 +1216,14 @@ function ClubPortalContent({
                           "Payment received date (required when amount is above zero)",
                           membershipMode === "correct"
                             ? (selectedMembership?.receivedOn ?? "")
-                            : "",
+                            : localDay(Date.now()),
                         ),
                         optional: true,
                       },
                       {
                         key: "reference",
-                        label:
-                          "External payment reference / correction reason (no bank credentials)",
-                        optional: true,
+                        label: "Person who received the payment or other details",
+                        required: true,
                         value:
                           membershipMode === "correct"
                             ? selectedMembership?.reference
