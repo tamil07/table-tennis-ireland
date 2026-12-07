@@ -233,3 +233,9 @@ The system SHALL record a date of birth. It is optional for adults and SHALL be 
 - **Policy text is suggested, not published:** the owner's form starts with the club's existing published policy text (the Policies page). The owner reviews it and saves it as the club's approved text. Nothing is published automatically.
 - **Applications wait for setup:** the join form is hidden until the privacy contact and the approved policy text are saved. Applicants see "Applications open soon" instead of a configuration error.
 - **Owner steps:** Management, Public safeguarding and privacy information: enter the privacy contact, the safeguarding contact, and review and save the policy text.
+
+## Decision record: policy tick box is required (7 December 2026)
+
+- Applying needs the applicant's own tick on "I accept the published club application/privacy policy". The tick box is marked required on the form, and the message says to tick it.
+- A club whose privacy information is not yet published gets a separate message: applications open once it has.
+- The default is not ticked: consent must be given by the person, not assumed.

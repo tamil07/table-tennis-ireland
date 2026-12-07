@@ -120,6 +120,8 @@ function nameFields(current?: NameSource) {
 
 type Field = {
   key: string;
+  /** A checkbox the person must tick before the form can be sent. */
+  required?: boolean;
   label: string;
   type?: string;
   step?: string;
@@ -233,6 +235,7 @@ function OperationForm({
                 type="checkbox"
                 name={f.key}
                 disabled={busy}
+                required={f.required === true}
                 defaultChecked={f.value === true}
               />
             ) : (
@@ -888,6 +891,7 @@ function ClubPortalContent({
                 key: "consent",
                 label: "I accept the published club application/privacy policy",
                 type: "checkbox",
+                required: true,
               },
               {
                 key: "adult",

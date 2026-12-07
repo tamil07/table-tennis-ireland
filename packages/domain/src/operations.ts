@@ -1713,8 +1713,12 @@ export function applyClubCommand(
         "You already have a club profile.",
       );
       requireValue(
-        d.consent === true && s.settings.privacy && s.settings.policy,
-        "The club must publish privacy information and you must accept the application policy.",
+        d.consent === true,
+        "Tick \"I accept the published club application/privacy policy\" to apply.",
+      );
+      requireValue(
+        s.settings.privacy && s.settings.policy,
+        "The club has not published its privacy information yet. Applications open once it has.",
       );
       requireValue(
         d.adult === true,
