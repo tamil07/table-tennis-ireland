@@ -208,6 +208,15 @@ export function BookingBoard({
   );
   const cancellationAt = session.start - state.settings.cancelHours * 3_600_000;
   const familyBookings = myBookings(state, familyIds, now);
+  // Places the club cancelled or released for this family, so the member is told rather than left with a stale list.
+  const clubCancelled = state.board.requests
+    .filter((r) => familySet.has(r.playerId) && ["cancelled", "released"].includes(r.status))
+    .flatMap((r) => {
+      const sess = state.sessions.find((x) => x.id === r.sessionId);
+      return sess && sess.end > now
+        ? [{ id: r.id, table: r.tableId, when: `${formatDate(sess.start)} ${timeFormat.format(sess.start)}` }]
+        : [];
+    });
   // People in the family who already hold a place in this session, so the form can offer the next one.
   const placedHere = new Set(
     state.board.requests
@@ -505,6 +514,11 @@ export function BookingBoard({
           {familyBookings.length === 0 && (
             <p className="ops-empty">Nothing booked yet. Tap Book on an open table.</p>
           )}
+          {clubCancelled.map((item) => (
+            <p key={item.id} className="ops-notice" role="status">
+              The club cancelled your place at Table {item.table} on {item.when}. Check Messages for details.
+            </p>
+          ))}
           {familyBookings.map(({ request, session: bookedSession }) => {
             const actions = allowedActions(
               request,
