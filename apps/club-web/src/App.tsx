@@ -81,6 +81,29 @@ export function App() {
   const { closures, tableBookingsEnabled, features, memberAppUrl } = usePublishedClubStatus();
   const signedIn = useSignedIn();
   const memberLink = memberWorkspaceLink(memberAppUrl, pilotClubId);
+  // Prices come from the club's membership types. The figures from the old site are shown until the club has entered them.
+  const [livePlans, setLivePlans] = useState<{ name: string; price: number | null; months: number }[] | null>(null);
+  useEffect(() => {
+    const base = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+    const slug = import.meta.env.VITE_DEFAULT_CLUB_SLUG as string | undefined;
+    if (!base || !slug) return;
+    (async () => {
+      try {
+        const join = await fetch(`${base}/functions/v1/club-public?join=${encodeURIComponent(slug)}`);
+        if (!join.ok) return;
+        const { id } = (await join.json()) as { id: string };
+        const response = await fetch(`${base}/functions/v1/club-public?club=${encodeURIComponent(id)}`);
+        if (!response.ok) return;
+        const data = (await response.json()) as { plans?: { name: string; price: number | null; months: number }[] };
+        if (Array.isArray(data.plans) && data.plans.length) setLivePlans(data.plans);
+      } catch {
+        // The fallback prices stay on the page.
+      }
+    })();
+  }, []);
+  const priceList = livePlans
+    ? livePlans.map((p) => ({ label: p.name, price: p.price ? `€${Math.round(p.price / 100)}` : "Ask the club", note: p.months ? `for ${p.months} months` : "per session" }))
+    : CLUB_PRICES;
   const bookingLink = memberWorkspaceLink(memberAppUrl, pilotClubId, "booking");
   // Opens the portal's Table bookings view. A browser does not announce a repeated address, so the change is sent directly.
   const openAccount = (event: { preventDefault: () => void }) => {
@@ -593,7 +616,7 @@ export function App() {
               </ul>
               <h3>Membership and prices</h3>
               <ul className="published-contacts">
-                {CLUB_PRICES.map((item) => (
+                {priceList.map((item) => (
                   <li key={item.label}>
                     {item.label}: <strong>{item.price}</strong> {item.note}
                   </li>
