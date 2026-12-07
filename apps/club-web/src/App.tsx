@@ -13,7 +13,7 @@ import {
 } from "@tti/ui";
 import { CALENDAR_FEED, upcomingEvents } from "./content/calendar";
 import { MapLinks } from "./MapLinks";
-import { POLICIES_TEXT } from "./content/wix-content";
+import { CLUB_CONTACT_DETAILS, CLUB_PRICES, COACHING_TEAM, POLICIES_TEXT } from "./content/wix-content";
 import { clubStructuredData } from "./structured-data";
 import { websiteSessions } from "./sessions";
 import { SiteMenu } from "./SiteMenu";
@@ -566,17 +566,39 @@ export function App() {
           <div className="news-grid">
             <Card className="reveal">
               <h3>Contact</h3>
-              <p>{address}.</p>
+              <p>{CLUB_CONTACT_DETAILS.address}.</p>
               <MapLinks />
               <p>
-                <a href="mailto:leesidettie@gmail.com">leesidettie@gmail.com</a>
+                <a href={`mailto:${CLUB_CONTACT_DETAILS.email}`}>{CLUB_CONTACT_DETAILS.email}</a>
               </p>
               <p>
-                <a href="tel:+353838307259">+353 (0)83 830 7259</a>
+                <a href={`tel:${CLUB_CONTACT_DETAILS.phone.replace(/[^+\d]/g, "")}`}>{CLUB_CONTACT_DETAILS.phoneLabel}</a>
               </p>
-              <a href="https://www.facebook.com/people/Leeside-Table-Tennis-Club/100069763473060/">
-                Leeside on Facebook →
-              </a>
+              <ul className="published-contacts">
+                {CLUB_CONTACT_DETAILS.social.map((item) => (
+                  <li key={item.label}>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">{item.label} →</a>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+            <Card className="reveal">
+              <h3>Coaching team</h3>
+              <ul className="published-contacts">
+                {COACHING_TEAM.map((person) => (
+                  <li key={person.name}>
+                    <strong>{person.name}</strong>: {person.role}
+                  </li>
+                ))}
+              </ul>
+              <h3>Membership and prices</h3>
+              <ul className="published-contacts">
+                {CLUB_PRICES.map((item) => (
+                  <li key={item.label}>
+                    {item.label}: <strong>{item.price}</strong> {item.note}
+                  </li>
+                ))}
+              </ul>
             </Card>
             <Card className="reveal">
               <h3>Policies and safeguarding</h3>
@@ -604,7 +626,11 @@ export function App() {
           <strong>Leeside Table Tennis Club</strong>
           <span>James Kenneally Sports Hall · Hollyhill Lane · Cork · T23 W880</span>
           <span>Cork, Ireland</span>
+          <a href={`mailto:${CLUB_CONTACT_DETAILS.email}`}>{CLUB_CONTACT_DETAILS.email}</a>
           <a href="tel:+353838307259">+353 (0)83 830 7259</a>
+          {CLUB_CONTACT_DETAILS.social.map((item) => (
+            <a key={item.label} href={item.url} target="_blank" rel="noopener noreferrer">{item.label}</a>
+          ))}
         </div>
         <p>Club website powered by the independent TT Clubs platform.</p>
         <div className="corkbar" aria-hidden="true"><span /><span /></div>

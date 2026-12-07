@@ -138,3 +138,10 @@ The website landing page SHALL show a decorative table tennis rally: a paddle an
 - The Policies, About and coaching links point to the pages on the new website.
 - The calendar feed no longer includes links to the old website.
 - The old website addresses are removed from the content data, so none are shown or exported.
+
+## Decision record: old-site details brought across (7 December 2026)
+
+- The coaching team (name and role), contact details (email, phone, address), social links (Facebook, Instagram, X) and membership and pay-as-you-go prices are shown on the home page, and the email, phone and social links are in the footer.
+- Two news posts not yet on the new site are added: "2026 Ulster Open" and "Regular training cancelled for Sunday 6 December". Their wording was taken from a summary of the old pages, and their posting dates are not known, so the club should check them.
+- Open for the club to confirm: the Instagram address (the old site links to a Munster account name), the prices, and each coach's role and photo permission.
+- No link to the old site is shown.
