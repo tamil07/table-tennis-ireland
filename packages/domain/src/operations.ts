@@ -192,6 +192,8 @@ export type Notice = {
   attempts: number;
   key: string;
   category?: Permission;
+  /** Set once the person it was sent to has seen it, so it is not shown again. */
+  readAt?: string;
   membershipEnd?: string;
   error?: string;
   leaseUntil?: number;
@@ -1820,6 +1822,12 @@ export function applyClubCommand(
       const used = s.claims?.find((c) => c.id === d.claim) as RecordClaim;
       used.status = "accepted";
       used.acceptedBy = to;
+      break;
+    }
+    case "read_notice": {
+      const notice = s.notices.find((n) => n.id === d.notice);
+      requireValue(notice && notice.to === actor.id, "Message not found.");
+      notice.readAt ??= new Date(now).toISOString();
       break;
     }
     case "subscribe": {

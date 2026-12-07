@@ -208,13 +208,14 @@ export function BookingBoard({
   );
   const cancellationAt = session.start - state.settings.cancelHours * 3_600_000;
   const familyBookings = myBookings(state, familyIds, now);
-  // Places the club cancelled or released for this family, so the member is told rather than left with a stale list.
-  const clubCancelled = state.board.requests
-    .filter((r) => familySet.has(r.playerId) && ["cancelled", "released"].includes(r.status))
-    .flatMap((r) => {
-      const sess = state.sessions.find((x) => x.id === r.sessionId);
-      return sess && sess.end > now
-        ? [{ id: r.id, table: r.tableId, when: `${formatDate(sess.start)} ${timeFormat.format(sess.start)}` }]
+  // Club cancellations and releases sent to this person, shown once until they mark them read.
+  const clubCancelled = (state.notices ?? [])
+    .filter((n) => n.to === actor && !n.readAt && ["booking_cancelled", "booking_released"].includes(n.kind))
+    .flatMap((n) => {
+      const request = state.board.requests.find((r) => r.id === n.entity);
+      const sess = request && state.sessions.find((x) => x.id === request.sessionId);
+      return request && sess && sess.end > now
+        ? [{ id: n.id, table: request.tableId, when: `${formatDate(sess.start)} ${timeFormat.format(sess.start)}` }]
         : [];
     });
   // People in the family who already hold a place in this session, so the form can offer the next one.
@@ -516,7 +517,8 @@ export function BookingBoard({
           )}
           {clubCancelled.map((item) => (
             <p key={item.id} className="ops-notice" role="status">
-              The club cancelled your place at Table {item.table} on {item.when}. Check Messages for details.
+              The club cancelled your place at Table {item.table} on {item.when}.{" "}
+              <button type="button" onClick={() => void act("read_notice", { notice: item.id })}>Got it</button>
             </p>
           ))}
           {familyBookings.map(({ request, session: bookedSession }) => {

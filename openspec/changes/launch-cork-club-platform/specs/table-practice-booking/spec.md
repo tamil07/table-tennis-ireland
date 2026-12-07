@@ -161,3 +161,8 @@ The booking screen SHALL show the upcoming sessions as day choices with their fr
 
 - Each open seat is a full "Book here" button, with a tooltip that names the table and end. The text is never cut to a letter.
 - The Book button in the booking window uses the page's green with white text on every screen.
+
+## Decision record: club cancellations are shown once (7 December 2026)
+
+- When the club cancels or releases a member's place, the member sees one line in My bookings, with a "Got it" button.
+- Pressing "Got it" marks the message as read on the server (`readAt`), so it does not come back on refresh, on another device or after a later booking.
