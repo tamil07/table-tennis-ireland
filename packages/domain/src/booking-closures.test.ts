@@ -68,3 +68,16 @@ describe("applicants book only after approval", () => {
     expect(() => run(pending, player, "booking", { session: session.id, action: { type: "request", playerId: player.id, tableId: 7, place: 0 } })).toThrow("waiting for approval");
   });
 });
+
+describe("one table for two family members", () => {
+  it("holds both places on one table, each in its own name", async () => {
+    const s = demoClub(now);
+    const session = sessionFor(s);
+    const child = s.people.find((p) => p.id !== player.id && p.junior)?.id;
+    if (!child) return;
+    const withChild = { ...s, people: s.people.map((p) => (p.id === child ? { ...p, status: "player" as const } : p)) };
+    const next = run(withChild, player, "booking", { session: session.id, action: { type: "request", playerId: player.id, tableId: 7, place: 0, togetherWith: child } });
+    const seats = next.board.requests.filter((r) => r.sessionId === session.id && r.tableId === 7);
+    expect(seats.map((r) => r.playerId).sort()).toEqual([child, player.id].sort());
+  });
+});

@@ -109,6 +109,7 @@ export function BookingBoard({
   const [selection, setSelection] = useState<Selection | null>(null);
   const [player, setPlayer] = useState(defaultPlayer);
   const [partner, setPartner] = useState("");
+  const [togetherWith, setTogetherWith] = useState("");
   const [confirmation, setConfirmation] = useState(false);
   const [waitingPlayer, setWaitingPlayer] = useState(defaultPlayer);
   const [cancelRequest, setCancelRequest] = useState("");
@@ -207,6 +208,18 @@ export function BookingBoard({
   );
   const cancellationAt = session.start - state.settings.cancelHours * 3_600_000;
   const familyBookings = myBookings(state, familyIds, now);
+  // People in the family who already hold a place in this session, so the form can offer the next one.
+  const placedHere = new Set(
+    state.board.requests
+      .filter((r) => r.sessionId === session.id && ["confirmed", "offered", "waiting"].includes(r.status))
+      .map((r) => r.playerId),
+  );
+  const nextPerson = family.find((person) => !placedHere.has(person.id))?.id;
+  useEffect(() => {
+    setPlayer(nextPerson ?? defaultPlayer);
+    setTogetherWith("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selection]);
   const waiting = state.board.requests.find(
     (request) =>
       request.sessionId === session.id &&
@@ -997,7 +1010,8 @@ export function BookingBoard({
                         playerId: player,
                         tableId: selection.table.id,
                         place: selection.seat.place,
-                        partnerName: partner.trim() || null,
+                        partnerName: togetherWith ? null : partner.trim() || null,
+                        togetherWith: togetherWith || null,
                         ...(selectedWindow.state === "walk_in"
                           ? { walkIn: true }
                           : {}),
@@ -1028,7 +1042,26 @@ export function BookingBoard({
                     ))}
                   </select>
                 </label>
-                {!selectedOtherSeat?.request && (
+                {family.length > 1 && (
+                  <label>
+                    Also playing at this table
+                    <select
+                      aria-label="Also playing at this table"
+                      value={togetherWith}
+                      onChange={(event) => setTogetherWith(event.target.value)}
+                    >
+                      <option value="">No one else: one place only</option>
+                      {family
+                        .filter((person) => person.id !== player)
+                        .map((person) => (
+                          <option key={person.id} value={person.id} disabled={placedHere.has(person.id)}>
+                            {person.name}{placedHere.has(person.id) ? " (already has a place here)" : ""}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
+                {!selectedOtherSeat?.request && !togetherWith && (
                   <label>
                     Partner&apos;s name (takes the other end)
                     <input
@@ -1056,7 +1089,7 @@ export function BookingBoard({
                   >
                     {selectedWindow.state === "walk_in"
                       ? "Book as walk-in"
-                      : "Book place"}
+                      : togetherWith ? "Book both places" : "Book place"}
                   </button>
                 </div>
               </form>

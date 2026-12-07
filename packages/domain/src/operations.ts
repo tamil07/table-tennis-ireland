@@ -2639,6 +2639,9 @@ export function applyClubCommand(
           player?.status !== "left",
           "This player is no longer part of the club, so table bookings are not available.",
         );
+        const together = (action as { togetherWith?: string | null }).togetherWith;
+        const second = together ? s.people.find((p) => p.id === together) : undefined;
+        requireValue(second?.status !== "pending" && second?.status !== "left" || !together, "That family member\u2019s application is not approved yet, so they cannot be booked on the same table.");
       }
       if (action.type === "request") {
         action.id = id;

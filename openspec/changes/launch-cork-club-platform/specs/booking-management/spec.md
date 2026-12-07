@@ -177,3 +177,10 @@ While hosted setup is paused, the website and app MAY expose a labelled syntheti
 - A pending applicant cannot book a table or join the waiting list. The message says the application is waiting for approval.
 - Booking opens once management approves the application, with no new sign-in.
 - Open items for the next change: the booking seat labels are cut off on phones, and the "Book place" button needs its own background and text colour so it's readable on every page.
+
+## Decision record: family bookings (7 December 2026)
+
+- A family member account can book one place for each person it looks after, in that person's name.
+- The booking form starts with the next family member who has no place in the session.
+- "Also playing at this table" books two places on one table for two family members, each held by their own record. The second person must be approved and must not already have a place in the session.
+- Partner names remain for guests who are not club members.

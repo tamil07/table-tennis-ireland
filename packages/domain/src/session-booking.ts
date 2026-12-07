@@ -35,7 +35,7 @@ export interface PlaceRequest {
 export interface BookingBoard { tables: Record<string, PracticeTable[]>; requests: PlaceRequest[] }
 export interface BookingActor { id: string; players: string[]; maintainer: boolean }
 export type BookingAction =
-  | { type: 'request'; id: string; playerId: string; tableId: number; place: number; partnerName?: string | null; walkIn?: boolean }
+  | { type: 'request'; id: string; playerId: string; tableId: number; place: number; partnerName?: string | null; togetherWith?: string | null; walkIn?: boolean }
   | { type: 'wait'; id: string; playerId: string }
   | { type: 'accept' | 'decline'; id: string }
   | { type: 'checkin'; id: string }
@@ -121,16 +121,23 @@ export function bookingUpdate(
     if (sessionRequests().some((r) => r.playerId === action.playerId && isActive(r, now))) throw new Error('This player already has a place in this session.');
     if (requests.some((r) => r.id === action.id)) throw new Error('This request has already been submitted.');
     if (!reservable(action.tableId) || !Number.isInteger(action.place) || action.place < 0 || action.place > 1) throw new Error('Choose a reservable table and place.');
-    const partner = action.partnerName?.trim() || null;
+    const together = action.togetherWith?.trim() || null;
+    if (together) {
+      if (!actor.players.includes(together)) throw new Error('Choose a family member you look after.');
+      if (together === action.playerId) throw new Error('Choose two different people for one table.');
+      if (sessionRequests().some((r) => r.playerId === together && isActive(r, now))) throw new Error('That person already has a place in this session.');
+    }
+    const partner = together ? null : action.partnerName?.trim() || null;
     if (!seatFree(action.tableId, action.place)) throw new Error('That place is no longer available.');
     const other = 1 - action.place;
-    if (partner && !seatFree(action.tableId, other)) throw new Error('The other place on this table is taken, so the partner cannot be added.');
+    if ((partner || together) && !seatFree(action.tableId, other)) throw new Error('The other place on this table is taken.');
     const groupId = action.id;
     const base = { groupId, sessionId: session.id, requesterId: actor.id, status: 'confirmed' as const, holdUntil: 0, checkedInAt: null, walkIn, createdAt: now };
     const seats: PlaceRequest[] = [
       { ...base, id: action.id, playerId: action.playerId, partnerName: null, tableId: action.tableId, place: action.place },
     ];
-    if (partner) seats.push({ ...base, id: `${action.id}-partner`, playerId: `partner:${groupId}`, partnerName: partner, tableId: action.tableId, place: other });
+    if (together) seats.push({ ...base, id: `${action.id}-together`, playerId: together, partnerName: null, tableId: action.tableId, place: other });
+    else if (partner) seats.push({ ...base, id: `${action.id}-partner`, playerId: `partner:${groupId}`, partnerName: partner, tableId: action.tableId, place: other });
     return { ...current, requests: [...requests, ...seats] };
   }
 
