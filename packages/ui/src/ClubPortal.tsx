@@ -898,6 +898,7 @@ function ClubPortalContent({
                 label:
                   "I am an adult registering myself or acting as a guardian; juniors use a guardian account",
                 type: "checkbox",
+                required: true,
               },
             ])}
           {needsApplication && tab === "overview" && featureEnabled(state, "applications") && !applicationsReady && (
