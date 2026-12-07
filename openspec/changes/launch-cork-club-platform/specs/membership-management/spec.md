@@ -259,3 +259,12 @@ The system SHALL record a date of birth. It is optional for adults and SHALL be 
 
 - "Payment received date" is pre-filled with today when a membership period is created or renewed. Correcting a period keeps its saved date.
 - "Person who received the payment or other details" is required on a membership period. The server refuses a period without it.
+
+## Decision record: player records, email and claiming a record (7 December 2026)
+
+- A player record may carry an optional email address for a claim invitation. It is not a login and grants no access. Members never see it.
+- Staff send a claim invitation to that address. It stays open for 14 days and can be revoked.
+- A signed-in person with the same verified email claims the record: their account takes over the record, and bookings, memberships and other references move with it. The claim needs the adult tick and the published privacy policy.
+- If the person already has a club record of their own, the claim is refused and management merges the two records. Merging is not built yet.
+- Juniors are never claimed this way; their guardian's login manages them.
+- Not yet built: sending the invitation by email (the club's email delivery check, task 23.12), and the merge of two records.

@@ -905,6 +905,13 @@ function ClubPortalContent({
             )}
           {needsApplication && tab !== "overview" && <p className="ops-notice">Apply once before using player services. <button onClick={() => setTab("overview")}>Open club application</button></p>}
           {needsApplication && tab === "overview" && !featureEnabled(state, "applications") && <p role="status">Club applications are temporarily paused. Contact management; existing memberships are unchanged.</p>}
+          {tab === "overview" && (state.claims ?? []).some((c) => c.status === "pending" && c.expires > now) && (() => {
+            const claim = (state.claims ?? []).find((c) => c.status === "pending" && c.expires > now)!;
+            return form("Claim your club record", "claim_record", [
+              { key: "consent", label: "I accept the published club privacy policy", type: "checkbox", required: true },
+              { key: "adult", label: "I am an adult claiming my own record", type: "checkbox", required: true },
+            ], (d) => ({ ...d, claim: claim.id }));
+          })()}
           {needsApplication && tab === "overview" && featureEnabled(state, "applications") && applicationsReady &&
             form("Apply to join the club", "join", [
               ...nameFields(),
@@ -1063,6 +1070,22 @@ function ClubPortalContent({
                       {p.status === "pending" && (
                         <small className="block font-semibold text-ops-accent">Application waiting for approval. Use Edit person to approve.</small>
                       )}
+                      {!p.email && !p.junior && (() => {
+                        const pending = state.claims?.find((c) => c.player === p.id && c.status === "pending" && c.expires > now);
+                        if (pending) return (
+                          <small className="block text-ops-muted">
+                            Claim invitation sent to {pending.email}. Expires {new Date(pending.expires).toLocaleDateString("en-IE")}.{" "}
+                            {can("membership") && <button disabled={busy} onClick={() => void act("revoke_claim", { claim: pending.id })}>Revoke invitation</button>}
+                          </small>
+                        );
+                        if (p.recordEmail && can("membership")) return (
+                          <small className="block text-ops-muted">
+                            No login yet.{" "}
+                            <button disabled={busy} onClick={() => void act("invite_claim", { player: p.id })}>Send claim invitation to {p.recordEmail}</button>
+                          </small>
+                        );
+                        return null;
+                      })()}
                       {p.status === "player" && !state.memberships.some((m) => m.player === p.id) && (
                         <small className="block font-semibold text-ops-accent">Approved · membership period not set up yet. Add it under Membership periods.</small>
                       )}
@@ -1310,6 +1333,7 @@ function ClubPortalContent({
                     [
                       ...nameFields(selectedPerson),
                       ...contactFields(selectedPerson, { required: selectedPerson?.junior === true }),
+                      { key: "recordEmail", label: "Email address to invite them to claim this record (optional, not a login)", optional: true, value: selectedPerson?.recordEmail ?? "" },
                       {
                         key: "junior",
                         label: "Junior player",

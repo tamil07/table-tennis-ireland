@@ -107,7 +107,7 @@ export const server = Deno.serve(
             );
         }
         return Response.json(
-          { state: clubView(await load(input.club), actor.id) },
+          { state: clubView(await load(input.club), actor.id, (actor.emailVerified ?? actor.verified) ? actor.email : "") },
           { headers: responseHeaders },
         );
       }

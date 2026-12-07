@@ -69,6 +69,8 @@ export type Person = {
   junior: boolean;
   guardians: string[];
   status: "pending" | "player" | "guest" | "left" | "subscriber";
+  /** Optional address for a claim invitation. Not a login and never grants access. */
+  recordEmail?: string;
   marketing: boolean;
   leftOn?: string;
   consentAt?: string;
@@ -214,6 +216,17 @@ export type Assessment = {
   coach: string;
   published: boolean;
 };
+export type RecordClaim = {
+  id: string;
+  player: string;
+  email: string;
+  issuer: string;
+  created: number;
+  expires: number;
+  status: "pending" | "accepted" | "revoked";
+  acceptedBy?: string;
+};
+
 export interface ClubState {
   schema: 1;
   club: string;
@@ -223,6 +236,7 @@ export interface ClubState {
   people: Person[];
   grants: Record<string, Permission[]>;
   invitations?: ManagementInvitation[];
+  claims?: RecordClaim[];
   plans: Plan[];
   memberships: Membership[];
   payments: {
@@ -1564,6 +1578,17 @@ function runJobs(s: ClubState, now: number) {
   applyRetention(s, today);
 }
 
+/** Replaces one person id with another wherever it appears in the club state. */
+function rekeyId(value: unknown, from: string, to: string): unknown {
+  if (value === from) return to;
+  if (Array.isArray(value)) return value.map((item) => rekeyId(item, from, to));
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key === from ? to : key, rekeyId(item, from, to)]),
+    );
+  return value;
+}
+
 export function applyClubCommand(
   original: ClubState,
   actor: Principal,
@@ -1625,7 +1650,7 @@ export function applyClubCommand(
       "Select yourself or an actively linked child.",
     );
   const auditBefore = structuredClone(s);
-  if (!["join", "subscribe", "jobs", "accept_invitation"].includes(command.type))
+  if (!["join", "subscribe", "jobs", "accept_invitation", "claim_record"].includes(command.type))
     person(s, actor.id);
   switch (command.type) {
     case "feature_settings": {
@@ -1752,6 +1777,51 @@ export function applyClubCommand(
       });
       break;
     }
+    case "invite_claim": {
+      permit("membership");
+      const target = person(s, text(d, "player"));
+      requireValue(!target.junior, "Junior records are managed through a guardian account.");
+      requireValue(!target.email && !target.accountLinked, "This record already has a login.");
+      requireValue(Boolean(target.recordEmail), "Add the person's email address to the record first.");
+      s.claims ??= [];
+      requireValue(
+        !s.claims.some((c) => c.player === target.id && c.status === "pending" && c.expires > now),
+        "A claim invitation is already pending for this record. Revoke it before sending another.",
+      );
+      requireValue(s.claims.filter((c) => c.created > now - 86400000).length < 20, "Daily invitation limit reached.");
+      s.claims.push({ id, player: target.id, email: target.recordEmail as string, issuer: actor.id, created: now, expires: now + 14 * 86400000, status: "pending" });
+      break;
+    }
+    case "revoke_claim": {
+      permit("membership");
+      const claim = s.claims?.find((c) => c.id === d.claim);
+      requireValue(claim?.status === "pending", "Pending claim invitation not found.");
+      claim.status = "revoked";
+      break;
+    }
+    case "claim_record": {
+      const claim = s.claims?.find((c) => c.id === d.claim);
+      requireValue(claim && claim.status === "pending" && claim.expires > now, "This claim invitation has expired, been revoked or been used.");
+      requireValue((actor.emailVerified ?? actor.verified) && actor.email.toLowerCase() === claim.email, "Sign in with the verified email address this invitation was sent to.");
+      requireValue(actor.id !== s.owner, "The platform owner cannot be linked this way.");
+      requireValue(d.adult === true && d.consent === true && s.settings.privacy && s.settings.policy, "Adult acceptance and the published club privacy policy are required to claim this record.");
+      const target = s.people.find((p) => p.id === claim.player);
+      requireValue(target && !target.junior && !target.email && !target.accountLinked, "This record is already linked to an account.");
+      requireValue(!s.people.some((p) => p.id === actor.id), "Your account already has a club record. Ask management to merge the two records.");
+      // Bookings, memberships and every other reference move from the record id to the account id.
+      const from = claim.player, to = actor.id;
+      for (const key of Object.keys(s) as (keyof ClubState)[])
+        (s as unknown as Record<string, unknown>)[key] = rekeyId(s[key], from, to);
+      const linked = s.people.find((p) => p.id === to) as Person;
+      linked.email = actor.email.toLowerCase();
+      linked.emailVerified = true;
+      linked.accountLinked = true;
+      delete linked.recordEmail;
+      const used = s.claims?.find((c) => c.id === d.claim) as RecordClaim;
+      used.status = "accepted";
+      used.acceptedBy = to;
+      break;
+    }
     case "subscribe": {
       const subscribed = d.marketing === true;
       if (subscribed)
@@ -1839,6 +1909,8 @@ export function applyClubCommand(
         !junior || guardians.length > 0,
         "A junior requires a responsible guardian.",
       );
+      const recordEmail = (optionalText(d, "recordEmail", 254) ?? "").trim().toLowerCase();
+      requireValue(!recordEmail || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recordEmail), "Enter a valid email address, or leave it blank.");
       const nameParts = namePartsFrom(d);
       const record: Person = {
         id: existing?.id ?? id,
@@ -1853,6 +1925,7 @@ export function applyClubCommand(
         marketing: existing?.marketing ?? false,
         accountLinked:
           existing?.accountLinked ?? existing?.emailVerified ?? false,
+        recordEmail: existing?.email ? undefined : recordEmail || undefined,
       };
       if (existing) Object.assign(existing, record);
       else s.people.push(record);
@@ -3692,7 +3765,7 @@ export function withTimetableSessions(state: ClubState, now = Date.now()): ClubS
   return s;
 }
 
-export function clubView(state: ClubState, actor: string): ClubState {
+export function clubView(state: ClubState, actor: string, actorEmail = ""): ClubState {
   const s = withTimetableSessions(state);
   const roster =
     actor === s.owner ||
@@ -3719,6 +3792,7 @@ export function clubView(state: ClubState, actor: string): ClubState {
                 : "Adult",
             email: "",
             emailVerified: false,
+            recordEmail: undefined,
             mobile: "",
             alternateContacts: undefined,
             primaryContact: undefined,
@@ -3734,6 +3808,9 @@ export function clubView(state: ClubState, actor: string): ClubState {
     ? s.grants
     : { [actor]: s.grants[actor] ?? [] };
   s.invitations = may(s, actor, "access") ? s.invitations : [];
+  s.claims = may(s, actor, "membership")
+    ? (s.claims ?? [])
+    : (s.claims ?? []).filter((c) => c.status === "pending" && Boolean(actorEmail) && c.email === actorEmail.toLowerCase());
   s.memberships = s.memberships.filter((m) => membership || family(m.player));
   s.payments = s.payments.filter((p) =>
     s.memberships.some((m) => m.id === p.membership),

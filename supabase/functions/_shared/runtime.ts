@@ -73,7 +73,7 @@ export async function execute(
   if (!Number.isInteger(command.expectedVersion))
     throw new Error("Refresh club data before submitting.");
   if (before.processed.includes(`${actor.id}:${command.id}`))
-    return clubView(before, actor.id);
+    return clubView(before, actor.id, (actor.emailVerified ?? actor.verified) ? actor.email : "");
   if (command.type === "claim_profile") {
     if (!may(before, actor.id, "membership"))
       throw new Error("membership permission is required.");
@@ -103,5 +103,5 @@ export async function execute(
   }
   const after = applyClubCommand(before, actor, command);
   await commit(before, after);
-  return clubView(after, actor.id);
+  return clubView(after, actor.id, (actor.emailVerified ?? actor.verified) ? actor.email : "");
 }
