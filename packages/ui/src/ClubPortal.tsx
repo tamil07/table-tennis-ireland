@@ -381,6 +381,7 @@ function ClubPortalContent({
     ),
     [formResets, setFormResets] = useState<Record<string, number>>({}),
     [peopleQuery, setPeopleQuery] = useState(""),
+    [peopleShown, setPeopleShown] = useState(25),
     [qrImage, setQrImage] = useState(""),
     [qrUntil, setQrUntil] = useState(0),
     [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -1026,6 +1027,7 @@ function ClubPortalContent({
                   <input
                     type="search"
                     value={peopleQuery}
+                    onChangeCapture={() => setPeopleShown(25)}
                     onChange={(e) => setPeopleQuery(e.target.value)}
                     placeholder="Name or email"
                   />
@@ -1041,12 +1043,15 @@ function ClubPortalContent({
                       .toLowerCase()
                       .includes(peopleQuery.trim().toLowerCase()),
                   ) && <p className="ops-empty">No people match that search. Try a different name or clear the search.</p>}
-                {state.people
-                  .filter((p) =>
+                {(() => {
+                  const matching = state.people.filter((p) =>
                     `${p.name} ${p.email}`
                       .toLowerCase()
                       .includes(peopleQuery.trim().toLowerCase()),
-                  )
+                  );
+                  const shown = matching.slice(0, peopleShown);
+                  return <>
+                {shown
                   .map((p) => (
                   <div className="ops-row mb-0 flex flex-wrap items-center gap-2 border-b border-ops-line py-3.5" key={p.id}>
                     <div className="min-w-0 flex-[1_1_170px]">
@@ -1078,6 +1083,14 @@ function ClubPortalContent({
                     )}
                   </div>
                 ))}
+                {matching.length > shown.length && (
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <small className="text-ops-muted">Showing {shown.length} of {matching.length} people.</small>
+                    <button className="btn-primary" onClick={() => setPeopleShown((n) => n + 25)}>Show 25 more</button>
+                  </div>
+                )}
+                  </>;
+                })()}
               </article>
               <article hidden={membershipArea !== "periods"} style={membershipArea !== "periods" ? { display: "none" } : { gridColumn: "1 / -1" }} className="min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
                 <h3>Membership periods</h3>
