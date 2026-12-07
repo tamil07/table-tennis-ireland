@@ -231,3 +231,14 @@
   .booking-board__table:not(.booking-board__table--reservable) .booking-board__court { min-height: 36px; aspect-ratio: auto; }
   .booking-board__table:not(.booking-board__table--reservable) .booking-board__surface-label { @apply px-1.5 py-0.5 text-[9px]; }
 }
+/* Seat labels wrap in full; a long name never shows as a clipped letter. */
+.booking-board__seat > span { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+/* Primary buttons carry their own colours, so they read on any page. Brand green with white text: 9.1:1. */
+.booking-board__button--primary { background: #13532f; border-color: #13532f; color: #ffffff; }
+.booking-board__button--primary:hover:not(:disabled) { background: #0d3a20; border-color: #0d3a20; }
+.booking-board__button--primary:disabled { opacity: 0.6; }
+/* On phones each table takes a full row, so seat labels have room. */
+@media (max-width: 640px) {
+  .booking-board__floor { grid-template-columns: 1fr; }
+  .booking-board__table, .booking-board__table:not(.booking-board__table--reservable) { grid-column: auto; }
+}
