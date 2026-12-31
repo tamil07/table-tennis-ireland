@@ -514,3 +514,4 @@ Each function under `supabase/functions` deploys on its own. Shared rules are co
 - [ ] 32.3 Management confirms primary domain (.ie recommended), forwarding destination (club Gmail suggested), mailbox/reply/copy requirements, registrar/DNS/cPanel access, renewal responsibility and cutover time.
 - [ ] 32.4 Administrator executes approved domain/mail cutover, confirms website certificates/redirects and incoming/replying email, and records actual outcomes. Preserve current working addresses during acceptance.
 - [ ] 32.5 After domain agreement, update canonical/social/structured-data/feed URLs and exact Auth origins; do not silently publish an unconfirmed domain as canonical.
+- [x] 32.6 Supply docs/QUESTIONS_FOR_LEESIDE_MANAGEMENT.md with the five owner-requested questions in a mobile-readable, forwardable message. Questions do not constitute management approval; 32.3–32.5 remain open.

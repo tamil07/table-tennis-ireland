@@ -1,5 +1,7 @@
 # Leeside domain changeover: management checklist
 
+For a short message to open on a phone and forward to management, use [Five questions for Leeside management](QUESTIONS_FOR_LEESIDE_MANAGEMENT.md). The detailed checklist below remains the technical handover; management answers and account changes are still pending.
+
 Recorded 31 December 2026. Domains and renewal dates below were supplied by the owner; account ownership, billing and renewal dates require management confirmation. No DNS, mailbox, nameserver or hosted account setting has been changed.
 
 ## Message to send to club management
