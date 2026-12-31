@@ -1,5 +1,7 @@
 # Wix migration and member portal audit
 
+31 December update: OpenSpec 34 supplies runtime-bound public timetable/calendar/subscriptions, current membership catalogue pricing and management-saved policies. Existing contacts remain. The historical audit below is not a claim that those source corrections are still missing; source-backed archive/news/media parity and the remaining public-profile editor still need the separately tracked work. See DEPLOYMENT_STATUS.md for exact release/owner acceptance.
+
 Audited 6 November 2026 against source code, the saved Wix inventory and accessible public Wix pages. This is a plan and gap assessment, not a completed import or implementation.
 
 Update 7 November 2026: both entry points now embed the shared operational portal, with account forms and backend source. The national app has a separate Worker config but is not remotely deployed. Public CMS/feed source also exists. Hosted setup stays paused and no live private portal is claimed. The four-place/full-session model supersedes the supplied HTML's earlier capacity. See [implemented flows](IMPLEMENTED_FLOWS.md), [runtime design](../openspec/changes/launch-cork-club-platform/runtime-design.md) and [owner launch guide](PERSONAL_LAPTOP_LAUNCH.md).

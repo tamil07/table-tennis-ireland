@@ -1,5 +1,7 @@
 # Hard-coded values and launch review
 
+Release update: this audit describes main `311a7ec`. The later OpenSpec 34–35 source corrects blank-policy reads, current timetable/calendar/subscriptions, fixed catalogue prices, year/eligible test fixtures and the approved waiting-offer duration. See [DEPLOYMENT_STATUS](DEPLOYMENT_STATUS.md) for exact-source CI/publication and the still-open backend/app/private launch gates. Other content/profile/multi-club findings remain in the task ledger.
+
 Reviewed 31 December 2026 against main `311a7ec`. This is a source audit and proposed implementation order, not a completed cleanup. No application behavior, hosted account, database, DNS or private member record was changed. OpenSpec section 33 tracks the work.
 
 ## Main finding
