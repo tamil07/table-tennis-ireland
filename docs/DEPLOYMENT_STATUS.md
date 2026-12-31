@@ -1,5 +1,14 @@
 # Deployment status and owner follow-up
 
+## Current public data implementation — 31 December 2026
+
+The approved cleanup now uses validated public timetable/closure data for homepage hours/next session, calendar and dated structured data; live subscription links retain cancellation UIDs and describe refresh delay/legacy-subscription replacement. Prices come from the management catalogue with cents/zero/empty/error states; old public fees are removed. Policies use saved management values and reads preserve blank settings; imported suggestions remain editor drafts. Existing public contacts and source-backed news/events are retained. The holiday selector starts in the current Dublin year and derives supported years from reference data. See [the management/release guide](PUBLIC_TIMETABLE_MEMBERSHIP_AND_POLICIES.md), OpenSpec 34.
+
+Local Node 22 checks passed 238 unit cases (210 domain / 7 website / 21 adapter), 20 helper cases, types/both builds and ten edge cases. Both complete synthetic clients plus the intercepted public-data browser workflow pass; the isolated SQL suite type-checks. The new public handler regression exercises a saved weekly retime, weather closure and reopening with the same ICS UID and no private data. HTTP/SQL fixtures now select eligible nonholiday sessions; actual SQL/CI and publication evidence are pending and will be recorded separately. No hosted account, database, function, DNS or private acceptance action was performed.
+
+No new migration, project, secret or owner bootstrap is required. Owner release/acceptance remains 34.8; update all three functions and the app, review prior saved policy values, and test actual website/app/booking/feed/notification behavior. Existing held bookings are not deleted by closures. News/media expansion, public-contact editing and the earlier waiting-offer duration issue remain separate. Earlier audit findings below are historical where superseded by this source; do not mark hosted acceptance from these tests.
+
+
 ## Hard-coded-value audit — current findings, 31 December 2026
 
 Reviewed main `311a7ec`. See [the full audit](HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md) and OpenSpec section 33 for findings and proposed work, not completed implementation. Source probes confirmed: a blank privacy/policy read fills fixed Leeside values and then permits a consented application; fresh-club waiting offers last 30 rather than the approved 60 minutes; the static homepage helper reports training during the New Year's Day booking closure; date-dependent integration fixtures select that closed holiday after the prior evening session starts. Fix/review these source issues before deploying the current backend for real-member use. Existing saved data must be preserved and any policy correction explicitly audited.

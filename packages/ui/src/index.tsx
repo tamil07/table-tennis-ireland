@@ -37,3 +37,6 @@ export function SectionHeading({ eyebrow, title, action }: { eyebrow?: string; t
 export function Button({ className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button className={`button ${className}`.trim()} {...props} />;
 }
+
+export { publicDay, publicOccurrences, publicWeeklyRows, formatPublicPrice, calendarSubscriptionUrl, parsePublicClub } from "./public-club-data";
+export type { PublicClubData, PublicSession } from "./public-club-data";

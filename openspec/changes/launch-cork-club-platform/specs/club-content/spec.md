@@ -1,5 +1,16 @@
 ## ADDED Requirements
 
+### Requirement: Current public catalogue and explicitly saved policies
+Public membership prices SHALL come from the current management catalogue, preserve cents and zero prices, and distinguish loading, unavailable and deliberately empty catalogues. Retiring all products SHALL NOT restore fixed historical fees. Public About content SHALL link to current prices instead of presenting imported fees as current. Public policies SHALL use management-saved settings; blank/cleared policy contacts or text SHALL remain unconfigured during reads and SHALL NOT silently satisfy application policy checks. Existing public contacts SHALL remain unchanged until separately authorised edits.
+
+#### Scenario: Management retires all membership types
+- **WHEN** the current published catalogue becomes empty
+- **THEN** the website shows an empty current catalogue and does not revive historical membership prices
+
+#### Scenario: Policy is not published
+- **WHEN** saved policy settings are blank
+- **THEN** the public policy page shows an unconfigured state and a read does not populate imported draft text or bypass the application configuration guard
+
 ### Requirement: Discoverable practice and gated member app links
 The public website SHALL explain open-table practice and link to booking separately from coaching. Management SHALL configure a safe HTTPS member-app address and explicitly confirm readiness before the website replaces its embedded workspace with Member sign-in, Join and booking links to that address. Until confirmation, the embedded workspace SHALL remain available. Links SHALL carry the club and intended workspace view through authentication.
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { nextWeeklySession, memberWorkspaceLink, pilotClubId } from "@tti/domain";
+import { memberWorkspaceLink, pilotClubId } from "@tti/domain";
 import {
   BrandMark,
   Card,
@@ -10,10 +10,11 @@ import {
   ClosureNotice,
   usePublishedClubStatus,
   clubServicesEnabled,
+  publicDay, publicOccurrences, publicWeeklyRows, formatPublicPrice,
 } from "@tti/ui";
-import { CALENDAR_FEED, upcomingEvents } from "./content/calendar";
+import { upcomingEvents } from "./content/calendar";
 import { MapLinks } from "./MapLinks";
-import { CLUB_CONTACT_DETAILS, CLUB_PRICES, COACHING_TEAM, POLICIES_TEXT } from "./content/wix-content";
+import { CLUB_CONTACT_DETAILS, COACHING_TEAM, POLICIES_TEXT } from "./content/wix-content";
 import { clubStructuredData } from "./structured-data";
 import { websiteSessions } from "./sessions";
 import { SiteMenu } from "./SiteMenu";
@@ -60,50 +61,21 @@ const dublinDay = (now: number) =>
     weekday: "long",
   }).format(now);
 
-function nextSessionText(now: number) {
-  const next = nextWeeklySession(websiteSessions, now);
-  if (!next) return null;
-  const { session, daysAhead, inProgress } = next;
-  const when = inProgress
-    ? "Happening now"
-    : daysAhead === 0
-      ? "Today"
-      : daysAhead === 1
-        ? "Tomorrow"
-        : session.day;
-  return { when, session };
-}
-
 export function App() {
   const [menu, setMenu] = useState(false);
   const [tickerPaused, setTickerPaused] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const { closures, tableBookingsEnabled, features, memberAppUrl } = usePublishedClubStatus();
+  const { data: publication, status: publicationStatus, closures, tableBookingsEnabled, features, memberAppUrl } = usePublishedClubStatus();
   const signedIn = useSignedIn();
   const memberLink = memberWorkspaceLink(memberAppUrl, pilotClubId);
-  // Prices come from the club's membership types. The figures from the old site are shown until the club has entered them.
-  const [livePlans, setLivePlans] = useState<{ name: string; price: number | null; months: number }[] | null>(null);
-  useEffect(() => {
-    const base = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-    const slug = import.meta.env.VITE_DEFAULT_CLUB_SLUG as string | undefined;
-    if (!base || !slug) return;
-    (async () => {
-      try {
-        const join = await fetch(`${base}/functions/v1/club-public?join=${encodeURIComponent(slug)}`);
-        if (!join.ok) return;
-        const { id } = (await join.json()) as { id: string };
-        const response = await fetch(`${base}/functions/v1/club-public?club=${encodeURIComponent(id)}`);
-        if (!response.ok) return;
-        const data = (await response.json()) as { plans?: { name: string; price: number | null; months: number }[] };
-        if (Array.isArray(data.plans) && data.plans.length) setLivePlans(data.plans);
-      } catch {
-        // The fallback prices stay on the page.
-      }
-    })();
-  }, []);
-  const priceList = livePlans
-    ? livePlans.map((p) => ({ label: p.name, price: p.price ? `€${Math.round(p.price / 100)}` : "Ask the club", note: p.months ? `for ${p.months} months` : "per session" }))
-    : CLUB_PRICES;
+  const current = publicationStatus === "ready" ? publication : null;
+  const occurrences = current ? publicOccurrences(current, now) : [];
+  const weeklyRows = clubServicesEnabled ? (current ? publicWeeklyRows(current, now) : []) : websiteSessions;
+  const next = occurrences.find(s => !s.cancelled);
+  const when = next ? next.start <= now ? "Happening now" : next.date === publicDay(now) ? "Today" : new Date(next.start).toLocaleDateString("en-IE", { timeZone: "Europe/Dublin", weekday: "short", day: "numeric", month: "short" }) : "";
+  const timeRange = (start: number, end: number) => [start, end].map(t => new Date(t).toLocaleTimeString("en-IE", { timeZone: "Europe/Dublin", hour: "2-digit", minute: "2-digit", hour12: false })).join("–");
+  const priceList = current?.plans.map(p => ({ label: p.name, price: formatPublicPrice(p.price), note: `for ${p.months} calendar ${p.months === 1 ? "month" : "months"} · ${p.entitlement}` })) ?? [];
+  const priceStatus = publicationStatus === "loading" ? "Loading current membership types…" : publicationStatus !== "ready" ? "Current membership prices are unavailable. Contact the club before arranging payment." : !priceList.length ? "Membership types have not been published yet. Contact the club about current options." : "";
   const bookingLink = memberWorkspaceLink(memberAppUrl, pilotClubId, "booking");
   // Opens the portal's Table bookings view. A browser does not announce a repeated address, so the change is sent directly.
   const openAccount = (event: { preventDefault: () => void }) => {
@@ -114,23 +86,20 @@ export function App() {
     document.getElementById("club-portal")?.scrollIntoView({ block: "start" });
     setMenu(false);
   };
-  const structuredDataHadClosures = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
-    if (!closures.length && !structuredDataHadClosures.current) return;
     const script = document.querySelector<HTMLScriptElement>(
       "#club-structured-data",
     );
     if (script)
       script.textContent = JSON.stringify(
-        clubStructuredData(websiteSessions, closures),
+        clubStructuredData([], [], current?.timetable ? occurrences : []),
       );
-    structuredDataHadClosures.current = closures.length > 0;
-  }, [closures]);
+  }, [publication, publicationStatus, now]);
   useEffect(() => {
     if (!menu) return;
     const close = (event: KeyboardEvent) => {
@@ -164,7 +133,6 @@ export function App() {
     return () => observer.disconnect();
   }, []);
 
-  const next = nextSessionText(now);
   const today = dublinDay(now);
   return (
     <div className="club-site" ref={root}>
@@ -298,16 +266,17 @@ export function App() {
                 </g>
               </svg>
             </div>
+            {!next && <p className="source-note" role="status">{publicationStatus === "loading" ? "Loading the next session…" : current?.timetable ? "No upcoming open sessions are published." : "Current session times are unavailable. Check with the club before travelling."}</p>}
             {next && (
               <aside className="next-session" aria-live="polite">
                 <span className="next-session__label">Next session</span>
                 <strong>
-                  {next.when} · {next.session.time}
+                  {when} · {timeRange(next.start, next.end)}
                 </strong>
                 <span>
-                  {next.session.title} · {next.session.venue}
+                  {next.title} · {next.venue}
                 </span>
-                <small>Confirm public-holiday closures with the club.</small>
+                <small>Current club timetable · Ireland local time</small>
               </aside>
             )}
           </div>
@@ -384,13 +353,11 @@ export function App() {
             title="A session for every player"
             action={<a href="#membership">View membership →</a>}
           />
-          <p className="source-note">
-            Club-confirmed timetable · Europe/Dublin local time. The existing
-            club website states public-holiday closures; check with the club for
-            exceptions.
-          </p>
+          <p className="source-note">{clubServicesEnabled ? "Management maintains these regular hours. See the calendar for date changes and closures, including weather and tournaments." : "Timetable preview — approved starting hours, not live opening status."}</p>
+          {clubServicesEnabled && !current?.timetable && <p role="status">{publicationStatus === "loading" ? "Loading current opening hours…" : "Current opening hours are unavailable. Contact the club before travelling."}</p>}
+          {clubServicesEnabled && current?.timetable && !weeklyRows.length && <p>No regular opening hours are currently published.</p>}
           <ol className="session-list">
-            {websiteSessions.map((session) => (
+            {weeklyRows.map((session) => (
               <li
                 key={session.id}
                 className={`session reveal${session.day === today ? " session--today" : ""}`}
@@ -458,42 +425,10 @@ export function App() {
               Less admin.
             </h2>
             <p>
-              Choose full, partial or pay-as-you-go membership. Arrange payments
-              directly with the club. Online membership management and optional
-              email acknowledgements are being prepared for the pilot.
+              Choose from the membership types published by management. Arrange payments
+              directly with the club. Membership dates and payments are recorded manually by the membership team.
             </p>
-            {!clubServicesEnabled && (
-              <>
-                <ul className="price-cards">
-                  <li>
-                    <strong>Full</strong>
-                    <span className="price">€190</span>
-                    <span>six months · five weekly sessions</span>
-                  </li>
-                  <li>
-                    <strong>Partial</strong>
-                    <span className="price">€100</span>
-                    <span>six months · one weekly session</span>
-                  </li>
-                  <li>
-                    <strong>Pay as you go</strong>
-                    <span className="price">€10 / €5</span>
-                    <span>per adult / per child, per session</span>
-                  </li>
-                </ul>
-                <p className="source-note">
-                  Published on the existing club About page, recorded 6
-                  November 2026. Confirm current prices and availability with
-                  Leeside; these are not live account entitlements.
-                </p>
-              </>
-            )}
-            {clubServicesEnabled && (
-              <p>
-                Current membership types are listed in Published by Leeside
-                above. Management can update them at any time.
-              </p>
-            )}
+            {priceStatus ? <p role="status">{priceStatus}</p> : <ul className="price-cards">{priceList.map(item => <li key={item.label}><strong>{item.label}</strong><span className="price">{item.price}</span><span>{item.note}</span></li>)}</ul>}
           </div>
           <Card className="join-card reveal" id="join">
             <Pill tone="good">New players welcome</Pill>
@@ -572,7 +507,7 @@ export function App() {
               )}
               <div className="calendar-links">
                 <a href="/calendar">Open the club calendar →</a>
-                <a href={`webcal://${window.location.host}${CALENDAR_FEED}`}>
+                <a href="/calendar#subscribe">
                   Subscribe on iPhone, iPad or Mac →
                 </a>
                 {features.eventArchive !== false && <a href="/events">Past events and archive →</a>}
@@ -615,6 +550,7 @@ export function App() {
                 ))}
               </ul>
               <h3>Membership and prices</h3>
+              {priceStatus && <p role="status">{priceStatus}</p>}
               <ul className="published-contacts">
                 {priceList.map((item) => (
                   <li key={item.label}>

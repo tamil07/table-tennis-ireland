@@ -149,6 +149,14 @@ try {
       await stop(server.child);
     }
   }
+  // A separate public-only build exercises real fetch/render paths against an intercepted .invalid origin.
+  const publicDirectory = join(temp, "public-website");
+  await run([join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", publicDirectory, "--emptyOutDir"], {
+    cwd: join(root, "apps", "club-web"), env: { ...process.env, VITE_ENABLE_LIVE: "true", VITE_ENABLE_PHONE_LOGIN: "false", VITE_SUPABASE_URL: "https://public-preview.invalid", VITE_SUPABASE_ANON_KEY: "sb_publishable_BROWSER_TEST_ONLY" },
+  });
+  const publicServer = await preview("club-web", publicDirectory);
+  try { await run([join(root, "scripts/public-browser-check.mjs")], { env: { ...process.env, APP_TEST_URL: publicServer.url } }); }
+  finally { await stop(publicServer.child); }
   console.log(
     "PASS: local verification complete. Cloud accounts and hosted databases were not changed.",
   );

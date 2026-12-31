@@ -2,7 +2,6 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { clubStructuredData } from "./src/structured-data";
-import { websiteSessions } from "./src/sessions";
 
 function structuredData(): Plugin {
   return {
@@ -15,7 +14,7 @@ function structuredData(): Plugin {
             id: "club-structured-data",
             type: "application/ld+json",
           },
-          children: JSON.stringify(clubStructuredData(websiteSessions, [])),
+          children: JSON.stringify(clubStructuredData([], [])),
           injectTo: "head",
         },
       ];

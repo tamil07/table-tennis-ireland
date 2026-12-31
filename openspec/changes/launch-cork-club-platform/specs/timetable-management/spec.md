@@ -2,6 +2,21 @@
 
 Source: the club's decisions of 22 November 2026. One editable timetable drives the sessions that members book, the public calendar and the subscribed calendar feed. Maintainers and coaches make the changes. Staff review bookings affected by a change; nothing moves or cancels a booking silently.
 
+### Requirement: Current public hours and dependable subscription updates
+The homepage regular hours, next-session status, public calendar and structured opening-hours data SHALL consume current published timetable/dated-session, holiday and closure decisions. Weather, emergencies, maintenance and tournament use SHALL be supported through the existing authorised dated-change/closure controls. Public views SHALL refresh at least every minute while open and on focus/reconnection; unavailable current data SHALL be labelled unavailable rather than replaced with fixed open hours. New subscriptions SHALL use the live public feed. Dated session UIDs SHALL remain stable across retiming, cancellation and reopening; future cancelled sessions SHALL carry cancelled status. Subscription instructions SHALL explain provider-controlled refresh delay, urgent-closure checks and the difference between downloading a snapshot and subscribing.
+
+#### Scenario: Weather closes today's session
+- **WHEN** an authorised operator saves a closure overlapping today's session
+- **THEN** the public next-session view skips that closed occurrence after refresh, the calendar shows the closure and the live feed publishes cancellation under the original UID without deleting player reservation history
+
+#### Scenario: Live opening data cannot be loaded
+- **WHEN** the current public projection fails or is malformed
+- **THEN** the website labels current hours unavailable and does not present fixed seed hours as current opening status
+
+#### Scenario: Unsupported reference year
+- **WHEN** the current Dublin year is outside the available holiday reference data
+- **THEN** the selector shows that year as unsupported and disables import instead of guessing holiday dates
+
 ### Requirement: One timetable drives every session
 The club SHALL keep one editable timetable of weekly sessions (day, start, end, title, venue, audience, capacity, tables). Dated sessions for the next sixty days SHALL be generated from it, and table booking, the subscribed calendar feed, the public calendar page and reminders SHALL read those dated sessions. A change made once in the timetable SHALL appear in all of them after it is saved.
 

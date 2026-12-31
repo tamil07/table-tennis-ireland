@@ -10,3 +10,5 @@ export * from './timetable';
 export * from './routes';
 export * from './presentation';
 export * from './club-defaults';
+
+export { holidayYears, currentDublinYear } from "./holidays";

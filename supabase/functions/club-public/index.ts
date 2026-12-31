@@ -1,7 +1,7 @@
 import { load, service } from "../_shared/runtime.ts";
 import { atomFeed } from "../_shared/domain/atom-feed.ts";
 import { buildFeed } from "./calendar-feed.ts";
-import { clubFeatures, featureEnabled, localDay, memberAppAddress, withTimetableSessions } from "../_shared/domain/operations.ts";
+import { clubFeatures, featureEnabled, localDay, memberAppAddress, holidayClosed, withTimetableSessions } from "../_shared/domain/operations.ts";
 import { defaultTimetable } from "../_shared/domain/timetable.ts";
 import { IE_PUBLIC_HOLIDAYS } from "../_shared/domain/holidays.ts";
 const xml = (value: string) =>
@@ -141,8 +141,7 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
         name: state.name,
         now: Date.now(),
         sessions: state.sessions
-          .filter((s) => !s.cancelled)
-          .map((s) => ({ id: s.id, title: s.label, start: s.start, end: s.end })),
+          .map((s) => ({ id: s.id, title: s.label, start: s.start, end: s.end, cancelled: s.cancelled || Boolean(holidayClosed(state, s.date)) || state.closures.some(c => c.active && c.start < s.end && c.end > s.start) })),
         closures: state.closures,
         events: events.map((e) => ({ id: e.id, title: e.title, date: e.date, status: e.status })),
       });

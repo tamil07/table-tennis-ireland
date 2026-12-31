@@ -54,6 +54,7 @@ export function openingHoursSpecifications(
 export function clubStructuredData(
   sessions: readonly Pick<SessionSummary, "day" | "time">[],
   closures: readonly PublicClosure[],
+  occurrences?: readonly { date: string; start: number; end: number; cancelled?: boolean }[],
 ) {
   return {
     "@context": "https://schema.org",
@@ -74,6 +75,6 @@ export function clubStructuredData(
       postalCode: "T23 W880",
       addressCountry: "IE",
     },
-    openingHoursSpecification: openingHoursSpecifications(sessions, closures),
+    openingHoursSpecification: occurrences ? occurrences.filter(s => !s.cancelled || !occurrences.some(other => other.date === s.date && !other.cancelled)).map(s => ({ "@type": "OpeningHoursSpecification", opens: s.cancelled ? "00:00" : new Date(s.start).toLocaleTimeString("en-GB", { timeZone: "Europe/Dublin", hour: "2-digit", minute: "2-digit", hour12: false }), closes: s.cancelled ? "00:00" : new Date(s.end).toLocaleTimeString("en-GB", { timeZone: "Europe/Dublin", hour: "2-digit", minute: "2-digit", hour12: false }), validFrom: s.date, validThrough: s.date })) : openingHoursSpecifications(sessions, closures),
   };
 }

@@ -711,6 +711,11 @@ try {
   // Names belong to the permitted club roster; another person's private email does not.
   await expect(portal.locator(".ops-row").filter({ hasText: "demo-admin@example.invalid" })).toHaveCount(0);
   await expect(portal.getByRole("img", { name: "Venue attendance QR; expires within 90 seconds", exact: true })).toHaveCount(0);
+  await page.clock.setFixedTime(Date.parse("2027-01-01T12:00:00Z"));
+  await page.goto(appUrl);
+  await role("demo-admin");
+  await tab("Sessions & hall");
+  await expect(portal.getByRole("combobox", { name: "Year", exact: true })).toHaveValue("2027");
   assert.deepEqual(errors, []);
   console.log(
     "PASS: catalogue, instant guardian booking, staff cancellation, attendance/report, scoring, reflection privacy, opponent review, coaching aggregate and mobile layout.",

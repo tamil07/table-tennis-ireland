@@ -1,19 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import listPlugin from "@fullcalendar/list";
 import {
   CALENDAR_EVENTS,
-  CALENDAR_FEED,
-  SEASON_START,
   dublinWall,
-  loadLiveTimetable,
-  weeklyOccurrences,
   type CalendarEvent,
-  type LiveTimetable,
 } from "./content/calendar";
 import { PageShell } from "./Pages";
-import { addDays, generateSessions } from "@tti/domain";
+import { addDays, pilotClubId } from "@tti/domain";
+import { usePublishedClubStatus, publicOccurrences, calendarSubscriptionUrl, clubServicesEnabled } from "@tti/ui";
 import { eventPath } from "./event-detail";
 
 type Selected = {
@@ -25,13 +21,6 @@ type Selected = {
   cancelled: boolean;
 };
 
-/** End of the season window shown in the fallback calendar: one year from the season start. */
-const SEASON_END = (() => {
-  const d = new Date(`${SEASON_START}T12:00:00Z`);
-  d.setUTCFullYear(d.getUTCFullYear() + 1);
-  return d.toISOString().slice(0, 10);
-})();
-
 const oneOffEvent = (e: CalendarEvent) => ({
   id: e.id,
   title: e.title,
@@ -41,48 +30,21 @@ const oneOffEvent = (e: CalendarEvent) => ({
   extendedProps: { venue: e.venue, description: e.description, source: e.source, cancelled: e.cancelled } as Record<string, unknown>,
 });
 
-type Source = { kind: "live"; data: LiveTimetable } | { kind: "fallback"; reason: string } | { kind: "loading" };
-
 export function CalendarPage() {
   const [selected, setSelected] = useState<Selected | null>(null);
-  const [source, setSource] = useState<Source>({ kind: "loading" });
-
-  useEffect(() => {
-    let active = true;
-    loadLiveTimetable()
-      .then((data) => active && setSource({ kind: "live", data }))
-      .catch((error: Error) => active && setSource({ kind: "fallback", reason: error.message }));
-    return () => {
-      active = false;
-    };
-  }, []);
-
+  const { data, status } = usePublishedClubStatus();
   const events = useMemo(() => {
     const oneOffs = CALENDAR_EVENTS.map(oneOffEvent);
-    if (source.kind === "live") {
-      // Regular training is built from the club timetable, so it shows even before any dated session exists.
-      // Public holidays always show as closed unless an administrator has decided the club is open.
-      const { timetable, closures } = source.data;
+    if (status === "ready" && data?.timetable) {
+      const { timetable, closures } = data;
       const today = dublinWall(Date.now()).slice(0, 10);
       const until = addDays(today, 60);
-      const holidayNames = new Map(timetable.holidays.filter((h) => h.decision !== "open").map((h) => [h.date, h.name]));
-      const training = generateSessions(
-        { weekly: timetable.weekly, overrides: timetable.overrides.map((o) => ({ ...o, reason: "" })) },
-        today,
-        until,
-      ).map((occ) => {
-        const closure = closures.find((c) => c.start < occ.end && c.end > occ.start);
-        const holiday = holidayNames.get(occ.date);
-        const closedBy = occ.cancelledByOverride ? "Cancelled for this date" : closure ? closure.reason : holiday ? `Closed: ${holiday}` : null;
-        return {
-          id: occ.id,
-          title: occ.title,
-          start: dublinWall(occ.start),
-          end: dublinWall(occ.end),
-          classNames: [closedBy ? "calendar-cancelled" : "calendar-training"],
-          extendedProps: { venue: occ.venue, description: closedBy ?? occ.audience, source: null, cancelled: Boolean(closedBy) } as Record<string, unknown>,
-        };
-      });
+      const holidayNames = new Map(timetable.holidays.filter(h => h.decision !== "open").map(h => [h.date, h.name]));
+      const training = publicOccurrences(data, Date.now()).map(occ => ({
+        id: occ.id, title: occ.title, start: dublinWall(occ.start), end: dublinWall(occ.end),
+        classNames: [occ.cancelled ? "calendar-cancelled" : "calendar-training"],
+        extendedProps: { venue: occ.venue, description: occ.closedReason ?? "Club session", source: null, cancelled: Boolean(occ.cancelled) } as Record<string, unknown>,
+      }));
       const holidayDays = [...holidayNames]
         .filter(([date]) => date >= today && date <= until)
         .map(([date, name]) => ({
@@ -106,45 +68,30 @@ export function CalendarPage() {
       }));
       return [...training, ...holidayDays, ...closureDays, ...oneOffs];
     }
-    // Fallback: the confirmed regular timetable, clearly labelled on the page.
-    return [
-      ...weeklyOccurrences(SEASON_START, SEASON_END).map((o) => ({
-        id: o.id,
-        title: o.title,
-        start: o.start,
-        end: o.end,
-        classNames: ["calendar-training"],
-        extendedProps: { venue: o.venue, description: o.audience, source: null, cancelled: false } as Record<string, unknown>,
-      })),
-      ...oneOffs,
-    ];
-  }, [source]);
+    // Imported history is retained; unavailable current hours are never invented.
+    return oneOffs;
+  }, [data, status]);
 
   const narrow = typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches;
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const host = typeof window !== "undefined" ? window.location.host : "";
-  const feedUrl = `${origin}${CALENDAR_FEED}`;
+  const feedUrl = clubServicesEnabled ? calendarSubscriptionUrl(import.meta.env.VITE_SUPABASE_URL, pilotClubId) : null;
 
   return (
     <PageShell title="Club calendar">
       <p>
-        Weekly training, club events and closures. Subscribe once and the calendar on your phone or computer keeps itself up to date.
+        Weekly training, club events and closures. The next sixty days of training use the same timetable and closures as booking. A subscription receives changes when your calendar app refreshes.
       </p>
-      {source.kind === "fallback" && (
-        <p className="source-note" role="status">
-          The live timetable is not available right now, so the regular weekly timetable is shown. Check with the club before travelling.
-        </p>
-      )}
-      <section className="calendar-subscribe" aria-labelledby="subscribe-heading">
+      {(status !== "ready" || !data?.timetable) && <p className="source-note" role="status">{status === "loading" ? "Loading current training and closures…" : "Current training and closures are unavailable. Imported event history is shown; check with the club before travelling."}</p>}
+      <section id="subscribe" className="calendar-subscribe" aria-labelledby="subscribe-heading">
         <h2 id="subscribe-heading">Add to your calendar</h2>
-        <ul className="calendar-links">
-          <li><a href={`webcal://${host}${CALENDAR_FEED}`}>iPhone, iPad and Mac: subscribe</a></li>
-          <li><a href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(feedUrl)}`} rel="noopener">Google Calendar: add by URL</a></li>
-          <li><a href={CALENDAR_FEED} download="leeside-calendar.ics">Android, Windows or any calendar app: download (.ics)</a></li>
-        </ul>
-        <p className="source-note">
-          Subscription address: <code>{feedUrl}</code>. Android: copy this address into Google Calendar under "From URL" to keep it updated.
-        </p>
+        {feedUrl ? <>
+          <ul className="calendar-links">
+            <li><a href={feedUrl.replace(/^https:/, "webcal:")}>iPhone, iPad and Mac: subscribe</a></li>
+            <li><a href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(feedUrl)}`} rel="noopener">Google Calendar: add by URL</a></li>
+            <li><a href={feedUrl}>Open or download a current calendar snapshot (.ics)</a></li>
+          </ul>
+          <p className="source-note">Subscription address: <code style={{ overflowWrap: "anywhere" }}>{feedUrl}</code>. Android: add this address in Google Calendar under “From URL”. A downloaded file does not keep itself updated.</p>
+          <p className="source-note">Calendar apps control refresh timing. Check this website or the app for urgent weather, tournament or emergency closures. If you subscribed to /leeside-calendar.ics previously, remove that old static subscription and add this current address to avoid duplicates.</p>
+        </> : <p role="status">The live calendar subscription is not configured in this preview.</p>}
       </section>
       <section aria-label="Calendar" className="club-calendar">
         <FullCalendar

@@ -1,5 +1,7 @@
 # Resume on an old or new laptop
 
+Current public-data cleanup: [timetable, subscriptions, prices and policies](PUBLIC_TIMETABLE_MEMBERSHIP_AND_POLICIES.md). Source/local tests are supplied; owner backend/app release and actual acceptance remain OpenSpec 34.8. Existing contacts and imported news/events are retained.
+
 Before a real-member release, review the [current hard-coded-value/launch findings](HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md), OpenSpec 33. Current source has known policy/default/presentation mismatches and date-dependent failing CI. Older deployment commands and green release evidence do not imply those new findings have been corrected.
 
 Production review: [production checklist](PRODUCTION_READINESS.md). For club management: [domain/email access and cutover request](DOMAIN_CUTOVER_CHECKLIST.md). Domain preference/forwarding and actual account changes remain pending approval and execution.

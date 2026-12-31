@@ -1,9 +1,9 @@
 // iCalendar (RFC 5545) feed for the live club calendar. Pure functions: no I/O, so it is unit-tested in calendar-feed.test.ts.
-// Design: every future session is its own dated event, so a cancelled session is simply left out and a removed
-// event disappears from subscribed calendars on their next refresh. Closures are all-day events, so a closure
+// Every future session keeps a stable UID, including explicit cancellation updates.
+// Closures are all-day events, so a closure
 // from 23 December to 5 January shows as one block.
 
-export type FeedSession = { id: string; title: string; start: number; end: number };
+export type FeedSession = { id: string; title: string; start: number; end: number; cancelled?: boolean };
 export type FeedClosure = { id: string; start: number; end: number; reason: string; active: boolean };
 export type FeedEvent = { id: string; title: string; date: string; status: string };
 
@@ -14,7 +14,7 @@ export function escapeText(value: string): string {
     .replaceAll("\r", "")
     .replaceAll("\n", "\\n")
     .replaceAll(",", "\\,")
-    .replaceAll(";", "\;");
+    .replaceAll(";", "\\;");
 }
 
 /** UTC timestamp for DTSTAMP and date-time values: 20261121T120000Z. */
@@ -82,8 +82,8 @@ export function buildFeed(input: {
       `DTSTART:${utcStamp(s.start)}`,
       `DTEND:${utcStamp(s.end)}`,
       `SUMMARY:${escapeText(s.title)}`,
-      "STATUS:CONFIRMED",
-      "TRANSP:OPAQUE",
+      `STATUS:${s.cancelled ? "CANCELLED" : "CONFIRMED"}`,
+      `TRANSP:${s.cancelled ? "TRANSPARENT" : "OPAQUE"}`,
       "END:VEVENT",
     );
   }

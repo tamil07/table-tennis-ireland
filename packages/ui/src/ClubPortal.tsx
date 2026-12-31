@@ -14,6 +14,8 @@ import {
   occupiesPlace,
   defaultTimetable,
   DAY_NAMES,
+  holidayYears,
+  currentDublinYear,
   permissions,
   pilotClubId,
   represents,
@@ -22,7 +24,7 @@ import {
   featureEnabled,
   invitationAvailable,
 } from "@tti/domain";
-const HOLIDAY_YEARS = Array.from({ length: 10 }, (_, i) => 2026 + i);
+const HOLIDAY_YEARS = holidayYears();
 import type {
   ClubState,
   ClubCommand,
@@ -337,7 +339,7 @@ function ClubPortalContent({
   const [invitationId, setInvitationId] = useState(scan.get("invite") ?? "");
   const [membershipArea, setMembershipArea] = useState("people");
   const [periodQuery, setPeriodQuery] = useState("");
-  const [holidayYear, setHolidayYear] = useState(2026),
+  const [holidayYear, setHolidayYear] = useState(() => currentDublinYear()),
     [club, setClub] = useState(scan.get("club") ?? initialClub),
     [clubList, setClubList] = useState<{ actor: string | null; clubs: { id: string; name: string; status?: string }[] } | null>(null);
   const [actor, setActor] = useState<string | null>(
@@ -1747,15 +1749,16 @@ function ClubPortalContent({
                 <label>
                   Year
                   <select value={holidayYear} onChange={(e) => setHolidayYear(Number(e.target.value))}>
+                    {!HOLIDAY_YEARS.includes(holidayYear) && <option value={holidayYear}>{holidayYear} — reference dates unavailable</option>}
                     {HOLIDAY_YEARS.map((y) => (
                       <option key={y} value={y}>{y}</option>
                     ))}
                   </select>
                 </label>
-                <button disabled={busy} onClick={() => void act("import_holidays", { year: holidayYear })}>
+                <button disabled={busy || !HOLIDAY_YEARS.includes(holidayYear)} onClick={() => void act("import_holidays", { year: holidayYear })}>
                   Import {holidayYear} Irish public holidays
                 </button>
-                <p className="ops-hint">Holidays come from the open-source Nager.Date list. Each one becomes a closure only when you choose Close.</p>
+                <p className="ops-hint">Holidays come from the open-source Nager.Date list. Holidays are closed by default. Choose Open for an approved exception.</p>
                 <ul>
                   {(state.publicHolidays ?? [])
                     .filter((h) => h.date.startsWith(String(holidayYear)))
@@ -3502,6 +3505,7 @@ function ClubPortalContent({
                 )}
                 {can("privacy") && (
                   <article className="ops-management-card--content min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+                    <p>Policy text is published only when you save it. Any suggested text below is a draft for management review.</p>
                     {form(
                       "Public safeguarding and privacy information",
                       "settings",

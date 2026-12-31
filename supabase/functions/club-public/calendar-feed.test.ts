@@ -61,5 +61,20 @@ Deno.test("cancelled sessions and inactive or ended closures are left out", () =
 });
 
 Deno.test("text escaping", () => {
-  assert(escapeText("a,b;c\\d\ne") === "a\\,b\;c\\\\d\\ne", "escape");
+  assert(escapeText("a,b;c\\d\ne") === "a\\,b\\;c\\\\d\\ne", "escape");
 });
+
+Deno.test("retiming, cancellation and reopening retain the session UID", () => {
+  const now = at("2026-11-21T12:00:00Z");
+  const session = { id: "stable-session", title: "Training", start: now + 86400000, end: now + 90000000 };
+  const input = { club, name: "Club", now, sessions: [session], closures: [], events: [] };
+  const first = buildFeed(input);
+  const cancelled = buildFeed({ ...input, sessions: [{ ...session, cancelled: true }] });
+  const retimed = buildFeed({ ...input, sessions: [{ ...session, start: session.start + 3600000, end: session.end + 3600000 }] });
+  const uid = `UID:session-${session.id}@${club}`;
+  assert([first, cancelled, retimed].every(feed => feed.includes(uid)), "session identity changed");
+  assert(cancelled.includes("STATUS:CANCELLED") && cancelled.includes("TRANSP:TRANSPARENT"), "cancellation omitted");
+  assert(retimed.includes(`DTSTART:${utcStampForTest(session.start + 3600000)}`), "retime missing");
+  assert(buildFeed(input).includes("STATUS:CONFIRMED"), "reopening missing");
+});
+const utcStampForTest = (time: number) => new Date(time).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");

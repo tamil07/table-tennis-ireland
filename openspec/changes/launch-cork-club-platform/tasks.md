@@ -531,3 +531,16 @@ Audit: docs/HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md, reviewed main 311a7ec. This 
 - [ ] 33.9 Remove fixed current-year selection, derive supported holiday years from validated data, and clarify overall/coached capacity versus reservable two-place capacity. No global numeric replacement or automatic stored-data migration.
 - [ ] 33.10 Separate pilot configuration from demo fixtures, use the actual selected club for public status when extending multi-club use, centralize approved public origins/metadata and measure polling/egress. Keep current pilot/project/live-build guards and repository boundaries.
 - [ ] 33.11 After relevant fixes, complete the existing owner backend/app/migration/mail/recovery/privacy/domain/live acceptance gates (31.5, 32.3–32.5 and earlier acceptance tasks). Do not mark launch complete from synthetic checks or website assets alone.
+
+## 34. Approved current public data cleanup — 31 December 2026
+
+Owner confirmed: dynamic timetable/closures and live subscriptions, admin-catalogue prices, current calendar year; keep existing contacts, use published policies. News/events storage/media expansion is deferred. Guide: docs/PUBLIC_TIMETABLE_MEMBERSHIP_AND_POLICIES.md.
+
+- [x] 34.1 Shared validated public data for current homepage hours/next session, calendar, catalogue and dated structured data; explicit unavailable states and minute/focus/reconnection refresh.
+- [x] 34.2 Advertise the live public ICS feed, retain future cancelled-session UIDs/status, explain refresh delays/snapshots and manual migration from the old static subscription. Weather/tournament closures reuse existing staff controls; bookings are retained for review.
+- [x] 34.3 Remove public fixed-price fallback and imported About fees; preserve cents/zero/empty catalogue and existing payment/period snapshots.
+- [x] 34.4 Use management-saved policies, preserve blank settings during reads, retain old saved data and draft-only imported suggestions; existing public contacts unchanged.
+- [x] 34.5 Current Dublin year/default, reference-derived year choices and explicit unsupported-year import state; retain prior holiday decisions.
+- [x] 34.6 Correct HTTP/SQL eligible-session fixtures without weakening holiday rules; add policy/read integrity, public-data, real-handler closure/ICS, year and intercepted-public-browser regressions.
+- [~] 34.7 Local check/edge/both-client/public-browser verification passed (238 unit, 20 setup/helper, ten edge cases); standalone SQL-suite type check passed. Exact-source CI/real SQL and website publication are pending release verification.
+- [ ] 34.8 Owner updates all three functions and the app, reviews old saved policy values, verifies cross-device/current-data/calendar-client behavior and records acceptance. No new SQL migration/secrets/bootstrap for this batch; other launch gates remain open.

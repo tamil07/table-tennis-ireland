@@ -1,3 +1,4 @@
+import { holidayClosed, upgradeClubState } from "../../packages/domain/src/operations.ts";
 import { demoClub } from "../../packages/domain/src/operations-demo.ts";
 function assert(value: unknown, message: string) {
   if (!value) throw new Error(message);
@@ -234,7 +235,7 @@ Deno.test(
       assert((await call("demo-admin", availability(false))).status === 200, "Owner could not pause bookings.");
       const refreshed = await call("demo-player");
       assert(refreshed.body.state.settings.tableBookingsEnabled === false, "Pause did not reach the other client projection.");
-      const future = state.sessions.find((x) => x.start > Date.now())!;
+      const future = state.sessions.find((x) => x.start > Date.now() && !holidayClosed(upgradeClubState(state), x.date))!;
       const reserve = (expectedVersion: number) => ({ id: `paused-request-${expectedVersion}`, type: "booking", expectedVersion,
         data: { session: future.id, action: { type: "request", playerId: "demo-player", tableId: 7, place: 0 } } });
       assert((await call("demo-player", reserve(staleVersion))).status !== 200, "Stale pre-pause write succeeded.");

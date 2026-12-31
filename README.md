@@ -1,5 +1,7 @@
 # TT Clubs Ireland
 
+Current public-data cleanup: [timetable, subscriptions, prices and policies](docs/PUBLIC_TIMETABLE_MEMBERSHIP_AND_POLICIES.md). Source/local tests are supplied; owner backend/app release and actual acceptance remain OpenSpec 34.8. Existing contacts and imported news/events are retained.
+
 Latest source audit: [hard-coded values and go-live priorities](docs/HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md). Findings and proposed fixes are tracked in OpenSpec section 33; this review does not implement the cleanup or complete launch acceptance.
 
 Production review: [production checklist](docs/PRODUCTION_READINESS.md). For club management: [domain/email access and cutover request](docs/DOMAIN_CUTOVER_CHECKLIST.md). Domain preference/forwarding and actual account changes remain pending approval and execution.

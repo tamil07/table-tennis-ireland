@@ -138,3 +138,7 @@ export const IE_PUBLIC_HOLIDAYS: Record<string, { date: string; name: string }[]
     { date: "2035-12-26", name: "St. Stephen's Day" },
   ],
 };
+
+/** Supported reference years, not an invitation to guess dates outside the dataset. */
+export const holidayYears = () => Object.keys(IE_PUBLIC_HOLIDAYS).map(Number).sort((a, b) => a - b);
+export const currentDublinYear = (now = Date.now()) => Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Dublin", year: "numeric" }).format(now));

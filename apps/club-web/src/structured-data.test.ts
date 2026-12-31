@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openingHoursSpecifications } from "./structured-data";
+import { openingHoursSpecifications, clubStructuredData } from "./structured-data";
 import { websiteSessions } from "./sessions";
 
 describe("opening-hours structured data", () => {
@@ -53,4 +53,10 @@ describe("opening-hours structured data", () => {
       validThrough: "2027-01-05",
     });
   });
+});
+
+it("publishes current dated hours and a cancelled day instead of build-time weekly hours", () => {
+  const result = clubStructuredData([], [], [{ date: "2027-01-03", start: Date.parse("2027-01-03T15:00:00Z"), end: Date.parse("2027-01-03T17:00:00Z") }, { date: "2027-01-04", start: Date.parse("2027-01-04T18:00:00Z"), end: Date.parse("2027-01-04T20:00:00Z"), cancelled: true }]);
+  expect(result.openingHoursSpecification).toContainEqual({ "@type": "OpeningHoursSpecification", opens: "15:00", closes: "17:00", validFrom: "2027-01-03", validThrough: "2027-01-03" });
+  expect(result.openingHoursSpecification).toContainEqual({ "@type": "OpeningHoursSpecification", opens: "00:00", closes: "00:00", validFrom: "2027-01-04", validThrough: "2027-01-04" });
 });

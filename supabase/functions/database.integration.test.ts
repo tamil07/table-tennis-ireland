@@ -1,3 +1,4 @@
+import { holidayClosed, upgradeClubState } from "../../packages/domain/src/operations.ts";
 // This test is deliberately separate from personal-laptop verification.
 // CI supplies an isolated, migrated PostgreSQL database; Auth/PostgREST are local adapters.
 import postgres from "npm:postgres@3.4.7";
@@ -27,7 +28,7 @@ Deno.test(
     delete (state as Partial<typeof state>).publicHolidays;
     state.club = crypto.randomUUID();
     const origins = ["http://127.0.0.1:4173", "http://127.0.0.1:4174"];
-    const future = state.sessions.find((s) => s.start > Date.now() + 60000)!;
+    const future = state.sessions.find((s) => s.start > Date.now() + 60000 && !holidayClosed(upgradeClubState(state), s.date))!;
     assert(future, "Synthetic future session missing.");
     let fake: Deno.HttpServer<Deno.NetAddr> | undefined;
     let api: Deno.HttpServer<Deno.NetAddr> | undefined;

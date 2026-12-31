@@ -1,5 +1,7 @@
 # OpenSpec traceability
 
+Public-data cleanup (OpenSpec 34): packages/ui/src/public-club-data.ts and ClubPublished.tsx validate/share current data; App.tsx/CalendarPage.tsx/Pages.tsx render timetable, subscriptions, catalogue and saved policy; club-public/calendar-feed.ts keeps cancelled UIDs. published-policy.test.ts, public-club-data.test.ts, public.integration.test.ts and scripts/public-browser-check.mjs cover the rules/real handler/intercepted browser boundaries. See PUBLIC_TIMETABLE_MEMBERSHIP_AND_POLICIES.md for owner release and acceptance.
+
 31 December production/domain review: `operations.ts::invite_claim/claim_record`, `_shared/runtime.ts::execute`, `record-claims.test.ts` and runtime HTTP tests cover current issuer/address/privilege and independent Auth ownership checks, scoped operational reference moves and preserved attribution. `ClubPortal.tsx`, `ClubAuth.tsx`, `useSignedIn.ts` and the shared browser workflow cover account/club context isolation. OpenSpec sections 31–32 map these corrections and the pending domain changeover to [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) and [DOMAIN_CUTOVER_CHECKLIST.md](DOMAIN_CUTOVER_CHECKLIST.md). No domain, mailbox or hosted account mutation is implied.
 
 Latest management/onboarding source: [MANAGEMENT_FEATURES.md](MANAGEMENT_FEATURES.md). Update backend and app before enabling app redirection; optional JSON additions require no new SQL migration or owner bootstrap. Hosted acceptance remains pending (OpenSpec section 30).

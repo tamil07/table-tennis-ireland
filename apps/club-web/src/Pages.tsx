@@ -1,4 +1,4 @@
-import { NEWS, ABOUT_TEXT, POLICIES_TEXT } from "./content/wix-content";
+import { NEWS, ABOUT_TEXT } from "./content/wix-content";
 import { SiteMenu } from "./SiteMenu";
 import { usePublishedClubStatus } from "@tti/ui";
 import { memberWorkspaceLink, pilotClubId } from "@tti/domain";
@@ -115,16 +115,20 @@ export function ArticleBody({ lines, contents = false }: { lines: string[]; cont
 export function AboutPage() {
   return (
     <PageShell title="About the club">
-      <ArticleBody lines={ABOUT_TEXT} />
+      <ArticleBody lines={ABOUT_TEXT.filter(line => !line.includes("€") && line !== "Flexible Membership Options:")} />
+      <p>Current membership types and prices are <a href="/#membership">published by management</a>.</p>
     </PageShell>
   );
 }
 
 export function PoliciesPage() {
-  return (
-    <PageShell title="Policies and codes of conduct">
-      <ArticleBody lines={POLICIES_TEXT.slice(1)} contents />
-      <p className="source-note">The full Club Handbook is available to members from a committee member.</p>
-    </PageShell>
-  );
+  const { data, status } = usePublishedClubStatus();
+  return <PageShell title="Policies and codes of conduct">
+    {status !== "ready" ? <p role="status">{status === "loading" ? "Loading published policies…" : "Current published policies are unavailable. Please contact the club."}</p> : <>
+      {data?.policy.trim() ? <ArticleBody lines={data.policy.split("\n").filter(Boolean)} contents /> : <p role="status">Management has not published the current club policy yet. Please contact the club before applying.</p>}
+      <h2>Privacy contact</h2><p>{data?.privacy || "Not configured by management"}</p>
+      <h2>Safeguarding contact</h2><p>{data?.safeguarding || "Not configured by management"}</p>
+    </>}
+    <p className="source-note">The full Club Handbook is available to members from a committee member.</p>
+  </PageShell>;
 }
