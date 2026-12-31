@@ -88,8 +88,8 @@ Deployment work after account access is ready:
 | National app | `npm ci` then `npm run build --workspace @tti/platform` | `apps/platform/dist` | Shared portal and PWA supplied; hosted setup and separate deployment pending |
 
 - [x] Website Worker/assets, HTTPS and SPA fallback configured through `wrangler.club-web.jsonc`; public demo and current asset hashes verified.
-- [ ] Deploy the supplied separate national-app Worker config, review headers/environment variables and verify its deployment. Do not overwrite the website Worker.
-- [x] Website has a temporary `workers.dev` address. A purchased domain is not needed for preview testing; a separate app URL remains pending.
+- [ ] Update the existing separate national-app Worker to the current source, review headers/environment variables and verify its deployment. Do not overwrite the website Worker.
+- [x] Website and separate app temporary addresses are observed: `https://table-tennis-ireland.ttclubsie.workers.dev` and `https://ttclubs-app.ttclubsie.workers.dev`. App source update and private acceptance remain pending; see DEPLOYMENT_STATUS.md.
 - [ ] Record both preview URLs and allow the exact required Auth redirect URLs in Supabase.
 - [ ] Verify that preview deployments never connect to production member data.
 

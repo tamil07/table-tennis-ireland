@@ -500,10 +500,12 @@ Each function under `supabase/functions` deploys on its own. Shared rules are co
 ## 31. Production review — 31 December 2026
 
 - [x] 31.1 Review latest GitHub main (38 owner commits fast-forwarded to 011823b), rather than auditing the stale 4 December checkout.
-- [~] 31.2 Harden self-service record claims: current issuer/address/privileged-source checks, actual source Auth ownership checks, scoped reference moves and historical attribution; domain/HTTP regressions supplied, final checks pending.
-- [~] 31.3 Prevent private workspace/session results crossing account/club boundaries, including delayed QR writes and initial Auth reads; both-client browser regression supplied, final checks pending.
+- [x] 31.2 Harden self-service record claims: current issuer/address/privileged-source checks, actual source Auth ownership checks, scoped reference moves and historical attribution; domain/HTTP regressions pass in ae15498 Quality, including actual isolated SQL.
+- [x] 31.3 Prevent private workspace/session results crossing account/club boundaries, including delayed QR writes and initial Auth reads; both complete browser workflows pass in ae15498 Quality, including delayed staff completion and private-field checks.
 - [x] 31.4 Supply docs/PRODUCTION_READINESS.md separating source refinements, provider setup, policy/recovery and actual hosted acceptance. Creating claim links currently does not send claim email; UI must say Create claim link.
 - [ ] 31.5 Owner performs updated backend/app release, current migration review, private cross-device/mail/venue tests, recovery and policy acceptance. No hosted account changes or migrations in this office-laptop review.
+
+- [x] 31.6 Correct contact-link touch spacing, membership-status contrast and the app-specific Walk-in label overflow; preserve current grouped navigation/profile/payment requirements in browser tests. All four ae15498 Quality jobs and Cloudflare website build pass; public phone asset/layout verification recorded in DEPLOYMENT_STATUS.md.
 
 ## 32. Existing domains and club-management handover — 31 December 2026
 

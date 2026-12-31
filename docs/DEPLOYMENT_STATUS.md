@@ -1,5 +1,14 @@
 # Deployment status and owner follow-up
 
+## Verified production-review source — 31 December 2026
+
+Implementation **ae15498** is pushed to main. All four [Quality jobs](https://github.com/tamil07/table-tennis-ireland/actions/runs/53003354891) passed against that exact source: 228 unit cases (207 domain, 6 website, 15 adapter), 20 setup/helper regressions, nine edge cases, both complete browser/accessibility workflows and actual isolated PostgreSQL. OpenSpec/whitespace validation and the focused delayed staff-response test passed. This completed CI supersedes the earlier interrupted/failing local browser attempts and the preceding menu/profile/label test failures; those attempts are not reported as passing. The platform-specific Walk-in label overflow found during review is corrected in shared styles without reducing readable text size.
+
+The [Cloudflare website build](https://dash.cloudflare.com/6502a73494f4ee7107b36c620ee76471/workers/services/view/table-tennis-ireland/production/builds/85e47ee1-0b4d-43d3-bcc0-c42b22e7835d) succeeded. Anonymous Chromium at 390px returned HTTP 200 on website asset `/assets/index-BJIGZEza.js` and stylesheet `/assets/index-6_LwoNkE.css`, without horizontal overflow or JavaScript errors. An earlier anonymous read during this review confirmed the separate app remains on `/assets/index-DqsWVq3w.js`. No hosted backend, database, account, domain, mailbox or real-member acceptance action was performed.
+
+The record-claim/account-context corrections need all three backend functions and both clients updated, with owner acceptance; no new SQL migration or repeat bootstrap is introduced. Previously pending booking-v2 guard acceptance remains separate. Domain choice, forwarding recipient, authorized registrar/DNS/cPanel access and changeover timing still require management agreement. Use DOMAIN_CUTOVER_CHECKLIST.md for the copyable management request and PRODUCTION_READINESS.md for the remaining launch gates. Final documentation-only commits record this evidence; they do not imply another backend/app deployment or domain change.
+
+
 ## Production review and domain handover — 31 December 2026
 
 The checkout was fast-forwarded through 38 owner commits to `011823b` before review. Source corrections now enforce current issuer/address/privilege and independent Auth ownership checks for player-record claims, preserve historical attribution while moving operational references, and isolate delayed workspace/Auth results by account/club. Claim-link creation is labelled accurately: no claim email is queued by that command. Imported contact-link target spacing and membership-status contrast are corrected. Membership browser tests now exercise the newer date/default and required payment-details workflow, including unpaid periods with an explicitly cleared date.
