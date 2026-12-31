@@ -1,5 +1,7 @@
 # Your account setup checklist
 
+Optional club shop (default off): [seller/buyer flow and personal-laptop release checklist](CLUB_SHOP.md). Product photos and the outside-customer directory require the reviewed `202612310001_club_shop.sql` migration plus all three functions/app update. Keep it off until terms, retention, storage/mail and private acceptance are verified. No gateway or new cloud project is required.
+
 **Already set up on another laptop?** Start with [START_HERE.md](START_HERE.md) and [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md). Public website/app sign-in and club-public availability were observed on 12 November; old first-time pending checkboxes below are an inventory, not instructions to recreate existing resources. Private/provider acceptance stays explicit.
 
 **First-time account steps:** [Personal-laptop launch — complete ordered commands](PERSONAL_LAPTOP_LAUNCH.md). That runbook supersedes older setup snippets below, includes fresh Supabase/Cloudflare CLI logins and HTTPS migration fallback, and requires no paid coding agent. This file is the account inventory; exact implementation gaps remain in OpenSpec.

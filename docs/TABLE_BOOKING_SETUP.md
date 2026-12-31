@@ -1,5 +1,7 @@
 # Opening hours and the table booking switch
 
+31 December source correction: newly issued waiting-list offers use the approved **60 minutes**, capped at session start. Historical saved `holdMinutes` and existing issued deadlines are preserved; the obsolete management hold editor is removed. Updating all three backend functions is still required for this rule to apply on hosted requests/jobs. See OpenSpec 33.3/35 and DEPLOYMENT_STATUS for verification/owner gates.
+
 **Your next action: complete [the admin-and-member booking test checklist](#next-action-admin-and-member-booking-test) below.** Status: not yet completed by the owner. Start with its deployment prerequisites, then execute the first-test sequence using two browser profiles. This is OpenSpec task **28.10**: finish the deployment portion of **28.9** first, then use this checklist to record its live acceptance results.
 
 Decision recorded 4 December 2026 in OpenSpec `specs/table-practice-booking`, `design.md` and tasks section 28. Source/tests are separate from hosted deployment. No new SQL migration is required by this switch; the previously pending booking-v2 guard migration still needs its own review/application before live booking acceptance.

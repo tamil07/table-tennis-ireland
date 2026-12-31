@@ -6,6 +6,7 @@ import { expect as baseExpect } from "playwright/test";
 const expect = baseExpect.configure({ timeout: 10000 });
 import { mkdirSync } from "node:fs";
 import { checkMembershipForms } from "./membership-browser-check.mjs";
+import { checkShopWorkflows } from "./shop-browser-check.mjs";
 import { checkManagementWorkflows } from "./management-browser-check.mjs";
 const BASE = Date.parse("2026-11-30T12:00:00Z");
 const DAY = 86_400_000;
@@ -688,6 +689,7 @@ try {
     ).toBeVisible();
   }
   await checkManagementWorkflows({ page, appUrl, portal, tab, role, form, save, axe });
+  await checkShopWorkflows({ page, appUrl, portal, tab, role, axe });
   // Hold a synthetic staff response across an account switch. Never use live accounts.
   await role("demo-admin");
   await portal.getByRole("button", { name: "Reset synthetic workspace", exact: true }).click();

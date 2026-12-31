@@ -1,5 +1,7 @@
 # Personal-laptop launch — no coding agent required
 
+Optional club shop (default off): [seller/buyer flow and personal-laptop release checklist](CLUB_SHOP.md). Product photos and the outside-customer directory require the reviewed `202612310001_club_shop.sql` migration plus all three functions/app update. Keep it off until terms, retention, storage/mail and private acceptance are verified. No gateway or new cloud project is required.
+
 Latest management/onboarding source: [MANAGEMENT_FEATURES.md](MANAGEMENT_FEATURES.md). Update backend and app before enabling app redirection; optional JSON additions require no new SQL migration or owner bootstrap. Hosted acceptance remains pending (OpenSpec section 30).
 
 For an existing deployment, begin with [START_HERE.md](START_HERE.md) and [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md). On 12 November both public website/app URLs showed live-mode sign-in screens and the website's public content request returned HTTP 200. Private operations, migrations, email/jobs and backups still require owner confirmation. The initial setup steps below apply only where still outstanding; do not recreate projects or owners because you changed laptops.

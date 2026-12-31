@@ -144,6 +144,22 @@ try {
   await page.goto(`${address}/about`);
   await expect(page.locator("main")).not.toContainText("€190");
   await expect(page.locator("main")).not.toContainText("€100");
+  await page.goto(`${address}/shop`);
+  await expect(page.getByRole("heading", { name: "Page unavailable", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Shop", exact: true })).toHaveCount(0);
+  data.features.shop = true;
+  data.shop = { seller: { sellerName: "Public test seller", email: "seller@example.invalid", phone: "+353123456", address: "Collection hall", collection: "Collect at club", terms: "Staff acceptance required", returns: "Contact seller about cancellation", revision: 1 }, products: [{ id: "shirt", name: "Public test shirt", description: "Training apparel", category: "apparel", material: "Cotton", allowName: true, allowNumber: true, printingPrice: 300, imageIds: [], variants: [{ id: "medium", label: "Medium blue", size: "M", colour: "Blue", price: 2500, available: 2 }] }] };
+  await page.clock.runFor(61000);
+  await expect(page.getByRole("heading", { name: "Club shop", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Club shop catalogue", exact: true })).toContainText("€25.00");
+  await expect(page.getByRole("link", { name: "Sign in or create an account to request this item", exact: true })).toHaveAttribute("href", /^\/#club=.*&view=shop$/);
+  data.shop.products[0].variants[0].price = 2000;
+  await page.clock.runFor(61000);
+  await expect(page.getByRole("region", { name: "Club shop catalogue", exact: true })).toContainText("€20.00");
+  data.features.shop = false; delete data.shop;
+  await page.clock.runFor(61000);
+  await expect(page.getByRole("region", { name: "Club shop catalogue", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Shop", exact: true })).toHaveCount(0);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: public timetable/closure refresh, exact/empty prices, outage handling, live feed links and published policies (fake origin only).",

@@ -6,6 +6,7 @@ import { usePublishedClubStatus } from "@tti/ui";
 import { EventArchivePage, NewsArchivePage, NewsPage } from "./Newsroom";
 import { CalendarPage } from "./CalendarPage";
 import { EventPage } from "./EventPage";
+import { ShopPage } from "./ShopPage";
 import "@tti/ui/tailwind.css";
 import "./styles.css";
 
@@ -24,6 +25,7 @@ function Route() {
   if (path === "/calendar") return <CalendarPage />;
   if (path === "/about") return <AboutPage />;
   if (path === "/policies") return <PoliciesPage />;
+  if (path === "/shop") return <ShopPage />;
   return <App />;
 }
 

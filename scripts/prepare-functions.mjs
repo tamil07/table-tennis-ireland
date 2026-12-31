@@ -3,6 +3,8 @@ const target = "supabase/functions/_shared/domain";
 mkdirSync(target, { recursive: true });
 for (const file of [
   "operations.ts",
+  "club-shop.ts",
+  "shop-media.ts",
   "session-booking.ts",
   "holidays.ts",
   "timetable.ts",

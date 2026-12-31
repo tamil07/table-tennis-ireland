@@ -4,6 +4,8 @@ Leeside Table Tennis needs one accessible place to run membership, club activity
 
 ## What Changes
 
+- Add an optional default-off club-operated shop, independently scoped from membership: verified adult member/nonmember orders, apparel/equipment photos and variants/materials, optional personalisation, current editable prices, staff stock acceptance, manually recorded payments/refunds and private order history. No payment gateway or member-to-member selling. Follow specs/club-shop and tasks 35 with SDD/TDD and local self-testing before owner acceptance.
+
 - Complete the six approved management/onboarding refinements (4 December): one application entry, public practice discovery, safe readiness-gated member-app links, focused membership editors, audited feature switches, and verified-email-bound management invitations/private alternate contacts. Existing booking/payment/privacy rules stay authoritative. See tasks section 30 and docs/MANAGEMENT_FEATURES.md; hosted acceptance is separate.
 
 - Opening-hours booking decision, 4 December 2026: derive dated practice slots from the editable opening timetable and holiday/club closures, with an audited club-wide enable/pause control for access managers. Pause blocks new reservations/offers while preserving existing-booking management. Both clients and the authoritative server share the setting; public status exposes no private records. See `specs/table-practice-booking`, tasks section 28 and `docs/TABLE_BOOKING_SETUP.md` for deployment/acceptance boundaries.
@@ -51,6 +53,7 @@ Leeside Table Tennis needs one accessible place to run membership, club activity
 
 ### New Capabilities
 
+- `club-shop`: Optional club-operated apparel/equipment catalogue, verified adult customer orders, private product photos, stock reservations, manual payment/refund records and private order history; default-off and no payment gateway.
 - `identity-and-access`: Shared app web/mobile accounts, authentication, club-scoped roles, multi-club participation and guardian relationships; independent websites link into app sign-in.
 - `club-content`: App club profiles, verified external website links, published news/events and optional public feeds for independently hosted websites.
 - `membership-management`: QR/join-code registration, pending and trial applicants, member records, membership periods, manual status/payment marking, and renewal lifecycle.

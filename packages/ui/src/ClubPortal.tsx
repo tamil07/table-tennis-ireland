@@ -35,6 +35,7 @@ import { BookingBoard } from "./booking/BookingBoard";
 import { RescheduleBookingForm } from "./booking/RescheduleBookingForm";
 import { AskProvider, useAsk } from "./AskDialog";
 import { ContactPreferences } from "./ContactPreferences";
+import { ClubShop } from "./ClubShop";
 import { usePublishedClubStatus } from "./ClubPublished";
 import {
   liveMode,
@@ -44,6 +45,7 @@ import {
   resetClub,
   sendClub,
   exportPerson,
+  uploadShopPhoto,
 } from "./club-client";
 
 type NameSource = {
@@ -574,6 +576,21 @@ function ClubPortalContent({
   }
   const can = (permission: Permission) =>
     Boolean(state && actor && may(state, actor, permission));
+  async function uploadProductPhoto(file: File, id: string) {
+    if (!actor || !state || busy) return false;
+    const requestContext = context.current;
+    setBusy(true);
+    try {
+      const result = await uploadShopPhoto(club, actor, file, state.version, id);
+      if (context.current !== requestContext) return false;
+      setState(result.state);
+      setMessage(liveMode ? "Product photo saved." : "Synthetic product photo saved in this browser only.");
+      return true;
+    } catch (e) {
+      if (context.current === requestContext) setMessage(e instanceof Error ? e.message : "Unable to upload photo.");
+      return false;
+    } finally { if (context.current === requestContext) setBusy(false); }
+  }
   const title = (id: string) =>
     state?.people.find((p) => p.id === id)?.name ?? "Reserved player";
   const family =
@@ -660,7 +677,7 @@ function ClubPortalContent({
   // Grouped by how often people use each area. Each item is shown only to the roles that use it.
   const isStaff =
     can("access") || can("content") || can("membership") || can("booking") ||
-    can("events") || can("communications") || can("privacy");
+    can("events") || can("communications") || can("privacy") || can("shop");
   const navGroups: [string, [string, string, boolean][]][] = [
     ["Start", [["overview", "Overview", true], ["communications", "Messages", true]]],
     ["Play", [
@@ -671,6 +688,7 @@ function ClubPortalContent({
     ]],
     ["People", [
       ["people", "People & memberships", can("membership")],
+      ["shop", state && featureEnabled(state, "shop") ? "Club shop" : "Orders", Boolean(state && (featureEnabled(state, "shop") || can("shop") || state.shop?.orders.some(o => o.buyer === actor)))],
     ]],
     ["Competition", [
       ["matches", "Matches", true],
@@ -801,9 +819,9 @@ function ClubPortalContent({
             {clubs.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name} ·{" "}
-                {state?.club === c.id
+                {state?.club === c.id && state.people.some(p => p.id === actor)
                   ? membershipAt(state, actor, localDay(now))
-                  : (c.status ?? "none")}
+                  : (c.status === "shop_customer" ? "Shop customer" : c.status ?? "none")}
               </option>
             ))}
           </select>
@@ -895,6 +913,7 @@ function ClubPortalContent({
               coaching: "Track player development and coaching work.",
               communications: "Prepare notices and member updates.",
               management: "Manage access, content and club settings.",
+              shop: "Club products, order requests and manual payment records.",
             } as Record<string, string>)[tab]}</p>
           </header>
           {tab === "management" && (
@@ -921,7 +940,8 @@ function ClubPortalContent({
                 </select>
               </label>
             )}
-          {needsApplication && tab !== "overview" && <p className="ops-notice">Apply once before using player services. <button onClick={() => setTab("overview")}>Open club application</button></p>}
+          {needsApplication && tab !== "overview" && tab !== "shop" && <p className="ops-notice">Apply once before using player services. <button onClick={() => setTab("overview")}>Open club application</button></p>}
+          {tab === "shop" && actor && <ClubShop key={`${club}:${actor}`} state={state} actor={actor} seller={can("shop")} enabled={featureEnabled(state, "shop")} busy={busy} upload={uploadProductPhoto} act={(type, data, expectedVersion = state.version) => act(type, data, { id: crypto.randomUUID(), type, data, expectedVersion })} />}
           {needsApplication && tab === "overview" && !featureEnabled(state, "applications") && <p role="status">Club applications are temporarily paused. Contact management; existing memberships are unchanged.</p>}
           {tab === "overview" && (state.claims ?? []).some((c) => c.status === "pending" && c.expires > now) && (() => {
             const claim = (state.claims ?? []).find((c) => c.status === "pending" && c.expires > now)!;
@@ -3404,7 +3424,7 @@ function ClubPortalContent({
                 <p>Changes apply to both clients after refresh and retain stored data. Google visibility does not configure the provider.</p>
                 {clubFeatures.map((feature) => <label key={feature} className="flex gap-2 my-3">
                   <input type="checkbox" checked={featureEnabled(state, feature)} disabled={busy} onChange={(e) => void act("feature_settings", { feature, enabled: e.target.checked })} />
-                  {({ news: "News", calendar: "Public calendar", eventArchive: "Event archive", sessions: "Member sessions & hall", applications: "Membership applications", google: "Google sign-in button" })[feature]}
+                  {({ news: "News", calendar: "Public calendar", eventArchive: "Event archive", sessions: "Member sessions & hall", applications: "Membership applications", google: "Google sign-in button", shop: "Club shop" })[feature]}
                 </label>)}
                 {form("Member app links", "member_app_settings", [
                   { key: "url", label: "Member app HTTPS address", value: state.settings.memberAppUrl ?? "https://ttclubs-app.ttclubsie.workers.dev" },
@@ -3456,6 +3476,7 @@ function ClubPortalContent({
                 )}
                 {can("membership") && (
                   <article className="ops-management-card--policies min-w-0 rounded-[14px] border border-ops-line bg-white p-5.5 shadow-[0_6px_20px_rgba(20,45,37,0.05)]">
+                    <p>New waiting-list offers last 60 minutes. Existing issued deadlines remain unchanged.</p>
                     {form(
                       "Trial and notification policy",
                       "operations_settings",
@@ -3476,12 +3497,6 @@ function ClubPortalContent({
                           multiple: true,
                           optional: true,
                           value: state.settings.reminders.map(String),
-                        },
-                        {
-                          key: "holdMinutes",
-                          label: "Booking hold minutes",
-                          type: "number",
-                          value: state.settings.holdMinutes,
                         },
                         {
                           key: "cancelHours",

@@ -1,6 +1,7 @@
+import { shopTransition, privateShop, validateShop, shopAudit, orderBalance, type Shop, type ShopMedia, type ShopEvent } from "./club-shop.ts";
 // Shared application rules: used by the browser's synthetic adapter and the server.
 // Only the server supplies the authenticated principal and commits authoritative state.
-import { bookingUpdate, occupiesPlace } from "./session-booking.ts";
+import { bookingUpdate, occupiesPlace, OFFER_MINUTES } from "./session-booking.ts";
 import { IE_PUBLIC_HOLIDAYS } from "./holidays.ts";
 import {
   addDays,
@@ -31,9 +32,10 @@ export const permissions = [
   "content",
   "communications",
   "privacy",
+  "shop",
 ] as const;
 export type Permission = (typeof permissions)[number];
-export const clubFeatures = ["news", "calendar", "eventArchive", "sessions", "applications", "google"] as const;
+export const clubFeatures = ["news", "calendar", "eventArchive", "sessions", "applications", "google", "shop"] as const;
 export type ClubFeature = (typeof clubFeatures)[number];
 export type AlternateContact = { id: string; label: string; kind: "email" | "mobile"; value: string };
 export type ManagementInvitation = {
@@ -41,7 +43,7 @@ export type ManagementInvitation = {
   created: number; expires: number; status: "pending" | "accepted" | "revoked"; acceptedBy?: string;
 };
 export function featureEnabled(s: ClubState, feature: ClubFeature) {
-  return s.settings.features?.[feature] !== false;
+  return feature === "shop" ? s.settings.features?.shop === true : s.settings.features?.[feature] !== false;
 }
 export function memberAppAddress(s: ClubState): string | null {
   if (s.settings.memberAppReady !== true || !s.settings.memberAppUrl) return null;
@@ -323,6 +325,7 @@ export interface ClubState {
     linkedEvent: string;
   }[];
   website?: string;
+  shop?: Shop;
 }
 export type Principal = {
   id: string;
@@ -331,6 +334,7 @@ export type Principal = {
   emailVerified?: boolean;
   name?: string;
   system?: boolean;
+  shopUpload?: ShopMedia; // server-created only after validating uploaded bytes
 };
 export type ClubCommand = {
   id: string;
@@ -380,7 +384,7 @@ export function emptyClub(
     pages: [],
     settings: {
       trialMonths: 1,
-      holdMinutes: 30,
+      holdMinutes: OFFER_MINUTES,
       cancelHours: 2,
       reminders: [],
       privacy: "",
@@ -409,6 +413,7 @@ export function upgradeClubState(value: unknown): ClubState {
     requireValue(Array.isArray(state[field]), `Saved club data has invalid ${field}. No records have been reset; check the backend/data version.`);
   requireValue(record(state.grants) && record(state.settings) && Array.isArray(state.settings.reminders),
     "Saved club settings or permissions are incomplete. No records have been reset.");
+  if (state.shop !== undefined) validateShop(state.shop);
   requireValue(state.invitations === undefined || Array.isArray(state.invitations), "Saved invitations are invalid. No invitations have been reset.");
   for (const invitation of state.invitations ?? [])
     requireValue(record(invitation) && typeof invitation.id === "string" && typeof invitation.email === "string" && typeof invitation.issuer === "string" && Array.isArray(invitation.permissions) && invitation.permissions.every((p) => permissions.includes(p)) && Number.isFinite(invitation.created) && Number.isFinite(invitation.expires) && ["pending", "accepted", "revoked"].includes(invitation.status), "Saved management invitation has an unsupported format. No data has been reset.");
@@ -754,6 +759,19 @@ function notify(
   for (const to of recipients(s, player))
     notice(s, to, kind, subject, entity, now, `${key}:${to}`);
 }
+function shopEffects(s: ClubState, events: ShopEvent[], now: number, key: string) {
+  for (const [index, e] of events.entries()) {
+    if (e.buyer) notice(s, e.buyer, "shop_order", e.subject, e.order, now, `${key}:shop:${index}:${e.buyer}`);
+    if (e.staff) {
+      for (const p of s.people.filter(p => may(s, p.id, "shop"))) notice(s, p.id, "shop_staff", e.subject, e.order, now, `${key}:shop:${index}:${p.id}`, "shop");
+      if (!s.work.some(w => w.id === `shop:${e.order}`)) s.work.push({ id: `shop:${e.order}`, title: "Shop order needs review", player: "", state: "open", assignee: "", comments: [], permission: "shop" });
+    }
+  }
+  for (const work of s.work.filter(w => w.id.startsWith("shop:"))) {
+    const order = s.shop?.orders.find(o => `shop:${o.id}` === work.id);
+    if (order) work.state = order.cancelRequested || ["requested", "accepted", "ready"].includes(order.status) || (["cancelled", "declined", "expired"].includes(order.status) && orderBalance(order).paid > 0) ? "open" : "resolved";
+  }
+}
 function staffNotice(
   s: ClubState,
   permission: Permission,
@@ -1030,6 +1048,8 @@ export function coachingSummary(
   };
 }
 export function notificationEligible(s: ClubState, n: Notice, now: number) {
+  if (n.kind === "shop_order") return Boolean(s.shop?.orders.some(o => o.id === n.entity && o.buyer === n.to && o.buyerEmail));
+
   if (n.kind === "management_invitation") {
     const invitation = s.invitations?.find((i) => i.id === n.entity);
     return Boolean(invitation && n.to === `invite:${invitation.id}` && invitationAvailable(s, invitation, now));
@@ -1128,6 +1148,12 @@ export function notificationEligible(s: ClubState, n: Notice, now: number) {
 export function notificationText(s: ClubState, n: Notice, appUrl: string) {
   const link = new URL(memberAppAddress(s) ?? appUrl);
   link.hash = "club-portal";
+  if (n.kind.startsWith("shop_")) {
+    const o = s.shop?.orders.find(o => o.id === n.entity); requireValue(o, "Order unavailable.");
+    link.hash = new URLSearchParams({ club: s.club, view: "shop" }).toString();
+    if (n.kind === "shop_staff") return `${s.name}\n\n${n.subject}\n\nReview through your protected shop workspace: ${link}`;
+    return `${o.seller.sellerName}\n\n${n.subject}\n\nOrder ${o.number}: ${o.status}\n${o.lines.map(l => `${l.quantity} × ${l.productName} / ${l.variantName}${l.printedName ? ` / name: ${l.printedName}` : ""}${l.printedNumber ? ` / number: ${l.printedNumber}` : ""} / EUR ${((l.unitPrice + l.printingPrice) / 100).toFixed(2)} each`).join("\n")}\nTotal EUR ${(o.total / 100).toFixed(2)}\nPayment recorded EUR ${(orderBalance(o).paid / 100).toFixed(2)}\n\n${o.status === "requested" ? "Request received only: stock, contract acceptance and payment are not yet confirmed." : o.seller.collection}${o.deadline > 0 ? `\nPayment arrangements: ${o.seller.paymentInstructions}` : ""}\n\nAccepted terms snapshot:\n${o.seller.terms}\n${o.seller.returns}\nSeller contact: ${o.seller.email} / ${o.seller.phone} / ${o.seller.address}\n\nYour private order: ${link}\nThe portal does not collect or refund money.`;
+  }
   if (n.kind === "management_invitation") {
     const invitation = s.invitations?.find((i) => i.id === n.entity);
     requireValue(invitation, "Invitation unavailable.");
@@ -1420,7 +1446,9 @@ export function tableBookingsAvailable(s: ClubState, session: ClubSession) {
 }
 
 function bookingPolicy(s: ClubState, session: ClubSession) {
-  return { ...s.settings, tableBookingsEnabled: tableBookingsAvailable(s, session) };
+  // The board-approved waiting offer is one hour. Retain legacy saved policy and
+  // already issued deadlines unchanged; only newly issued offers use this rule.
+  return { ...s.settings, holdMinutes: OFFER_MINUTES, tableBookingsEnabled: tableBookingsAvailable(s, session) };
 }
 
 /** Holiday status for a date: the club decision if there is one; otherwise closed on any Irish public holiday. */
@@ -1441,6 +1469,7 @@ function requireBookingOpen(s: ClubState, session: ClubSession) {
 function runJobs(s: ClubState, now: number) {
   const today = localDay(now);
   reconcileTimetable(s, now, "scheduler");
+  if (s.shop) { const result = shopTransition(s.shop, { id: "scheduler", email: "", verified: true, system: true }, { id: `shop-expire-${now}`, type: "shop_expire", data: {} }, now, { club: s.club, enabled: featureEnabled(s, "shop"), seller: false, junior: false }); s.shop = result.shop; shopEffects(s, result.events, now, `shop-expire-${now}`); }
   const expiring = s.board.requests.filter(
     (r) => r.status === "offered" && r.holdUntil <= now,
   );
@@ -1636,7 +1665,7 @@ export function applyClubCommand(
       "Select yourself or an actively linked child.",
     );
   const auditBefore = structuredClone(s);
-  if (!["join", "subscribe", "jobs", "accept_invitation", "claim_record"].includes(command.type))
+  if (!command.type.startsWith("shop_") && !["join", "subscribe", "jobs", "accept_invitation", "claim_record"].includes(command.type))
     person(s, actor.id);
   switch (command.type) {
     case "feature_settings": {
@@ -3493,7 +3522,6 @@ export function applyClubCommand(
       );
       s.settings.reminders = [...new Set(d.reminders as number[])];
       if (may(s, actor.id, "booking")) {
-        s.settings.holdMinutes = number(d, "holdMinutes", 1, 1440);
         s.settings.cancelHours = number(d, "cancelHours", 0, 168);
       }
       if (may(s, actor.id, "attendance"))
@@ -3574,7 +3602,9 @@ export function applyClubCommand(
       break;
     }
     default:
-      throw new Error("Unknown club operation.");
+      if (!command.type.startsWith("shop_")) throw new Error("Unknown club operation.");
+      { const result = shopTransition(s.shop, actor, command, now, { club: s.club, enabled: featureEnabled(s, "shop"), seller: may(s, actor.id, "shop"), junior: s.people.some(p => p.id === actor.id && p.junior), upload: actor.shopUpload }); s.shop = result.shop; shopEffects(s, result.events, now, id); }
+
   }
   const changes: Record<string, unknown> = {};
   for (const key of Object.keys(s) as (keyof ClubState)[])
@@ -3584,6 +3614,7 @@ export function applyClubCommand(
     ) {
       const before = auditBefore[key],
         after = s[key];
+      if (key === "shop" && s.shop) { changes.shop = shopAudit(auditBefore.shop, s.shop); continue; }
       if (key === "board") {
         const changed = [
           ...new Set(
@@ -3841,9 +3872,7 @@ export function clubView(state: ClubState, actor: string, actorEmail = ""): Club
   s.reflections = s.reflections.filter((r) => coach || family(r.player));
   s.notes = coach ? s.notes : [];
   s.assessments = s.assessments.filter((a) => coach || family(a.player));
-  s.notices = s.notices.filter(
-    (n) => n.to === actor || may(s, actor, "communications"),
-  );
+  s.notices = s.notices.filter(n => n.to === actor || (n.kind.startsWith("shop_") ? may(s, actor, "shop") && n.category === "shop" : may(s, actor, "communications")));
   s.work = s.work.filter((w) => may(s, actor, w.permission ?? "membership"));
   s.audit = s.audit
     .filter(
@@ -3890,6 +3919,7 @@ export function clubView(state: ClubState, actor: string, actorEmail = ""): Club
           ([key]) =>
             ![
               "challenges",
+              ...(!may(s, actor, "shop") ? ["shop"] : []),
               ...(!may(s, actor, "access") ? ["invitations"] : []),
               ...(!coach ? ["notes", "reflections", "assessments"] : []),
               ...(!membership ? ["people", "memberships", "payments"] : []),
@@ -3908,6 +3938,7 @@ export function clubView(state: ClubState, actor: string, actorEmail = ""): Club
         ),
       ),
     }));
+  s.audit = s.audit.filter(a => !a.action.startsWith("shop_") || a.actor === actor || may(s, actor, "shop"));
   s.audit = s.audit.map((a) => {
     const delta = a.changes.work as
       | { before?: Work[]; after?: Work[] }
@@ -3949,6 +3980,7 @@ export function clubView(state: ClubState, actor: string, actorEmail = ""): Club
       .map((e) => ({ ...e, teams: [], delegates: [] }));
     s.assessments = s.assessments.filter((a) => family(a.player));
   }
+  s.shop = privateShop(s.shop, actor, may(s, actor, "shop"), featureEnabled(s, "shop"), Date.now());
   return s;
 }
 

@@ -1,8 +1,10 @@
 # Resume on an old or new laptop
 
+Optional club shop (default off): [seller/buyer flow and personal-laptop release checklist](CLUB_SHOP.md). Product photos and the outside-customer directory require the reviewed `202612310001_club_shop.sql` migration plus all three functions/app update. Keep it off until terms, retention, storage/mail and private acceptance are verified. No gateway or new cloud project is required.
+
 Current public-data cleanup: [timetable, subscriptions, prices and policies](PUBLIC_TIMETABLE_MEMBERSHIP_AND_POLICIES.md). Source/local tests are supplied; owner backend/app release and actual acceptance remain OpenSpec 34.8. Existing contacts and imported news/events are retained.
 
-Before a real-member release, review the [current hard-coded-value/launch findings](HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md), OpenSpec 33. Current source has known policy/default/presentation mismatches and date-dependent failing CI. Older deployment commands and green release evidence do not imply those new findings have been corrected.
+Before a real-member release, review the [current hard-coded-value/launch findings](HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md), OpenSpec 33. The public-data cleanup corrects the documented policy/public timetable/catalogue/year and fixture issues; the approved waiting-offer fix is tracked with the current source release. Audit findings remain open only where the task ledger says so. Older deployment commands and green release evidence do not imply those new findings have been corrected.
 
 Production review: [production checklist](PRODUCTION_READINESS.md). For club management: [domain/email access and cutover request](DOMAIN_CUTOVER_CHECKLIST.md). Domain preference/forwarding and actual account changes remain pending approval and execution.
 

@@ -12,3 +12,7 @@ export * from './presentation';
 export * from './club-defaults';
 
 export { holidayYears, currentDublinYear } from "./holidays";
+
+export * from "./club-shop";
+
+export * from "./shop-media";

@@ -167,3 +167,29 @@ export async function exportPerson(
     );
   return data.export;
 }
+
+const previewShopPhotos = new Map<string, string>();
+export async function uploadShopPhoto(club: string, actor: string, file: File, version: number, request: string): Promise<{ state: ClubState; media: string }> {
+  const { prepareShopPhoto } = await import("./shop-photo-client");
+  const photo = await prepareShopPhoto(file);
+  if (liveMode) {
+    if (!authClient) throw new Error("Sign in first.");
+    const form = new FormData(); form.set("club", club); form.set("request", request); form.set("version", String(version)); form.set("photo", photo.blob, "product.jpg");
+    const { data, error } = await authClient.functions.invoke("club-api", { body: form });
+    if (error || data?.error) { let message = data?.error ?? "Upload outcome is unknown. Refresh and retry the same file."; try { const body = await error?.context?.json(); message = body?.error ?? message; } catch { /* Preserve safe message. */ } throw new Error(message); }
+    return { state: upgradeClubState(data.state), media: data.media };
+  }
+  const before = localState();
+  const state = applyClubCommand(before, { id: actor, email: `${actor}@example.invalid`, verified: true, emailVerified: true, shopUpload: { id: request, path: `${club}/${request}.jpg`, width: photo.width, height: photo.height, bytes: photo.blob.size, created: Date.now() } }, { id: request, type: "shop_image", data: {}, expectedVersion: version });
+  memory = state; try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* Memory-only synthetic mode. */ } const previous = previewShopPhotos.get(request); if (previous) URL.revokeObjectURL(previous); previewShopPhotos.set(request, URL.createObjectURL(photo.blob)); window.dispatchEvent(new Event("tti-local-change"));
+  return { state: clubView(state, actor), media: request };
+}
+export function publicShopPhotoUrl(club: string, image: string) { const url = new URL(`${env.VITE_SUPABASE_URL}/functions/v1/club-public`); url.search = new URLSearchParams({ club, image }).toString(); return url.href; }
+export async function shopPhoto(club: string, image: string, staff: boolean): Promise<{ url: string; revoke: boolean }> {
+  if (!liveMode) return { url: previewShopPhotos.get(image) ?? "", revoke: false };
+  if (!staff) return { url: publicShopPhotoUrl(club, image), revoke: false };
+  if (!authClient) throw new Error("Sign in first.");
+  const { data, error } = await authClient.functions.invoke("club-api", { body: { club, shopImage: image } });
+  if (error || !(data instanceof Blob)) throw new Error("Photo preview unavailable.");
+  return { url: URL.createObjectURL(data), revoke: true };
+}

@@ -40,3 +40,5 @@ export function Button({ className = "", ...props }: ButtonHTMLAttributes<HTMLBu
 
 export { publicDay, publicOccurrences, publicWeeklyRows, formatPublicPrice, calendarSubscriptionUrl, parsePublicClub } from "./public-club-data";
 export type { PublicClubData, PublicSession } from "./public-club-data";
+
+export { ClubShop, ShopCatalogueView } from "./ClubShop";

@@ -78,9 +78,10 @@ async function deliver(club: string, notice: Notice) {
   // Invitation outreach is the sole unregistered-address exception: eligibility
   // above rechecks expiry, revocation and issuer access. It carries no member data.
   const invitation = n.kind === "management_invitation" ? current.invitations?.find((i) => i.id === n.entity) : undefined;
-  const recipient = invitation ?? current.people.find((p) => p.id === n.to)!;
+  const shopBuyer = n.kind === "shop_order" ? current.shop?.orders.find(o => o.id === n.entity && o.buyer === n.to) : undefined;
+  const recipient = invitation ?? (shopBuyer ? { id: shopBuyer.buyer, email: shopBuyer.buyerEmail } : current.people.find((p) => p.id === n.to)!);
   if (!invitation) {
-    const person = current.people.find((p) => p.id === n.to)!;
+    const person = recipient;
     const { data: identity, error: identityError } = await service().auth.admin.getUserById(person.id);
     if (identityError || !identity.user?.email_confirmed_at || identity.user.email !== person.email) {
       await mutate(club, (s) => { s.notices.find((x) => x.id === n.id)!.email = "suppressed"; });

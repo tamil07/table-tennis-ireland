@@ -1,3 +1,5 @@
+import { uploadShopPhoto, protectedShopPhoto } from "../_shared/shop-photos.ts";
+import { limitedBody } from "../_shared/domain/shop-media.ts";
 import {
   service,
   load,
@@ -31,9 +33,6 @@ export const server = Deno.serve(
       const origin = request.headers.get("origin");
       if (origin && !allowedOrigins().includes(origin))
         throw new Error("Origin is not configured.");
-      const raw = await request.text();
-      if (raw.length > 100000) throw new Error("Request is too large.");
-      const input = JSON.parse(raw);
       const token = request.headers
         .get("authorization")
         ?.replace(/^Bearer\s+/i, "");
@@ -51,6 +50,9 @@ export const server = Deno.serve(
         verified: true,
         emailVerified: Boolean(data.user.email_confirmed_at),
       };
+      if (request.headers.get("content-type")?.startsWith("multipart/form-data")) return Response.json(await uploadShopPhoto(request, actor), { headers: responseHeaders });
+      const raw = await limitedBody(request, 100000);
+      const input = JSON.parse(new TextDecoder().decode(raw));
       if (input.list === true) {
         const { data: memberships, error: directoryError } = await service()
           .from("club_runtime_members")
@@ -70,7 +72,7 @@ export const server = Deno.serve(
             clubs: (rows ?? []).map((row) => ({
               id: row.club_id,
               name: row.state.name,
-              status: membershipAt(row.state, actor.id, localDay(Date.now())),
+              status: row.state.shop?.orders?.some((o: { buyer: string }) => o.buyer === actor.id) && !row.state.people.some((p: { id: string }) => p.id === actor.id) ? "shop_customer" : membershipAt(row.state, actor.id, localDay(Date.now())),
             })),
           },
           { headers: responseHeaders },
@@ -78,6 +80,7 @@ export const server = Deno.serve(
       }
       if (typeof input.club !== "string" || !/^[a-f0-9-]{36}$/.test(input.club))
         throw new Error("Invalid club identifier.");
+      if (typeof input.shopImage === "string") return new Response(await protectedShopPhoto(input.club, input.shopImage, actor), { headers: { ...responseHeaders, "content-type": "image/jpeg", "x-content-type-options": "nosniff", "cache-control": "no-store" } });
       if (typeof input.exportSubject === "string") {
         const before = await load(input.club);
         const exported = personalExport(before, actor.id, input.exportSubject);

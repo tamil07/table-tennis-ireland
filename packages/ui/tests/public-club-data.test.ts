@@ -8,6 +8,10 @@ import {
   publicWeeklyRows,
   type PublicClubData,
 } from "../src/public-club-data";
+it("rejects malformed shop variants before rendering the public catalogue", () => {
+  expect(parsePublicClub({ ...fixture(), shop: { seller: null, products: [] } }).shop?.products).toEqual([]);
+  expect(() => parsePublicClub({ ...fixture(), shop: { seller: null, products: [{ name: "Shirt", variants: undefined }] } })).toThrow();
+});
 const now = Date.parse("2027-01-01T18:30:00Z");
 const fixture = (): PublicClubData => ({
   name: "Audit club",

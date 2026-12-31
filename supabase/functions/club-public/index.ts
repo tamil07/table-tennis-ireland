@@ -1,3 +1,4 @@
+import { publicShop } from "../_shared/domain/club-shop.ts";
 import { load, service } from "../_shared/runtime.ts";
 import { atomFeed } from "../_shared/domain/atom-feed.ts";
 import { buildFeed } from "./calendar-feed.ts";
@@ -47,7 +48,16 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
     if (!/^[a-f0-9-]{36}$/.test(club)) throw new Error("Invalid club");
     const state = withTimetableSessions(await load(club));
     const features = Object.fromEntries(clubFeatures.map((feature) => [feature, featureEnabled(state, feature)]));
+    const photoId = url.searchParams.get("image");
+    if (photoId) {
+      const media = state.shop?.media.find(m => m.id === photoId);
+      if (!featureEnabled(state, "shop") || !media || !/^[a-f0-9-]{36}$/.test(photoId) || media.path !== `${club}/${photoId}.jpg` || !state.shop?.products.some(p => p.published && p.imageIds.includes(photoId))) return new Response("Not available.", { status: 404, headers: { ...headers, "cache-control": "no-store" } });
+      const { data, error } = await service().storage.from("club-shop-media").download(media.path);
+      if (error || !data || data.size > 512000) return new Response("Not available.", { status: 404, headers: { ...headers, "cache-control": "no-store" } });
+      return new Response(data, { headers: { ...headers, "content-type": "image/jpeg", "x-content-type-options": "nosniff", "cache-control": "no-store" } });
+    }
     const format = url.searchParams.get("format");
+    if (format === "shop") { if (!featureEnabled(state, "shop")) return Response.json({ error: "Not available." }, { status: 404, headers: { ...headers, "cache-control": "no-store" } }); return Response.json(publicShop(state.shop, true, Date.now()), { headers: { ...headers, "cache-control": "no-store" } }); }
     if ((format === "ics" && !features.calendar) || (["rss", "atom"].includes(format ?? "") && !features.news))
       return Response.json({ error: "This club feature is temporarily unavailable." }, { status: 404, headers: { ...headers, "cache-control": "no-store" } });
     const base =
@@ -152,6 +162,7 @@ export const server = Deno.serve({ port: Number(Deno.env.get('TTI_FUNCTION_PORT'
     return Response.json(
       {
         name: state.name,
+        shop: featureEnabled(state, "shop") ? publicShop(state.shop, true, Date.now()) : undefined,
         appUrl: memberAppAddress(state) ?? base,
         features,
         memberAppUrl: memberAppAddress(state),

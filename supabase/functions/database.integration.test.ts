@@ -49,6 +49,8 @@ Deno.test(
                 "demo-player",
                 "demo-opponent",
                 "outsider",
+                "shop-buyer",
+                "shop-buyer-two",
               ].includes(actor ?? "")
             )
               return Response.json(
@@ -420,6 +422,36 @@ Deno.test(
         const after = await stored();
         assert(after.state.settings.features.applications === false && after.state.people.find((p: { id: string }) => p.id === "outsider").primaryContact === "other", "Optional JSON fields were lost in SQL commit");
         assert(JSON.stringify(after.state.board.requests) === JSON.stringify(before.state.board.requests), "Management workflow changed booking inventory");
+      });
+      await t.step("shop stock CAS, outside-customer directory and price snapshots use real SQL", async () => {
+        const command = async (type: string, data: Record<string, unknown>, id = crypto.randomUUID()): Promise<ClubCommand> => ({ id, type, data, expectedVersion: Number((await stored()).revision) });
+        const save = async (type: string, data: Record<string, unknown>, actor = "demo-admin") => { const r = await call(actor, await command(type, data)); assert(r.status === 200, `${type}: ${JSON.stringify(r.body)}`); return r.body.state; };
+        await save("feature_settings", { feature: "shop", enabled: true });
+        await save("shop_settings", { sellerName: "SQL Club", email: "seller@example.invalid", phone: "+353123456", address: "SQL hall", collection: "Collect at hall", terms: "Staff acceptance required", returns: "Contact seller about cancellation", paymentInstructions: "Arrange externally", reservationHours: 72 });
+        await save("shop_product", { product: "ball", name: "Ball box", description: "Training equipment", category: "equipment", material: "", printingPrice: 0, imageIds: [] });
+        await save("shop_variant", { product: "ball", variant: "white", label: "White box", price: 1800, stock: 1, active: true });
+        await save("shop_publish", { product: "ball", published: true });
+        const input = { name: "Outside customer", adult: true, consent: true, termsRevision: (await stored()).state.shop.settings.revision, lines: [{ product: "ball", variant: "white", quantity: 1, expectedPrice: 1800, expectedPrintingPrice: 0 }] };
+        const request = await command("shop_request", input);
+        assert((await call("shop-buyer", request, origins[0])).status === 200, "Outside SQL order failed");
+        const afterRequest = await stored();
+        assert((await call("shop-buyer", request, origins[1])).status === 200 && Number((await stored()).revision) === Number(afterRequest.revision), "Cross-channel order retry duplicated");
+        const directory = await sql`select user_id from public.club_runtime_members where club_id=${state.club} and user_id='shop-buyer'`;
+        assert(directory.length === 1 && !afterRequest.state.people.some((p: {id: string}) => p.id === "shop-buyer"), "Customer directory missing or wrongly grants membership");
+        await save("shop_request", input, "shop-buyer-two");
+        const beforeRace = await stored(), [one, two] = beforeRace.state.shop.orders;
+        const commands = [one, two].map((o: {id: string}) => ({ id: crypto.randomUUID(), type: "shop_accept", data: { order: o.id }, expectedVersion: Number(beforeRace.revision) }));
+        const results = await Promise.all(commands.map(c => call("demo-admin", c)));
+        assert(results.filter(r => r.status === 200).length === 1, "Real SQL accepted competing last-stock orders");
+        const afterRace = await stored();
+        assert(afterRace.state.shop.orders.filter((o: {reserved: boolean}) => o.reserved).length === 1, "Reservations exceeded stock");
+        await save("shop_variant", { product: "ball", variant: "white", label: "White box", price: 1500, stock: 1, active: true });
+        assert((await stored()).state.shop.orders.every((o: {lines: {unitPrice: number}[]}) => o.lines[0].unitPrice === 1800), "Price reduction rewrote old SQL snapshots");
+        const otherView = (await call("demo-player")).body.state;
+        assert(otherView.shop.orders.length === 0 && !JSON.stringify(otherView).includes("shop-buyer@example.invalid"), "SQL-backed view leaked buyer details");
+        await save("feature_settings", { feature: "shop", enabled: false });
+        assert((await call("shop-buyer", await command("shop_request", input))).status !== 200, "Disabled shop accepted SQL request");
+        assert((await call("shop-buyer")).body.state.shop.orders.length === 1, "Disabled shop lost buyer history");
       });
     } finally {
       await api?.shutdown();

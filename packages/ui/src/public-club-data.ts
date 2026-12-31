@@ -18,6 +18,7 @@ export type PublicSession = {
   closedReason?: string | null;
 };
 export type PublicClubData = {
+  shop?: import("@tti/domain").ShopCatalogue;
   name: string;
   appUrl: string;
   memberAppUrl?: string | null;
@@ -115,6 +116,11 @@ export function parsePublicClub(value: unknown): PublicClubData {
     )
   )
     throw new Error("Current club information has an unsupported format.");
+  if (value.shop !== undefined) {
+    const shop = value.shop;
+    const nonnegative = (n: unknown) => Number.isSafeInteger(n) && Number(n) >= 0;
+    if (!object(shop) || (shop.seller !== null && (!object(shop.seller) || !["sellerName", "email", "phone", "address", "collection", "terms", "returns"].every(k => text((shop.seller as Record<string, unknown>)[k])) || !nonnegative(shop.seller.revision))) || !list(shop.products, p => text(p.id) && text(p.name) && text(p.description) && text(p.material) && ["apparel", "equipment"].includes(String(p.category)) && typeof p.allowName === "boolean" && typeof p.allowNumber === "boolean" && nonnegative(p.printingPrice) && Array.isArray(p.imageIds) && p.imageIds.every(text) && list(p.variants, v => [v.id, v.label, v.size, v.colour].every(text) && nonnegative(v.price) && nonnegative(v.available)))) throw new Error("Current club shop has an unsupported format.");
+  }
   if (value.timetable !== undefined) {
     const t = value.timetable;
     if (

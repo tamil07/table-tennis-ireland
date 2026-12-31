@@ -1,5 +1,6 @@
 export const clubViews = [
   "overview",
+  "shop",
   "timetable",
   "booking",
   "people",

@@ -14,7 +14,7 @@ export function SiteMenu({
   markCurrent = false,
   onNavigate,
 }: {
-  features: Partial<Record<"news" | "calendar" | "eventArchive", boolean>>;
+  features: Partial<Record<"news" | "calendar" | "eventArchive" | "shop", boolean>>;
   hrefOf: (item: NavItem) => string;
   markCurrent?: boolean;
   onNavigate?: () => void;
