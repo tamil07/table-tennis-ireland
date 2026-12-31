@@ -380,6 +380,37 @@ Deno.test(
         (await call(outside, "shop_request", orderData)).status !== 200,
         "Stale current price accepted",
       );
+      await save("shop_accept", { order: other.id });
+      const correctedPayment = {
+        order: other.id,
+        date: new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Europe/Dublin",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(new Date()),
+        reference: "HTTP-bank-correction",
+        method: "bank",
+      };
+      await save("shop_payment", { ...correctedPayment, amount: 1000 });
+      await save("shop_reverse_receipt", {
+        order: other.id,
+        receipt: state.shop!.orders.find((o) => o.id === other.id)!.receipts[0]
+          .id,
+        reason: "Amount transcribed incorrectly",
+      });
+      await save("shop_payment", { ...correctedPayment, amount: 2800 });
+      assert(
+        state.shop!.orders.find((o) => o.id === other.id)!.receipts.length ===
+          3 &&
+          (
+            await call("demo-admin", "shop_payment", {
+              ...correctedPayment,
+              amount: 1,
+            })
+          ).status !== 200,
+        "Corrected-reference history or active duplicate protection failed",
+      );
       state.notices = state.notices
         .filter((n) => n.kind === "shop_order" && n.to === outside)
         .slice(0, 1);

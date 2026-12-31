@@ -933,6 +933,11 @@ export function shopTransition(
           x.receipts.some(
             (r) =>
               r.kind === (refund ? "refund" : "payment") &&
+              !x.receipts.some(
+                (correction) =>
+                  correction.kind === "reversal" &&
+                  correction.reverses === r.id,
+              ) &&
               r.method === method &&
               r.reference.toLowerCase() === reference.toLowerCase(),
           ),

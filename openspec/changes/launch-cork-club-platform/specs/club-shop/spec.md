@@ -77,6 +77,10 @@ There SHALL be no payment gateway in the first release. Only current authorised 
 - **WHEN** cancellation is requested/approved
 - **THEN** refund follow-up remains explicit and no refund is claimed completed until staff record the external refund
 
+#### Scenario: Correcting a misrecorded amount
+- **WHEN** a seller reverses an incorrectly transcribed receipt and records its corrected amount under the same external reference
+- **THEN** all original/correction/replacement entries are retained, only active receipts count, and another active use of that reference is refused
+
 ### Requirement: Seller terms, messages and data scope
 Before publication/order acceptance, the club SHALL configure its seller identity/contact, collection/fulfilment instructions, prices/charges and reviewed terms/cancellation information. Request acknowledgement SHALL be distinguished from contractual acceptance and payment receipt. Exact accepted terms/order details SHALL be retained and a durable confirmation supplied through configured email or a buyer-downloadable record. Transactional notices SHALL use the bounded existing outbox with verified current-Auth recipient checks, leases and idempotency; an outside buyer SHALL NOT be treated as an unverified arbitrary-recipient exception or automatically subscribed to marketing. Public projections SHALL exclude buyer/order/payment/personalisation data; private state/audit/export/media shall enforce current seller or owner-account scope. Retention and seller policy approval SHALL remain launch gates.
 

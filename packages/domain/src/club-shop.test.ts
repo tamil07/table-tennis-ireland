@@ -526,3 +526,26 @@ it("normalises receipt methods so casing cannot bypass duplicate transfer protec
     }),
   ).toThrow(/Duplicate/);
 });
+it("allows a corrected amount to reuse a fully reversed external reference while retaining all entries", () => {
+  let s = request(prepared());
+  const id = last(s).id;
+  s = run(s, "shop_accept", { order: id });
+  const payment = {
+    order: id,
+    date: "2027-01-04",
+    reference: "Bank-amount-correction",
+    method: "bank",
+  };
+  s = run(s, "shop_payment", { ...payment, amount: 1000 });
+  s = run(s, "shop_reverse_receipt", {
+    order: id,
+    receipt: last(s).receipts[0].id,
+    reason: "Amount was transcribed incorrectly",
+  });
+  s = run(s, "shop_payment", { ...payment, amount: 2500 });
+  expect(orderBalance(last(s)).paid).toBe(2500);
+  expect(last(s).receipts).toHaveLength(3);
+  expect(() => run(s, "shop_payment", { ...payment, amount: 1 })).toThrow(
+    /Duplicate/,
+  );
+});
