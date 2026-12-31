@@ -18,7 +18,7 @@ Exact test/build/push outcomes belong in DEPLOYMENT_STATUS.md and OpenSpec secti
 | --- | --- | --- |
 | Current backend and app release | Deploy latest functions and separate app; confirm versions and owner-only authenticated tests | Owner on permitted personal connection, using PERSONAL_LAPTOP_LAUNCH.md |
 | Database | Review previously pending booking-v2 guard and migration history; apply only outstanding reviewed migrations | Owner; no reset/new project |
-| Email/jobs | Confirm sender-domain verification, Auth SMTP, application mail, cron and actual expiry/booking/claim delivery | Owner account configuration and acceptance |
+| Email/jobs | Confirm sender-domain verification, Auth SMTP, application mail, cron and actual expiry/booking/management-invitation delivery | Owner account configuration and acceptance |
 | Record invitations | Current UI creates a claim link but the domain command does not queue an email; UI wording is corrected to avoid claiming delivery. Management shares the protected link manually for this release | Membership team; automated claim outreach remains a separate source refinement |
 | Real member/junior data | Approve privacy/safeguarding contacts, guardian process, retention classes and escalation responsibility | Club management |
 | Recovery | Configure private database AND file backups, expiry/off-site storage and a restore rehearsal outside production | Owner; supplied encryption helper alone is not recovery acceptance |

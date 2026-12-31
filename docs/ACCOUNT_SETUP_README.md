@@ -93,12 +93,13 @@ Deployment work after account access is ready:
 - [ ] Record both preview URLs and allow the exact required Auth redirect URLs in Supabase.
 - [ ] Verify that preview deployments never connect to production member data.
 
-## 4. Purchase/connect the Leeside domain
+## 4. Connect the existing Leeside domains
 
 Links: [Cloudflare Registrar](https://www.cloudflare.com/products/registrar/), [Worker custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
 - [ ] Agree with Leeside on the address, registered holder, renewal payer, and any later transfer.
-- [ ] Purchase through a registrar supporting the chosen domain extension; it does not have to be Cloudflare.
+- [x] Owner reports existing `leesidetabletennis.ie` and `leesidetabletennis.com`; another purchase is unnecessary. See [management checklist and changeover steps](DOMAIN_CUTOVER_CHECKLIST.md).
+- [ ] Confirm main address (.ie recommended), access for both domains, existing mail services and approved forwarding recipient. Account/billing dates remain to be verified with management.
 - [ ] Save renewal and recovery details and arrange renewal reminders.
 - [ ] Add/manage the DNS records needed for Cloudflare hosting. Coordinate any nameserver change and preserve existing email/DNS records.
 - [ ] Attach the Leeside domain to the club website after acceptance; keep the national app at its own temporary address until its name/domain is selected.

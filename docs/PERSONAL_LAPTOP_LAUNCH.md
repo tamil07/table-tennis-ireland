@@ -124,7 +124,7 @@ Expected URLs in the existing account:
 - Website: `https://table-tennis-ireland.ttclubsie.workers.dev`
 - App: `https://ttclubs-app.ttclubsie.workers.dev`
 
-Confirm the actual Wrangler output. No purchased domain is needed for these URLs. A future Leeside domain can point to the website; update exact Auth callbacks and origins when adding it.
+Confirm the actual Wrangler output. These URLs work without a custom domain. The club reports existing Leeside .ie and .com domains; follow [DOMAIN_CUTOVER_CHECKLIST.md](DOMAIN_CUTOVER_CHECKLIST.md), agree the primary address and preserve mail before pointing them to the website. Update exact Auth callbacks and origins when adding the approved address.
 
 After deployment, hard-refresh both clients (or close/reopen the installed PWA) to load the new version before testing. Confirm live mode and the expected account; an old browser tab can still display a cached synthetic build.
 
@@ -158,6 +158,6 @@ The application defaults to at most 90 notification-send attempts per UTC day ac
 
 ## Before public launch
 
-Configure encrypted off-site backups and restore verification, monitoring/usage alerts, current policies/retention decisions and the domain when purchased. `scripts/backup-database.sh` prepares encrypted database exports using private standard PostgreSQL environment variables; it needs local `pg_dump`/OpenSSL and an approved off-site destination. Storage objects need separate backups and a 35-day backup-expiry policy. Never test restore against production.
+Configure encrypted off-site backups and restore verification, monitoring/usage alerts, current policies/retention decisions and the approved existing-domain changeover. `scripts/backup-database.sh` prepares encrypted database exports using private standard PostgreSQL environment variables; it needs local `pg_dump`/OpenSSL and an approved off-site destination. Storage objects need separate backups and a 35-day backup-expiry policy. Never test restore against production.
 
 Historical Wix articles/calendar/media/documents are still source-linked rather than fully imported. Native store binaries, NFC hardware and automated Facebook posting remain deferred. Read [OpenSpec implementation status](../openspec/changes/launch-cork-club-platform/implementation-status.md) and [tasks](../openspec/changes/launch-cork-club-platform/tasks.md) for precise code versus live-acceptance status.
