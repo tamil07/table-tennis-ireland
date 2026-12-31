@@ -8,7 +8,7 @@ Reviewed after fast-forwarding 38 owner commits to `011823b`. The earlier Decemb
 - Claims move explicit operational references, preserving historical audit actors and free-text content, rather than recursively replacing matching strings throughout the whole club state.
 - The workspace tags private snapshots by account and club and ignores delayed writes/refreshes/QR results from a previous context. Old requests cannot replace a different account's view or success/error state. Backend authorization is still enforced on every request.
 - Regression coverage includes revoked issuers, corrected email, privileged profiles, historical attribution, actual handler Auth lookups/retry, and a delayed synthetic staff response across an account switch. Updated membership browser expectations retain the newer default payment date and required payment-recipient/details field while explicitly verifying unpaid records can clear the date.
-- Accessibility fixes give imported external contact links sufficient touch-target spacing and use readable membership-status text contrast.
+- Accessibility fixes give imported external contact links sufficient touch-target spacing and use readable membership-status text contrast. Open-seat labels remove inherited pill padding/borders so Walk-in remains readable in the narrower app workspace; existing both-client 1440/390/320px overflow checks cover it.
 
 Exact test/build/push outcomes belong in DEPLOYMENT_STATUS.md and OpenSpec section 31. These fixes need the updated backend and both clients; no new SQL migration or repeat owner bootstrap is introduced.
 
