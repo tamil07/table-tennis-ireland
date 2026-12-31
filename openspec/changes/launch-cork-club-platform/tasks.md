@@ -495,3 +495,20 @@ Each function under `supabase/functions` deploys on its own. Shared rules are co
 
 - [ ] 28.1 Script that compares the last deployed commit with the current one and lists the functions to deploy: only the function whose own code changed, or all users of the shared rules when those changed.
 - [ ] 28.2 Record in the deployment guide which functions use the shared rules, so the owner knows what to deploy together.
+
+
+## 31. Production review — 31 December 2026
+
+- [x] 31.1 Review latest GitHub main (38 owner commits fast-forwarded to 011823b), rather than auditing the stale 4 December checkout.
+- [~] 31.2 Harden self-service record claims: current issuer/address/privileged-source checks, actual source Auth ownership checks, scoped reference moves and historical attribution; domain/HTTP regressions supplied, final checks pending.
+- [~] 31.3 Prevent private workspace/session results crossing account/club boundaries, including delayed QR writes and initial Auth reads; both-client browser regression supplied, final checks pending.
+- [x] 31.4 Supply docs/PRODUCTION_READINESS.md separating source refinements, provider setup, policy/recovery and actual hosted acceptance. Creating claim links currently does not send claim email; UI must say Create claim link.
+- [ ] 31.5 Owner performs updated backend/app release, current migration review, private cross-device/mail/venue tests, recovery and policy acceptance. No hosted account changes or migrations in this office-laptop review.
+
+## 32. Existing domains and club-management handover — 31 December 2026
+
+- [x] 32.1 Record owner-reported leesidetabletennis.com / leesidetabletennis.ie, info@leesidetabletennis.com and supplied renewal dates (domain hosting 30 April 2027; SSL/cPanel/email 15 August 2027), pending account verification.
+- [x] 32.2 Supply docs/DOMAIN_CUTOVER_CHECKLIST.md with a copyable management request, observed public DNS, email preservation, authorized access, DNSSEC/SSL/redirect/Auth checks and rollback.
+- [ ] 32.3 Management confirms primary domain (.ie recommended), forwarding destination (club Gmail suggested), mailbox/reply/copy requirements, registrar/DNS/cPanel access, renewal responsibility and cutover time.
+- [ ] 32.4 Administrator executes approved domain/mail cutover, confirms website certificates/redirects and incoming/replying email, and records actual outcomes. Preserve current working addresses during acceptance.
+- [ ] 32.5 After domain agreement, update canonical/social/structured-data/feed URLs and exact Auth origins; do not silently publish an unconfirmed domain as canonical.

@@ -1,5 +1,7 @@
 # OpenSpec traceability
 
+31 December production/domain review: `operations.ts::invite_claim/claim_record`, `_shared/runtime.ts::execute`, `record-claims.test.ts` and runtime HTTP tests cover current issuer/address/privilege and independent Auth ownership checks, scoped operational reference moves and preserved attribution. `ClubPortal.tsx`, `ClubAuth.tsx`, `useSignedIn.ts` and the shared browser workflow cover account/club context isolation. OpenSpec sections 31–32 map these corrections and the pending domain changeover to [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) and [DOMAIN_CUTOVER_CHECKLIST.md](DOMAIN_CUTOVER_CHECKLIST.md). No domain, mailbox or hosted account mutation is implied.
+
 Latest management/onboarding source: [MANAGEMENT_FEATURES.md](MANAGEMENT_FEATURES.md). Update backend and app before enabling app redirection; optional JSON additions require no new SQL migration or owner bootstrap. Hosted acceptance remains pending (OpenSpec section 30).
 
 Legacy-state compatibility (4 December): `operations.ts::upgradeClubState`, server `_shared/runtime.ts::load` and `club-client.ts` cover the original missing holiday collection without resetting records or writing on read. `state-compatibility.test.ts`, adapter tests and API/public/PostgreSQL integration fixtures cover historical input and malformed-data refusal. Specification: deployment-and-handover; tasks section 29. Owner retry remains separate from reproduction/source checks.

@@ -41,7 +41,7 @@ Deno.test(
         if (url.pathname === "/auth/v1/user") {
           const actor =
             request.headers.get("authorization")?.replace("Bearer ", "") ?? "";
-          if (!["demo-admin", "demo-player", "outsider"].includes(actor))
+          if (!["demo-admin", "demo-player", "outsider", "claimant"].includes(actor))
             return Response.json({ message: "Invalid token" }, { status: 401 });
           return Response.json({
             id: actor,
@@ -262,6 +262,26 @@ Deno.test(
       assert(state.grants.outsider.join() === "membership", "Wrong permissions after acceptance");
       assert((await call("demo-admin", mutate("grant", { player: "outsider", permissions: [] }))).status === 200, "Accepted manager could not be revoked");
       assert((await call("outsider", mutate("plan", { name: "Forbidden", months: 1, price: 0, entitlement: "" }))).status === 400, "Revoked manager retained authority");
+      state.people.push({ ...state.people[0], id: offlineId, email: "", emailVerified: false, accountLinked: false, recordEmail: "claimant@example.invalid" });
+      sourceAuthStatus = 200;
+      assert((await call("demo-admin", mutate("invite_claim", { player: offlineId }))).status === 400, "Auth-owned source was invited for self claim");
+      sourceAuthStatus = 403;
+      assert((await call("demo-admin", mutate("invite_claim", { player: offlineId }))).status === 400, "Failed source lookup allowed invitation");
+      sourceAuthStatus = 404;
+      assert((await call("demo-admin", mutate("invite_claim", { player: offlineId }))).status === 200, "Offline claim invitation failed");
+      const recordClaim = state.claims!.at(-1)!;
+      const claimRecord = () => mutate("claim_record", { claim: recordClaim.id, adult: true, consent: true });
+      const priorLookups = authChecks;
+      assert((await call("demo-player", claimRecord())).status === 400 && authChecks === priorLookups, "Wrong recipient probed source Auth identity");
+      sourceAuthStatus = 200;
+      assert((await call("claimant", claimRecord())).status === 400, "Legacy Auth-owned source was claimed");
+      sourceAuthStatus = 403;
+      assert((await call("claimant", claimRecord())).status === 400, "Failed source lookup allowed claim");
+      sourceAuthStatus = 404;
+      const claimRequest = claimRecord();
+      assert((await call("claimant", claimRequest)).status === 200, "Verified offline claim failed");
+      const checksAfterClaim = authChecks;
+      assert((await call("claimant", claimRequest)).status === 200 && authChecks === checksAfterClaim, "Claim retry repeated Auth lookup");
       (state as unknown as { publicHolidays: unknown }).publicHolidays = null;
       const invalid = await call("demo-admin");
       assert(invalid.status === 400 && invalid.body.error.includes("holiday") && state.publicHolidays === null, "Malformed holiday data was silently erased.");

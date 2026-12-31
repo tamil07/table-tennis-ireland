@@ -1580,17 +1580,6 @@ function runJobs(s: ClubState, now: number) {
   applyRetention(s, today);
 }
 
-/** Replaces one person id with another wherever it appears in the club state. */
-function rekeyId(value: unknown, from: string, to: string): unknown {
-  if (value === from) return to;
-  if (Array.isArray(value)) return value.map((item) => rekeyId(item, from, to));
-  if (value && typeof value === "object")
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key === from ? to : key, rekeyId(item, from, to)]),
-    );
-  return value;
-}
-
 export function applyClubCommand(
   original: ClubState,
   actor: Principal,
@@ -1784,6 +1773,7 @@ export function applyClubCommand(
       const target = person(s, text(d, "player"));
       requireValue(!target.junior, "Junior records are managed through a guardian account.");
       requireValue(!target.email && !target.accountLinked, "This record already has a login.");
+      requireValue(target.id !== s.owner && !s.grants[target.id]?.length, "Privileged records require management-assisted account linking.");
       requireValue(Boolean(target.recordEmail), "Add the person's email address to the record first.");
       s.claims ??= [];
       requireValue(
@@ -1809,11 +1799,25 @@ export function applyClubCommand(
       requireValue(d.adult === true && d.consent === true && s.settings.privacy && s.settings.policy, "Adult acceptance and the published club privacy policy are required to claim this record.");
       const target = s.people.find((p) => p.id === claim.player);
       requireValue(target && !target.junior && !target.email && !target.accountLinked, "This record is already linked to an account.");
+      requireValue(may(s, claim.issuer, "membership") && target.recordEmail === claim.email, "This invitation is no longer authorized. Ask management for a new invitation.");
+      requireValue(target.id !== s.owner && !s.grants[target.id]?.length, "Privileged records require management-assisted account linking.");
       requireValue(!s.people.some((p) => p.id === actor.id), "Your account already has a club record. Ask management to merge the two records.");
-      // Bookings, memberships and every other reference move from the record id to the account id.
+      // Move operational references; historical authors, audit actors and free text stay unchanged.
       const from = claim.player, to = actor.id;
-      for (const key of Object.keys(s) as (keyof ClubState)[])
-        (s as unknown as Record<string, unknown>)[key] = rekeyId(s[key], from, to);
+      const replace = (value: string) => value === from ? to : value;
+      target.id = to;
+      s.people.forEach((p) => { p.guardians = p.guardians.map(replace); });
+      s.memberships.forEach((m) => { m.player = replace(m.player); });
+      s.board.requests.forEach((r) => { r.playerId = replace(r.playerId); r.requesterId = replace(r.requesterId); });
+      s.attendance.forEach((a) => { a.player = replace(a.player); });
+      s.absences.forEach((a) => { a.player = replace(a.player); });
+      s.events.forEach((e) => { e.teams = e.teams.map((team) => team.map(replace)); e.delegates = e.delegates.map(replace); });
+      s.matches.forEach((m) => { m.sides = m.sides.map((side) => side.map(replace)); m.reviewEligible = m.reviewEligible.map(replace); });
+      s.reflections.forEach((r) => { r.player = replace(r.player); });
+      s.notes.forEach((n) => { n.player = replace(n.player); });
+      s.assessments.forEach((a) => { a.player = replace(a.player); });
+      s.notices.forEach((n) => { n.to = replace(n.to); });
+      s.work.forEach((w) => { w.player = replace(w.player); });
       const linked = s.people.find((p) => p.id === to) as Person;
       linked.email = actor.email.toLowerCase();
       linked.emailVerified = true;
@@ -1821,6 +1825,7 @@ export function applyClubCommand(
       delete linked.recordEmail;
       const used = s.claims?.find((c) => c.id === d.claim) as RecordClaim;
       used.status = "accepted";
+      used.player = to;
       used.acceptedBy = to;
       break;
     }

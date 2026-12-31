@@ -72,7 +72,7 @@ export async function checkMembershipForms({ page, portal, form, save }) {
     (await people()).getByLabel("Linked adult guardians (juniors only)"),
   ).toHaveCount(0);
 
-  // A new unpaid period must not require an invented payment date.
+  // New and renewed periods default to today, but unpaid records may clear the date.
   f = await form("Create membership period");
   await f
     .getByLabel("Player", { exact: true })
@@ -84,7 +84,9 @@ export async function checkMembershipForms({ page, portal, form, save }) {
   await f.getByLabel("End (inclusive)", { exact: true }).fill("2027-02-15");
   await expect(
     f.getByLabel("Payment received date (required when amount is above zero)"),
-  ).toHaveValue("");
+  ).toHaveValue("2026-11-30");
+  await f.getByLabel("Payment received date (required when amount is above zero)").fill("");
+  await f.getByLabel("Person who received the payment or other details").fill("Unpaid synthetic test");
   await save(f);
   const periods = () =>
     portal
@@ -107,7 +109,9 @@ export async function checkMembershipForms({ page, portal, form, save }) {
   ).toHaveValue("0");
   await expect(
     f.getByLabel("Payment received date (required when amount is above zero)"),
-  ).toHaveValue("");
+  ).toHaveValue("2026-11-30");
+  await f.getByLabel("Payment received date (required when amount is above zero)").fill("");
+  await f.getByLabel("Person who received the payment or other details").fill("Unpaid synthetic renewal");
   await f.getByRole("button", { name: "Save", exact: true }).click();
   await expect(periods()).toHaveCount(3);
   await expect(periods().first()).toHaveText(original);

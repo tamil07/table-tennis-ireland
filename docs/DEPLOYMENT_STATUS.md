@@ -1,5 +1,14 @@
 # Deployment status and owner follow-up
 
+## Production review and domain handover — 31 December 2026
+
+The checkout was fast-forwarded through 38 owner commits to `011823b` before review. Source corrections now enforce current issuer/address/privilege and independent Auth ownership checks for player-record claims, preserve historical attribution while moving operational references, and isolate delayed workspace/Auth results by account/club. Claim-link creation is labelled accurately: no claim email is queued by that command. Imported contact-link target spacing and membership-status contrast are corrected. Membership browser tests now exercise the newer date/default and required payment-details workflow, including unpaid periods with an explicitly cleared date.
+
+Node 22 `npm run check` passes 228 unit cases (207 domain, 6 website, 15 adapter), 20 setup/helper cases, type checks and both builds. Nine backend HTTP/jobs/public cases pass, including source Auth lookup failure/retry cases. OpenSpec and whitespace validation pass. Offline `setup:doctor`: zero failures, four expected local configuration warnings. Full both-client browser/accessibility verification and exact-source CI/publication are pending at this entry; final results must be recorded separately. Existing main `011823b` had a failing browser-workflows job; unit/edge/database jobs passed. Do not describe that baseline as a green release.
+
+Management handover: [DOMAIN_CUTOVER_CHECKLIST.md](DOMAIN_CUTOVER_CHECKLIST.md) records both purchased domains, existing mail, owner-reported renewal dates, observed public DNS, requested management confirmations and the provider changeover/rollback sequence. `.ie` as primary and forwarding to club Gmail are recommendations awaiting agreement. Full remaining production gates are in [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md), OpenSpec 31–32. No nameserver, DNS, mailbox, hosted function/database, account setting, real-member login or email was changed. The new source needs backend and both-client release plus owner acceptance; no new SQL migration or repeat bootstrap is introduced by these fixes. Previously pending booking-v2 migration acceptance remains separate.
+
+
 ## Resumed follow-up — 4 December 2026
 
 Source now preserves alternate contacts during verified history linking, refuses contact collisions/over-capacity and repairs an unavailable manual preference. The owner-requested Leeside crest increase is 88px to 136px (+54.5%) on public pages, using the existing higher-resolution image and responsive navigation. Twenty-eight local home/About layout cases passed. Resumed unit/helper/backend verification and final browser/CI/publication outcomes are tracked in OpenSpec 30.11–30.12. All hosted backend/app/private acceptance boundaries below still apply; no new SQL migration or repeat bootstrap is introduced.

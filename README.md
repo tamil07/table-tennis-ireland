@@ -1,5 +1,7 @@
 # TT Clubs Ireland
 
+Production review: [production checklist](docs/PRODUCTION_READINESS.md). For club management: [domain/email access and cutover request](docs/DOMAIN_CUTOVER_CHECKLIST.md). Domain preference/forwarding and actual account changes remain pending approval and execution.
+
 **Leeside crest:** public home and secondary pages now use a 136px crest (previously 88px, +54.5%) with responsive sign-in/menu controls. Decision and checks are recorded in OpenSpec section 30.
 
 **New membership/management workflows:** [how to use and release all six improvements](docs/MANAGEMENT_FEATURES.md): single application flow, public practice links, gated app navigation, focused membership editors, runtime feature switches, invitations and private contact preferences. Backend/app deployment and owner acceptance remain necessary.

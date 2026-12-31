@@ -685,6 +685,26 @@ try {
     ).toBeVisible();
   }
   await checkManagementWorkflows({ page, appUrl, portal, tab, role, form, save, axe });
+  // Hold a synthetic staff response across an account switch. Never use live accounts.
+  await role("demo-admin");
+  await portal.getByRole("button", { name: "Reset synthetic workspace", exact: true }).click();
+  await tab("Attendance");
+  await portal.getByLabel("Session", { exact: true }).first().selectOption("demo-current");
+  await expect(portal.getByRole("button", { name: "Display venue QR (90 seconds)", exact: true })).toBeEnabled();
+  await page.evaluate(() => {
+    const original = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = (...args) => new Promise((resolve, reject) => {
+      crypto.subtle.digest = original;
+      window.__releaseStaffResponse = () => original(...args).then(resolve, reject);
+    });
+  });
+  await portal.getByRole("button", { name: "Display venue QR (90 seconds)", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => typeof window.__releaseStaffResponse)).toBe("function");
+  await role("demo-player");
+  await page.evaluate(() => window.__releaseStaffResponse());
+  await page.evaluate(() => { location.hash = "view=people"; });
+  await expect(portal.locator(".ops-row").filter({ hasText: "Management owner" })).toHaveCount(0);
+  await expect(portal.getByRole("img", { name: "Venue attendance QR; expires within 90 seconds", exact: true })).toHaveCount(0);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: catalogue, instant guardian booking, staff cancellation, attendance/report, scoring, reflection privacy, opponent review, coaching aggregate and mobile layout.",

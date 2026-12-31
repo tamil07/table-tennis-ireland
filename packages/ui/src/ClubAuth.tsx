@@ -37,12 +37,17 @@ export function ClubAuth({
     [waitingForOtp, setWaitingForOtp] = useState(false);
   useEffect(() => {
     if (!authClient) return;
+    let active = true;
+    let authChanged = false;
     void authClient.auth.getSession().then(({ data }) => {
+      if (!active || authChanged) return;
       onUser(data.session?.user.id ?? null);
       setSignedIn(Boolean(data.session));
       if (data.session) setMode("password");
     });
     const { data } = authClient.auth.onAuthStateChange((event, session) => {
+      authChanged = true;
+      if (!active) return;
       onUser(session?.user.id ?? null);
       setSignedIn(Boolean(session));
       if (session && ["SIGNED_IN", "PASSWORD_RECOVERY"].includes(event))
@@ -57,7 +62,7 @@ export function ClubAuth({
             : "signin",
       );
     });
-    return () => data.subscription.unsubscribe();
+    return () => { active = false; data.subscription.unsubscribe(); };
   }, []);
   if (!liveMode) return null;
   if (!authClient)

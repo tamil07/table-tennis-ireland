@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import {
   attendanceReport,
@@ -339,14 +339,18 @@ function ClubPortalContent({
   const [periodQuery, setPeriodQuery] = useState("");
   const [holidayYear, setHolidayYear] = useState(2026),
     [club, setClub] = useState(scan.get("club") ?? initialClub),
-    [clubs, setClubs] = useState<
-      { id: string; name: string; status?: string }[]
-    >([]);
+    [clubList, setClubList] = useState<{ actor: string | null; clubs: { id: string; name: string; status?: string }[] } | null>(null);
   const [actor, setActor] = useState<string | null>(
     liveMode ? null : "demo-admin",
   );
-  const [state, setState] = useState<ClubState | null>(null),
-    [tab, setTab] = useState(
+  const clubs = clubList?.actor === actor ? clubList.clubs : [];
+  const setClubs = (value: { id: string; name: string; status?: string }[]) => setClubList({ actor, clubs: value });
+  const context = useRef({ actor, club });
+  if (context.current.actor !== actor || context.current.club !== club) context.current = { actor, club };
+  const [snapshot, setSnapshot] = useState<{ actor: string | null; club: string; state: ClubState } | null>(null);
+  const state = snapshot?.actor === actor && snapshot?.club === club ? snapshot.state : null;
+  const setState = (value: ClubState | null) => setSnapshot(value ? { actor, club, state: value } : null);
+  const [tab, setTab] = useState(
       [
         "overview",
         "booking",
@@ -442,23 +446,30 @@ function ClubPortalContent({
     };
   }, []);
   useEffect(() => {
+    let active = true;
     if (liveMode && actor)
       void readClubs()
-        .then(setClubs)
-        .catch(() => setMessage("Unable to load My clubs."));
+        .then((value) => { if (active) setClubs(value); })
+        .catch(() => { if (active) setMessage("Unable to load My clubs."); });
     else setClubs([]);
+    return () => { active = false; };
   }, [actor]);
   async function refresh() {
     if (!actor) return;
+    const requestContext = context.current;
     try {
       const value = await readClub(club, actor);
+      if (context.current !== requestContext) return;
       setState(value);
     } catch (e) {
+      if (context.current !== requestContext) return;
       setMessage(e instanceof Error ? e.message : "Unable to load.");
     }
   }
   useEffect(() => {
     setState(null);
+    setBusy(false);
+    setMessage("");
     setPersonEdit("");
     setPlanEdit("");
     setMembershipEdit("");
@@ -501,6 +512,7 @@ function ClubPortalContent({
     retry?: ClubCommand,
   ) {
     if (!actor || busy) return false;
+    const requestContext = context.current;
     setBusy(true);
     const command = retry ?? {
       id: crypto.randomUUID(),
@@ -511,6 +523,7 @@ function ClubPortalContent({
     setLast(command);
     try {
       const result = await sendClub(club, actor, command);
+      if (context.current !== requestContext) return false;
       setState(result.state);
       setMessage(
         liveMode
@@ -533,7 +546,9 @@ function ClubPortalContent({
       if (type === "accept_invitation") setInvitationId("");
       if (result.qr) {
         const url = `${location.origin}${location.pathname}#club=${club}&session=${data.session}&code=${result.qr}`;
-        setQrImage(await QRCode.toDataURL(url, { width: 320, margin: 2 }));
+        const image = await QRCode.toDataURL(url, { width: 320, margin: 2 });
+        if (context.current !== requestContext) return false;
+        setQrImage(image);
         setQrUntil(
           Math.min(
             Date.now() + 90000,
@@ -544,6 +559,7 @@ function ClubPortalContent({
       }
       return true;
     } catch (e) {
+      if (context.current !== requestContext) return false;
       setMessage(
         e instanceof Error
           ? e.message
@@ -551,7 +567,7 @@ function ClubPortalContent({
       );
       return false;
     } finally {
-      setBusy(false);
+      if (context.current === requestContext) setBusy(false);
     }
   }
   const can = (permission: Permission) =>
@@ -1068,7 +1084,7 @@ function ClubPortalContent({
                         {membershipAt(state, p.id, localDay(now))}
                       </small>
                       {p.status === "pending" && (
-                        <small className="block font-semibold text-ops-accent">Application waiting for approval. Use Edit person to approve.</small>
+                        <small className="block font-semibold text-ops-ink">Application waiting for approval. Use Edit person to approve.</small>
                       )}
                       {!p.email && !p.junior && (() => {
                         const pending = state.claims?.find((c) => c.player === p.id && c.status === "pending" && c.expires > now);
@@ -1081,13 +1097,13 @@ function ClubPortalContent({
                         if (p.recordEmail && can("membership")) return (
                           <small className="block text-ops-muted">
                             No login yet.{" "}
-                            <button disabled={busy} onClick={() => void act("invite_claim", { player: p.id })}>Send claim invitation to {p.recordEmail}</button>
+                            <button disabled={busy} onClick={() => void act("invite_claim", { player: p.id })}>Create claim link for {p.recordEmail}</button>
                           </small>
                         );
                         return null;
                       })()}
                       {p.status === "player" && !state.memberships.some((m) => m.player === p.id) && (
-                        <small className="block font-semibold text-ops-accent">Approved · membership period not set up yet. Add it under Membership periods.</small>
+                        <small className="block font-semibold text-ops-ink">Approved · membership period not set up yet. Add it under Membership periods.</small>
                       )}
                       {p.email && (
                         <small className="block break-words text-ops-muted [overflow-wrap:anywhere]">

@@ -102,6 +102,13 @@ export async function execute(
       );
   }
   const after = applyClubCommand(before, actor, command);
+  if (command.type === "invite_claim" || command.type === "claim_record") {
+    // Domain validation runs first: an unrelated account cannot probe Auth ids.
+    const sourceId = command.type === "invite_claim" ? command.data.player : before.claims?.find((claim) => claim.id === command.data.claim)?.player;
+    const { data, error } = await service().auth.admin.getUserById(String(sourceId));
+    if (data?.user || error?.status !== 404)
+      throw new Error("Cannot claim an independently authenticated record or verify that it is unclaimed.");
+  }
   await commit(before, after);
   return clubView(after, actor.id, (actor.emailVerified ?? actor.verified) ? actor.email : "");
 }

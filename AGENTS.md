@@ -150,3 +150,10 @@ Read OpenSpec 30.11–30.12. claim_profile preserves alternate contacts from bot
 The owner approved a 50–60% larger Leeside crest: 136px from 88px (+54.5%) using the existing icon-512.png on home/PageShell pages. Maintain header control bounds across 320–1440px and near menu breakpoints, short-phone dropdown scrolling and matching anchor padding. The national app brand remains independent. Preserve the untracked owner timetable PDF.
 
 2415f48 passed all four Quality jobs, including exact-source browser workflows and real SQL, and its Cloudflare website build succeeded. Public home/About checks at 320/390/1440px confirm a 136px crest, in-bounds header controls, no JS errors and asset index-xczlLlvu.js. App still serves index-DqsWVq3w.js; backend/app/private acceptance remains owner task 30.8. See DEPLOYMENT_STATUS for proof.
+
+
+## Production review / existing domains — 31 December 2026
+
+Use docs/PRODUCTION_READINESS.md and docs/DOMAIN_CUTOVER_CHECKLIST.md, OpenSpec 31–32. Source-claim ownership must be checked against Auth for invite_claim and claim_record (including legacy phone-only sources); issuer access/current recordEmail must still match and privileged sources use assisted linking. Preserve historical audit/text while moving operational references. Private snapshots and asynchronous workspace/Auth callbacks must remain scoped to the current account/club. No new SQL migration is required for these corrections.
+
+The club reports leesidetabletennis.com and leesidetabletennis.ie plus info@leesidetabletennis.com. Primary .ie and forwarding to club Gmail are recommendations awaiting management agreement. Preserve existing DNS/mail and verify registrar access for both domains; nameserver delegations currently differ. Do not change canonical URLs, DNS, mailbox settings or account ownership merely from a documentation update.

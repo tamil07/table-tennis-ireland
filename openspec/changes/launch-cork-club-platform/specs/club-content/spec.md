@@ -145,3 +145,11 @@ The website landing page SHALL show a decorative table tennis rally: a paddle an
 - Two news posts not yet on the new site are added: "2026 Ulster Open" and "Regular training cancelled for Sunday 6 December". Their wording was taken from a summary of the old pages, and their posting dates are not known, so the club should check them.
 - Open for the club to confirm: the Instagram address (the old site links to a Munster account name), the prices, and each coach's role and photo permission.
 - No link to the old site is shown.
+
+
+### Requirement: Existing Leeside domains and email continuity
+Domain cutover SHALL preserve existing mail services and use individually authorized account access, a complete DNS inventory, tested HTTPS/redirect/Auth behavior and a rollback plan. The main domain and mail-forward recipient SHALL be confirmed by club management. The reported owned domains are leesidetabletennis.com and leesidetabletennis.ie; recommending .ie as primary SHALL NOT constitute approval or proof of configured routing.
+
+#### Scenario: Website moves while mail remains hosted
+- **WHEN** the administrator changes website DNS or nameservers
+- **THEN** existing MX, mail-host and provider authentication/service records remain functional and mail receipt/replies are tested before acceptance

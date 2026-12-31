@@ -12,7 +12,7 @@ const run = (s: ClubState, actor: Principal, type: string, data: Record<string, 
 
 /** An adult player record with no login, and a staff-entered email address. */
 function recordWithoutLogin(s: ClubState) {
-  const record = s.people.find((p) => !p.junior && p.status === "player" && !["demo-admin", "demo-player"].includes(p.id) && p.id !== s.owner);
+  const record = s.people.find((p) => !p.junior && p.status === "player" && !["demo-admin", "demo-player"].includes(p.id) && p.id !== s.owner && !s.grants[p.id]?.length);
   if (!record) throw new Error("demo club needs an adult player record for this test");
   return {
     ...s,
@@ -24,6 +24,36 @@ function recordWithoutLogin(s: ClubState) {
 }
 
 describe("a player record added without a login can be claimed later", () => {
+  it("refuses a claim after issuer revocation or a corrected invitation address", () => {
+    let s = recordWithoutLogin(demoClub(now));
+    s.grants["demo-player"] = ["membership"];
+    s = run(s, { ...admin, id: "demo-player" }, "invite_claim", { player: s.record }) as typeof s;
+    const command = { id: "accept-revoked", type: "claim_record", data: { claim: s.claims![0].id, adult: true, consent: true } };
+    s.grants["demo-player"] = [];
+    expect(() => apply(s, newcomer, command, now)).toThrow("no longer authorized");
+    s.grants["demo-player"] = ["membership"];
+    s.people.find((p) => p.id === s.record)!.recordEmail = "corrected@example.invalid";
+    expect(() => apply(s, newcomer, command, now)).toThrow("no longer authorized");
+  });
+  it("refuses privileged source profiles, including a privilege added after invitation", () => {
+    const s = recordWithoutLogin(demoClub(now));
+    s.grants[s.record] = ["access"];
+    expect(() => run(s, admin, "invite_claim", { player: s.record })).toThrow("Privileged");
+    s.grants[s.record] = [];
+    const invited = run(s, admin, "invite_claim", { player: s.record });
+    invited.grants[s.record] = ["access"];
+    expect(() => run(invited, newcomer, "claim_record", { claim: invited.claims![0].id, adult: true, consent: true })).toThrow("Privileged");
+  });
+  it("preserves historical actors and free text while moving operational references", () => {
+    const s = recordWithoutLogin(demoClub(now));
+    s.notes.push({ id: "history-note", author: admin.id, player: s.record, body: s.record });
+    s.audit.push({ id: "historical", actor: s.record, action: "old-action", at: new Date(now).toISOString(), changes: {} });
+    const invited = run(s, admin, "invite_claim", { player: s.record });
+    const linked = run(invited, newcomer, "claim_record", { claim: invited.claims![0].id, adult: true, consent: true });
+    expect(linked.notes[0]).toMatchObject({ player: newcomer.id, body: s.record });
+    expect(linked.audit.find((a) => a.id === "historical")!.actor).toBe(s.record);
+    expect(linked.owner).toBe(s.owner);
+  });
   it("keeps the email on the record and never shows it to a member", () => {
     const s = recordWithoutLogin(demoClub(now));
     expect(s.people.find((p) => p.id === s.record)!.recordEmail).toBe("new.member@example.invalid");

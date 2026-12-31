@@ -9,11 +9,13 @@ export function useSignedIn(): SignedIn {
   useEffect(() => {
     if (!liveMode || !authClient) return;
     let active = true;
+    let authChanged = false;
     void authClient.auth.getSession().then(({ data }) => {
-      if (active) setState(data.session ? "in" : "out");
+      if (active && !authChanged) setState(data.session ? "in" : "out");
     });
     const { data } = authClient.auth.onAuthStateChange((_event, session) => {
-      setState(session ? "in" : "out");
+      authChanged = true;
+      if (active) setState(session ? "in" : "out");
     });
     return () => {
       active = false;

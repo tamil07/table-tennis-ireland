@@ -180,3 +180,18 @@ The system SHALL allow an authorized club admin to link a junior player with one
 #### Scenario: Junior contact is optional
 - **WHEN** a guardian registers or manages a junior
 - **THEN** the system requires an authorized guardian contact method but does not require or use a junior's personal email address or mobile number
+
+
+### Requirement: Current authorization for self-service record claims
+Self-service record invitations and acceptance SHALL refuse owner/privileged source records, require the issuer's current membership permission and the unchanged invited record address, and check the source against current Auth on the server. An existing Auth source, including phone-only accounts, or failed lookup SHALL prevent commitment. Replays SHALL remain idempotent. Linking SHALL move explicit operational references while retaining historical audit actors and free-text content.
+
+#### Scenario: Invitation source already has a login
+- **WHEN** an invitation is issued or accepted for a source with an existing Auth account or an unavailable Auth lookup
+- **THEN** the server refuses the operation without granting access or transferring history
+
+### Requirement: Account-context isolation in the workspace
+Both clients SHALL discard private snapshots and asynchronous results belonging to a previous account or club context. Initial session reads SHALL NOT override a later Auth event. Late responses SHALL NOT restore prior private records, QR credentials or save/error state after a context switch.
+
+#### Scenario: A staff request returns after an account switch
+- **WHEN** a staff request completes after a different account becomes active
+- **THEN** the earlier response does not populate that account's workspace or overwrite its current request state

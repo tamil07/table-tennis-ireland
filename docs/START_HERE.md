@@ -1,5 +1,7 @@
 # Resume on an old or new laptop
 
+Production review: [production checklist](PRODUCTION_READINESS.md). For club management: [domain/email access and cutover request](DOMAIN_CUTOVER_CHECKLIST.md). Domain preference/forwarding and actual account changes remain pending approval and execution.
+
 Latest management/onboarding source: [MANAGEMENT_FEATURES.md](MANAGEMENT_FEATURES.md). Update backend and app before enabling app redirection; optional JSON additions require no new SQL migration or owner bootstrap. Hosted acceptance remains pending (OpenSpec section 30).
 
 **Reported undefined `.find` error:** the latest compatibility fix supports older club snapshots without the newer holiday list. Deploy the corrected backend/app and reload before resuming [the booking checklist](TABLE_BOOKING_SETUP.md#next-action-admin-and-member-booking-test). Do not reset the database or re-bootstrap the club. See OpenSpec task 29 and DEPLOYMENT_STATUS for verified outcomes and owner-only retry status.

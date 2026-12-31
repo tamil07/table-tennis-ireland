@@ -453,3 +453,10 @@ Profile-history linking merges alternate contacts from source and target by stab
 ### Larger Leeside crest — owner decision, 4 December 2026
 
 Increase the public header crest from 5.5rem (88px) to 8.5rem (136px), a 54.5% increase, on home and all PageShell pages. Use the existing approved 512px crest for sharper rendering. The national app brand remains independent. The larger header needs matching anchor scroll padding, an earlier 1360px menu breakpoint, Join in the menu below 640px, and compact two-line sign-in text below 480px. Dropdown navigation has a viewport-based maximum height and scrolling so a short phone can reach its last item. Verify actual control bounds as overflow clipping can hide layout defects.
+
+
+## Production review and existing domains — 31 December 2026
+
+Self-service claims require current issuer membership authority and matching current recordEmail; protected owner/privileged records use assisted linking. Server source-Auth lookups run after domain validation and before CAS commit at invitation and acceptance; only a definite missing Auth source qualifies. Historical audit/text is not recursively rewritten. Workspace snapshots carry account/club context and old asynchronous responses are ignored; delayed initial Auth reads cannot supersede newer events.
+
+Owner reports two already-owned domains and a cPanel mailbox. Domain naming/cutover is provider configuration, not a new website copy. Proposed .ie canonical and .com/www redirects require management agreement; mail forwarding is distinct from sending as the mailbox and automated application mail. docs/DOMAIN_CUTOVER_CHECKLIST.md records observed public DNS and the required management access/confirmation. No DNS or mail changes have been performed.
