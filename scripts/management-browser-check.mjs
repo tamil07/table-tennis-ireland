@@ -68,6 +68,8 @@ export async function checkManagementWorkflows({ page, appUrl, portal, tab, role
   await role("demo-opponent");
   await tab("Overview");
   accept = await form("Accept management invitation");
+  // The newer profile form requires a surname; the one-word synthetic opponent has none.
+  await accept.getByLabel("Second name (surname)", { exact: true }).fill("Synthetic");
   await accept.getByLabel("I am an adult accepting management responsibilities", { exact: true }).check();
   await accept.getByLabel("I accept the published club privacy policy", { exact: true }).check();
   await save(accept);
