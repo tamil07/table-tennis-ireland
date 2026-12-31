@@ -705,6 +705,8 @@ try {
   await expect.poll(() => page.evaluate(() => typeof window.__releaseStaffResponse)).toBe("function");
   await role("demo-player");
   await page.evaluate(() => window.__releaseStaffResponse());
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("tti-operations-synthetic-v1")).challenges.length)).toBeGreaterThan(0);
+  await expect(portal.getByRole("status")).toHaveCount(0);
   await page.evaluate(() => { location.hash = "view=people"; });
   await expect(portal.locator(".ops-row").filter({ hasText: "Management owner" })).toHaveCount(0);
   await expect(portal.getByRole("img", { name: "Venue attendance QR; expires within 90 seconds", exact: true })).toHaveCount(0);
