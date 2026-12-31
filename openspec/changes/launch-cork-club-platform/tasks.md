@@ -515,3 +515,19 @@ Each function under `supabase/functions` deploys on its own. Shared rules are co
 - [ ] 32.4 Administrator executes approved domain/mail cutover, confirms website certificates/redirects and incoming/replying email, and records actual outcomes. Preserve current working addresses during acceptance.
 - [ ] 32.5 After domain agreement, update canonical/social/structured-data/feed URLs and exact Auth origins; do not silently publish an unconfirmed domain as canonical.
 - [x] 32.6 Supply docs/QUESTIONS_FOR_LEESIDE_MANAGEMENT.md with the five owner-requested questions in a mobile-readable, forwardable message. Questions do not constitute management approval; 32.3–32.5 remain open.
+
+## 33. Hard-coded values and launch audit — 31 December 2026
+
+Audit: docs/HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md, reviewed main 311a7ec. This is an analysis/proposed cleanup sequence, not implementation or a change to approved business rules.
+
+- [x] 33.1 Inventory duplicated operational data, distinguish runtime/deployment/rule/demo values, execute four synthetic source probes, inspect current CI and public release assets, and supply the review document.
+- [ ] 33.2 Fix HC-01: preserve blank/cleared privacy and safeguarding settings on reads; use imported text only as an explicit editor draft, retain manager-saved values and require authorized policy configuration/publication. Cover input immutability, join/trial/invitation gates and historical records; review previously auto-populated stored settings without bulk deletion.
+- [ ] 33.3 Fix HC-04: reconcile 30-minute empty-club hold settings with the approved 60-minute waiting offer; clarify terminology and keep server/UI/scheduler consistent. Preserve existing issued offers and require an explicit audited path for changing stored policy; do not silently overwrite it.
+- [ ] 33.4 Fix HC-05: make HTTP/real-SQL fixtures explicitly eligible and clock/boundary tests deterministic; keep holiday/CAS checks enforced. Current main 311a7ec Quality run 53020831480 has passing check/browser jobs and failing edge/database jobs. Rerun all four after correction.
+- [ ] 33.5 Fix HC-02/HC-03: bind homepage hours/next-session/structured data, calendar and subscribed feed to current timetable/closure/holiday decisions. Preserve seed data and calendar identity/cancellations; distinguish unavailable current data from an open session. Include cross-surface retime/closure tests.
+- [ ] 33.6 Integrate published runtime news/events into main listings, calendar, archives and detail links, retaining source-backed imports/provenance and preventing draft/private disclosure or duplicate records.
+- [ ] 33.7 Add a typed, validated, audited public club-profile/content flow for contacts/maps/coaches/About and published policies; reuse current permissions and public projections. Domain/email preferences still require OpenSpec 32 agreement.
+- [ ] 33.8 Consolidate current catalogue formatting/fetches: exact cents, zero-price and empty/unavailable catalogue states, no silently revived retired products; preserve membership snapshots/manual payments.
+- [ ] 33.9 Remove fixed current-year selection, derive supported holiday years from validated data, and clarify overall/coached capacity versus reservable two-place capacity. No global numeric replacement or automatic stored-data migration.
+- [ ] 33.10 Separate pilot configuration from demo fixtures, use the actual selected club for public status when extending multi-club use, centralize approved public origins/metadata and measure polling/egress. Keep current pilot/project/live-build guards and repository boundaries.
+- [ ] 33.11 After relevant fixes, complete the existing owner backend/app/migration/mail/recovery/privacy/domain/live acceptance gates (31.5, 32.3–32.5 and earlier acceptance tasks). Do not mark launch complete from synthetic checks or website assets alone.

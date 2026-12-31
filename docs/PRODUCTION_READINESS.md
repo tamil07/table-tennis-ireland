@@ -1,5 +1,7 @@
 # Production readiness review — 31 December 2026
 
+**Latest source audit:** [hard-coded values and launch findings](HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md), OpenSpec 33, identifies blank-policy defaults satisfying configuration checks, divergent public timetable/subscription sources, a 30/60-minute offer mismatch and date-dependent failing CI. These findings are not fixed by the earlier release below. Resolve/review them before deploying the current backend for real-member use; historical green CI is not current acceptance.
+
 Reviewed after fast-forwarding 38 owner commits to `011823b`. The earlier December handover is historical; source completion and hosted acceptance remain separate. No hosted database/account/DNS change is part of this review.
 
 ## Code corrections supplied in this review

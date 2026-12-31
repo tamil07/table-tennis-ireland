@@ -1,5 +1,7 @@
 # TT Clubs Ireland
 
+Latest source audit: [hard-coded values and go-live priorities](docs/HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md). Findings and proposed fixes are tracked in OpenSpec section 33; this review does not implement the cleanup or complete launch acceptance.
+
 Production review: [production checklist](docs/PRODUCTION_READINESS.md). For club management: [domain/email access and cutover request](docs/DOMAIN_CUTOVER_CHECKLIST.md). Domain preference/forwarding and actual account changes remain pending approval and execution.
 
 **Leeside crest:** public home and secondary pages now use a 136px crest (previously 88px, +54.5%) with responsive sign-in/menu controls. Decision and checks are recorded in OpenSpec section 30.

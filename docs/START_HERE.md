@@ -1,5 +1,7 @@
 # Resume on an old or new laptop
 
+Before a real-member release, review the [current hard-coded-value/launch findings](HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md), OpenSpec 33. Current source has known policy/default/presentation mismatches and date-dependent failing CI. Older deployment commands and green release evidence do not imply those new findings have been corrected.
+
 Production review: [production checklist](PRODUCTION_READINESS.md). For club management: [domain/email access and cutover request](DOMAIN_CUTOVER_CHECKLIST.md). Domain preference/forwarding and actual account changes remain pending approval and execution.
 
 Latest management/onboarding source: [MANAGEMENT_FEATURES.md](MANAGEMENT_FEATURES.md). Update backend and app before enabling app redirection; optional JSON additions require no new SQL migration or owner bootstrap. Hosted acceptance remains pending (OpenSpec section 30).

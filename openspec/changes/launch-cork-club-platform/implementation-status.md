@@ -1,5 +1,14 @@
 # Implementation and deployment status
 
+## Hard-coded-value audit — current findings, 31 December 2026
+
+Reviewed main `311a7ec`. See [the full audit](../../../docs/HARDCODED_VALUES_AND_GO_LIVE_REVIEW.md) and OpenSpec section 33 for findings and proposed work, not completed implementation. Source probes confirmed: a blank privacy/policy read fills fixed Leeside values and then permits a consented application; fresh-club waiting offers last 30 rather than the approved 60 minutes; the static homepage helper reports training during the New Year's Day booking closure; date-dependent integration fixtures select that closed holiday after the prior evening session starts. Fix/review these source issues before deploying the current backend for real-member use. Existing saved data must be preserved and any policy correction explicitly audited.
+
+[Current main Quality run 53020831480](https://github.com/tamil07/table-tennis-ireland/actions/runs/53020831480) failed edge-functions and venue-qr-database; check and both-client browser-workflows passed. Earlier ae15498 green results below remain historical. The first-future-session holiday reproduction explains the HTTP failure and is consistent with the first database booking failures; the database cascade must be rerun after fixture correction. Do not disable holiday rules/CAS checks or infer a hosted SQL/network fault from this test result.
+
+Four local probes used only in-memory synthetic data. Offline doctor: zero failures, four local configuration warnings. Anonymous public reads returned HTTP 200 without page JavaScript errors for website asset index-BJIGZEza.js and app asset index-DqsWVq3w.js. Private backend/account/mail acceptance remains unverified. This audit changes documentation only; no application, DNS, hosted database/account, member data or provider setting was changed. Full unchanged application suites were not rerun for this review. Domain handover and all original owner acceptance gates remain open.
+
+
 ## Verified production-review source — 31 December 2026
 
 Implementation **ae15498** is pushed to main. All four [Quality jobs](https://github.com/tamil07/table-tennis-ireland/actions/runs/53003354891) passed against that exact source: 228 unit cases (207 domain, 6 website, 15 adapter), 20 setup/helper regressions, nine edge cases, both complete browser/accessibility workflows and actual isolated PostgreSQL. OpenSpec/whitespace validation and the focused delayed staff-response test passed. This completed CI supersedes the earlier interrupted/failing local browser attempts and the preceding menu/profile/label test failures; those attempts are not reported as passing. The platform-specific Walk-in label overflow found during review is corrected in shared styles without reducing readable text size.
