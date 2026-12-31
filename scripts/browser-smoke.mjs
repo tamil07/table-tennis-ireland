@@ -649,6 +649,9 @@ try {
           .getByRole("link", { name: "Sessions", exact: true });
         await expect(link).toBeHidden();
         await menu.click();
+        // The current public menu groups session links under the Play disclosure.
+        await page.getByRole("navigation", { name: "Main navigation" })
+          .getByRole("button", { name: "Play", exact: true }).click();
         await expect(link).toBeVisible();
         await page.keyboard.press("Escape");
         await expect(link).toBeHidden();
